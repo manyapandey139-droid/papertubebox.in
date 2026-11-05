@@ -116,7 +116,7 @@ export const COLOR_SPEC_TUBES: SpecColorTube[] = [
     colorCode: 'Kraft Brown',
     bgHex: '#92400E',
     textColor: '#FFFFFF',
-    image: '/images/tube-kraft-branded.jpg',
+    image: '/images/tube-kraft-clean.jpg',
     finish: '100% Recycled Natural Kraft Surface',
     capacity: '45 Pcs / 100 gm',
     netWeight: '100 gm',
@@ -325,7 +325,7 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
       '/images/product-dual-canisters.jpg',
       '/images/product-eoe-pp-cap.jpg',
       '/images/tube-spec-brown.jpg',
-      '/images/tube-kraft-branded.jpg',
+      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['California Almonds', 'Cashews (Kaju)', 'Afghani Anjeer', 'Pistachios', 'Dates (Khajoor)'],
     features: [
@@ -379,7 +379,7 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     gallery: [
       '/images/product-eoe-pp-cap.jpg',
       '/images/product-eoe-pull-tab.jpg',
-      '/images/tube-kraft-branded.jpg',
+      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['Peri Peri Makhana', 'Cheese & Herb Makhana', 'Himalayan Salted Foxnuts', 'Puffed lotus seeds'],
     features: [
@@ -406,7 +406,7 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     gallery: [
       '/images/tube-spec-black.jpg',
       '/images/tube-spec-maroon.jpg',
-      '/images/tube-kraft-branded.jpg',
+      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['8-inch & 9-inch agarbatti', 'Champa flora sticks', 'Luxury organic incense', 'Temple gifts'],
     features: [
@@ -433,7 +433,7 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     gallery: [
       '/images/tube-spec-yellow.jpg',
       '/images/product-dual-canisters.jpg',
-      '/images/tube-kraft-branded.jpg',
+      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['Garam masala', 'Biryani masala', 'Chaat spices', 'Cardamom pods', 'Organic saffron'],
     features: [
@@ -541,7 +541,7 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     gallery: [
       '/images/tube-spec-white.jpg',
       '/images/tube-spec-light-green.jpg',
-      '/images/tube-kraft-branded.jpg',
+      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['Fuller’s Earth clay', 'Herbal ubtan powder', 'Charcoal mask powder', 'Ayurvedic lepam'],
     features: [
@@ -564,9 +564,9 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     tagline: 'Bespoke Industrial Cores, Postal Mailing Tubes & Custom Toolings',
     description:
       'Heavy-duty industrial paper cores, shipping postal tubes with plastic end caps, and custom size toolings tailored to exact engineering blueprints. Fabricated directly at our Kanpur manufacturing unit.',
-    image: '/images/tube-kraft-branded.jpg',
+    image: '/images/tube-kraft-clean.jpg',
     gallery: [
-      '/images/tube-kraft-branded.jpg',
+      '/images/tube-kraft-clean.jpg',
       '/images/tube-spec-black.jpg',
       '/images/product-dual-canisters.jpg',
     ],

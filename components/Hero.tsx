@@ -56,7 +56,7 @@ const HERO_SLIDES = [
     tag: 'ECO & SUSTAINABLE',
     title: 'Classic Natural Kraft Paper Tubes',
     subtitle: '100% Recycled High-Strength Spiral Wound Cardboard Core',
-    image: '/images/tube-kraft-branded.jpg',
+    image: '/images/tube-kraft-clean.jpg',
     badge: 'Biodegradable & Plastic-Free',
     accent: 'bg-stone-100 text-stone-900 border-stone-300',
   },

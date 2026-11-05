@@ -111,7 +111,7 @@ export default function PricingTable() {
                             size: `${tier.capacity} Plain Kraft`,
                             quantity: 500,
                             unitPrice: tier.plainPrice,
-                            image: '/images/tube-kraft-branded.jpg',
+                            image: '/images/tube-kraft-clean.jpg',
                             finish: 'Plain Natural Kraft',
                           })
                         }
@@ -247,7 +247,7 @@ export default function PricingTable() {
                               size: item.size,
                               quantity: 500,
                               unitPrice: item.price,
-                              image: '/images/tube-kraft-branded.jpg',
+                              image: '/images/tube-kraft-clean.jpg',
                             })
                           }
                           className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs hover:bg-amber-700 cursor-pointer"
