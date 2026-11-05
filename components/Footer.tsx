@@ -10,32 +10,30 @@ import {
   ShieldCheck,
   MessageSquare,
   Sparkles,
-  ArrowRight,
-  Heart,
 } from 'lucide-react';
 import { COMPANY_INFO, PRODUCT_CATEGORIES, TEAM_CONTACTS } from '@/data/products';
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-950 text-slate-400 text-xs border-t border-slate-800">
+    <footer className="bg-slate-900 text-slate-300 text-xs border-t border-slate-800">
       {/* Top Banner with Quick Contact Strip */}
-      <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-slate-950 py-4 px-4 font-bold">
+      <div className="bg-gradient-to-r from-amber-600 via-amber-700 to-amber-600 text-white py-4 px-4 font-bold">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-slate-950" />
-            <span>Ready to transform your product packaging with luxury paper tubes?</span>
+            <Sparkles className="w-5 h-5 text-amber-200" />
+            <span>Ready to transform your brand packaging with premium paper tubes?</span>
           </div>
           <div className="flex items-center gap-4">
             <a
               href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                'Hello Shamshad Enterprises! I want to discuss a bulk custom tube order.'
+                'Hello Kabir Ji! I want to discuss a bulk custom paper tube order for my brand.'
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-black uppercase tracking-wider hover:bg-slate-900 transition-colors shadow-md inline-flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-black uppercase tracking-wider hover:bg-slate-100 transition-colors shadow-md inline-flex items-center gap-1.5"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Talk to Deepak Tiwari</span>
+              <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+              <span>WhatsApp Kabir: 7007832410</span>
             </a>
           </div>
         </div>
@@ -47,29 +45,29 @@ export default function Footer() {
           {/* Col 1 & 2: Brand & Factory Details */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-md border border-amber-600/40 bg-white p-0.5">
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-slate-700 bg-white p-0.5 shrink-0">
                 <Image
                   src="/images/logo-shamshad.jpg"
-                  alt="Shamshad Paper Core & Tube Logo"
+                  alt="Shamshad Enterprises Logo"
                   fill
                   className="object-contain"
                 />
               </div>
               <div>
                 <span className="font-black text-xl tracking-tight text-white">
-                  PAPER TUBE BOX<span className="text-amber-500">.IN</span>
+                  SHAMSHAD <span className="text-amber-500">ENTERPRISES</span>
                 </span>
-                <p className="text-[10px] uppercase font-bold tracking-widest text-amber-500">
-                  Powered by Shamshad Enterprises &amp; Co.
+                <p className="text-[10px] uppercase font-bold tracking-widest text-amber-400">
+                  Paper Core &amp; Tube &bull; Full Packaging Solution
                 </p>
               </div>
             </div>
 
             <p className="text-slate-400 leading-relaxed text-xs">
-              Premier Indian manufacturer and supplier of customized cylindrical cardboard packaging, composite cans, dhoopbatti boxes, and luxury tubes for domestic &amp; export brands.
+              Premier Indian manufacturer and supplier of customized cylindrical cardboard packaging, composite cans with Easy-Open (EoE) lids, and luxury dhoopbatti boxes for domestic &amp; export brands.
             </p>
 
-            <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
               <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs">
                 <ShieldCheck className="w-4 h-4" />
                 <span>GST Registered: {COMPANY_INFO.gstin}</span>
@@ -116,7 +114,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/#customizer" className="hover:text-amber-400 transition-colors text-amber-400 font-semibold">
-                  Live Tube Customizer &amp; Calculator
+                  3D Tube Customizer &amp; Calculator
                 </Link>
               </li>
               <li>
@@ -136,7 +134,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/contact" className="hover:text-amber-400 transition-colors">
-                  Logistics &amp; Bilty Support
+                  Contact &amp; Bilty Support
                 </Link>
               </li>
             </ul>
@@ -147,23 +145,22 @@ export default function Footer() {
             <h4 className="text-xs font-black uppercase tracking-wider text-white">Contact &amp; Support</h4>
             <div className="space-y-2.5">
               <div>
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">Sales &amp; Orders:</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Sales Lead (Kabir):</div>
                 <a
-                  href={`tel:${COMPANY_INFO.phoneDirectSales}`}
-                  className="font-bold text-white hover:text-amber-400 transition-colors block"
+                  href={`tel:${COMPANY_INFO.phonePrimary}`}
+                  className="font-bold text-white hover:text-amber-400 transition-colors block text-sm"
                 >
-                  Mr. Deepak Tiwari: {COMPANY_INFO.phoneDirectSales}
+                  {COMPANY_INFO.phonePrimary}
                 </a>
               </div>
 
               <div>
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">Transportation &amp; Bilty:</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Transportation &amp; Bilty:</div>
                 <div className="text-slate-300 font-medium">Noor Alam: +91 74579 20519</div>
-                <div className="text-slate-300 font-medium">Aditya Mathur: +91 63920 92617</div>
               </div>
 
               <div>
-                <div className="text-[10px] text-slate-500 uppercase font-semibold">Sales Desk Email:</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Email Desk:</div>
                 <a
                   href={`mailto:${COMPANY_INFO.email}`}
                   className="text-amber-400 hover:underline block"
@@ -175,10 +172,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Disclaimer */}
-        <div className="mt-12 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-500 text-[11px]">
+        {/* Bottom Copyright */}
+        <div className="mt-12 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-500 text-[11px]">
           <div>
-            &copy; 2026 <strong>Shamshad Enterprises &amp; Co.</strong> &bull; All Rights Reserved.
+            &copy; 2026 <strong>SHAMSHAD ENTERPRISES</strong> &bull; All Rights Reserved.
           </div>
           <div className="flex items-center gap-4">
             <span className="text-slate-400 font-semibold">Full Packaging Solution</span>

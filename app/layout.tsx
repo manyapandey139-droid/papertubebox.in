@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import Script from 'next/script';
 import './globals.css';
+import { CartProvider } from '@/contexts/CartContext';
+import { WishlistProvider } from '@/contexts/WishlistContext';
+import CartDrawer from '@/components/CartDrawer';
+import WishlistDrawer from '@/components/WishlistDrawer';
+import RazorpayModal from '@/components/RazorpayModal';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -14,37 +20,37 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://papertubebox.in'),
-  title: 'Paper Tube Box.in | Shamshad Enterprises & Co. - Custom Paper Tube Packaging Manufacturer Kanpur',
+  title: 'SHAMSHAD ENTERPRISES | Custom Paper Tube Boxes Manufacturer & Supplier Kanpur',
   description:
-    'India’s leading manufacturer of custom paper tube boxes, dhoopbatti packaging, food-grade aluminium lined canisters, dry fruit tubes, tea packaging & agarbatti cylinders. Direct Kanpur factory pricing with Pan-India Bilty dispatch.',
+    'India’s premier manufacturer of custom paper tube boxes, aluminium Easy-Open (EoE) canisters with PP caps, dhoopbatti boxes, and luxury packaging. Direct Kanpur plant rates with Pan-India Bilty dispatch.',
   keywords: [
-    'Paper Tube Box',
-    'Shamshad Enterprises & Co.',
+    'Shamshad Enterprises',
+    'Paper Tube Box Kanpur',
     'Custom Paper Tube Packaging',
+    'Easy Open Canister with PP Cap',
     'Dhoopbatti Box Manufacturer',
-    'Agarbatti Packaging Box Kanpur',
+    'Agarbatti Packaging Box',
     'Food Grade Composite Canister',
     'Dry Fruit Paper Tube Box',
     'Makhana Packaging Canister',
     'Tea Packaging Tubes',
-    'Cosmetic Paper Tube Box',
     'Kanpur Packaging Factory',
   ],
   authors: [{ name: 'Shamshad Enterprises & Co.' }],
   creator: 'Shamshad Enterprises & Co.',
-  publisher: 'Paper Tube Box.in',
+  publisher: 'Shamshad Enterprises',
   openGraph: {
-    title: 'Paper Tube Box.in | Premium Custom Paper Tube Packaging Solutions',
+    title: 'SHAMSHAD ENTERPRISES | Premium Custom Paper Tube Packaging Solutions',
     description:
-      'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Explore 12 product categories & live 3D customizer.',
+      'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Explore Easy-Open EoE canisters & 3D customizer.',
     url: 'https://papertubebox.in',
-    siteName: 'Paper Tube Box.in',
+    siteName: 'SHAMSHAD ENTERPRISES',
     images: [
       {
-        url: '/images/hero-banner.jpg',
+        url: '/images/product-dual-canisters.jpg',
         width: 1200,
         height: 630,
-        alt: 'Shamshad Enterprises Premium Paper Tube Packaging Showcase',
+        alt: 'Shamshad Enterprises Paper Tube Packaging Showcase',
       },
     ],
     locale: 'en_IN',
@@ -66,8 +72,16 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950">
-        {children}
+      <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans selection:bg-amber-600 selection:text-white">
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+        <CartProvider>
+          <WishlistProvider>
+            {children}
+            <CartDrawer />
+            <WishlistDrawer />
+            <RazorpayModal />
+          </WishlistProvider>
+        </CartProvider>
       </body>
     </html>
   );

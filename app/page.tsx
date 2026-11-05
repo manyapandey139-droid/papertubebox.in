@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
+import NewProductBanner from '@/components/NewProductBanner';
 import TubeCustomizer from '@/components/TubeCustomizer';
 import ColorSpecShowcase from '@/components/ColorSpecShowcase';
 import CategoryGrid from '@/components/CategoryGrid';
@@ -20,35 +21,38 @@ export default function HomePage() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500 selection:text-slate-950">
-      {/* Top Navbar */}
+    <main className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-amber-600 selection:text-white">
+      {/* Top Navbar with Wishlist & Cart drawers */}
       <Navbar onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Hero Section */}
+      {/* Hero Section with Multi-Slide Product Showcase */}
       <Hero onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Flagship Interactive Feature: 3D Tube Customizer & Price Calculator */}
+      {/* Flagship Product Showcase: Easy-Open (EoE) Canister + Reclosable PP Cap */}
+      <NewProductBanner />
+
+      {/* Interactive 3D Tube Customizer & Cost Calculator (MOQ 500 Pcs) */}
       <TubeCustomizer />
 
-      {/* Color Swatch & Blueprint Specification Viewer (10 real client photo specs) */}
+      {/* 10-Color Technical Blueprint Specification Viewer */}
       <ColorSpecShowcase />
 
-      {/* 12 Categories Grid */}
+      {/* Master 12 Product Categories Hub with Multi-image Slides & Add to Cart */}
       <CategoryGrid onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Standard Rate Card & MOQ Pricing Matrix */}
+      {/* Transparent Rate Matrix (Updated Customized Rates: 10, 15, 25, 35) */}
       <PricingTable />
 
       {/* Lid & Closure Options */}
       <LidOptionsSection />
 
-      {/* Why Choose Us & Direct Factory Advantages */}
+      {/* Manufacturer Direct Advantages */}
       <WhyChooseUs />
 
-      {/* Govt. GST Registration & Verified Manufacturer Trust */}
+      {/* Official Govt. GST Verification */}
       <GstTrustSection />
 
-      {/* Transportation, Bilty & Logistics Team */}
+      {/* Transportation, Bilty & Logistics Team (Kabir & Noor Alam) */}
       <BiltyLogistics />
 
       {/* Frequently Asked Questions */}
@@ -57,10 +61,10 @@ export default function HomePage() {
       {/* Footer */}
       <Footer />
 
-      {/* Persistent Floating WhatsApp Help Desk */}
+      {/* Floating WhatsApp to Kabir (7007832410) */}
       <FloatingWhatsApp />
 
-      {/* Quick Quote / Sample Request Modal */}
+      {/* Instant Quote Modal */}
       <QuoteModal isOpen={quoteModalOpen} onClose={() => setQuoteModalOpen(false)} />
     </main>
   );

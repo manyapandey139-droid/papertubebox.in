@@ -6,26 +6,25 @@ import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import PricingTable from '@/components/PricingTable';
 import TubeCustomizer from '@/components/TubeCustomizer';
-import { COMPANY_INFO } from '@/data/products';
-import { Tag, ShieldCheck, Download, MessageSquare } from 'lucide-react';
+import { Tag } from 'lucide-react';
 
 export default function PricingPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <main className="min-h-screen bg-white text-slate-900 flex flex-col">
       <Navbar />
 
       {/* Header Banner */}
-      <section className="bg-slate-900 border-b border-slate-800 py-16 px-4">
+      <section className="bg-slate-50 border-b border-slate-200 py-16 px-4">
         <div className="max-w-7xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold uppercase tracking-wider border border-amber-500/30">
-            <Tag className="w-3.5 h-3.5 text-amber-400" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider border border-amber-300">
+            <Tag className="w-3.5 h-3.5 text-amber-700" />
             <span>Factory Direct Commercial Rates</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-black text-white">
+          <h1 className="text-4xl sm:text-5xl font-black text-slate-950">
             Transparent Pricing &amp; <span className="gold-gradient-text">MOQ Guidelines</span>
           </h1>
-          <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
-            Honest, competitive manufacturing rates from our Kanpur facility. Low MOQs starting from 100 pieces for standard stock to volume tier savings for enterprise packaging.
+          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+            Direct Kanpur factory rates with updated customized pricing (100g: ₹10, 250g: ₹15, 500g: ₹25, 1000g: ₹35). Standard MOQ 500 Pcs.
           </p>
         </div>
       </section>

@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafaf9;
+  --background: #ffffff;
   --foreground: #0f172a;
   --brand-gold: #d97706;
+  --brand-gold-dark: #b45309;
   --brand-gold-light: #fbbf24;
-  --brand-dark: #090d16;
-  --brand-kraft: #b45309;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
 }
 
 @theme inline {
@@ -14,9 +15,9 @@
   --color-foreground: var(--foreground);
 }
 
-/* Custom luxury gradients and glows */
+/* White Theme luxury styling */
 .gold-gradient-text {
-  background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+  background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -25,36 +26,16 @@
   background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
 }
 
-.dark-glass {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.light-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
 }
 
-.light-glass {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-}
-
-/* Luxury animated border */
-@keyframes border-rotate {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animated-border {
-  background-size: 200% 200%;
-  animation: border-rotate 6s ease infinite;
+.light-card-hover:hover {
+  border-color: #f59e0b;
+  box-shadow: 0 12px 30px -4px rgba(217, 119, 6, 0.12);
+  transform: translateY(-2px);
 }
 
 /* Infinite Marquee */
@@ -80,15 +61,15 @@
 /* Floating animation */
 @keyframes float-slow {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px) rotate(1deg);
+    transform: translateY(-6px);
   }
 }
 
 .animate-float {
-  animation: float-slow 4s ease-in-out infinite;
+  animation: float-slow 3.5s ease-in-out infinite;
 }
 
 /* Pulse glow */
@@ -97,31 +78,30 @@
     box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.4);
   }
   50% {
-    box-shadow: 0 0 0 14px rgba(217, 119, 6, 0);
+    box-shadow: 0 0 0 12px rgba(217, 119, 6, 0);
   }
 }
 
 .animate-gold-pulse {
-  animation: gold-pulse 2.5s infinite;
+  animation: gold-pulse 2s infinite;
 }
 
-/* Smooth scroll */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: #ffffff;
+  color: #0f172a;
   overflow-x: hidden;
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f8fafc;
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;

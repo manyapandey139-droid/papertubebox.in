@@ -9,8 +9,9 @@ import {
 } from '@/types';
 
 export const COMPANY_INFO = {
-  name: 'Shamshad Enterprises & Co.',
-  brandName: 'Paper Tube Box.in',
+  name: 'SHAMSHAD ENTERPRISES',
+  brandName: 'SHAMSHAD ENTERPRISES',
+  brandSubtitle: 'Paper Core & Tube • Full Packaging Solution',
   tagline: 'Premium Paper Tube Packaging Solutions',
   subTagline: 'Customised Paper Tube Boxes Manufacturer & Supplier',
   gstin: '09AFKFS1564E1ZT',
@@ -26,39 +27,71 @@ export const COMPANY_INFO = {
     country: 'India',
   },
   phonePrimary: '+91 7007832410',
-  phoneDirectSales: '+91 9506180203',
-  whatsappNumber: '919506180203',
+  whatsappNumber: '917007832410',
+  contactPerson: 'Kabir',
   email: 'sales@papertubebox.in',
   website: 'https://papertubebox.in',
   stats: [
     { label: 'Tubes Manufactured', value: '10M+', suffix: 'Units' },
     { label: 'Satisfied B2B Clients', value: '1,200+', suffix: 'Pan-India' },
-    { label: 'Custom Sizes & Diameters', value: '150+', suffix: 'Toolings' },
+    { label: 'Custom Tooling Sizes', value: '150+', suffix: 'Toolings' },
     { label: 'Biodegradable & Recyclable', value: '100%', suffix: 'Eco-Friendly' },
   ],
 };
 
 export const TEAM_CONTACTS: TeamContact[] = [
   {
-    name: 'Mr. Deepak Tiwari',
+    name: 'Kabir',
     role: 'Sales & Management Lead',
-    phone: '+91 9506180203',
-    whatsapp: '919506180203',
-    email: 'deepak@papertubebox.in',
+    phone: '+91 7007832410',
+    whatsapp: '917007832410',
+    email: 'kabir@papertubebox.in',
   },
   {
     name: 'Noor Alam',
     role: 'Logistics & Bilty Support',
     phone: '+91 74579 20519',
     whatsapp: '917457920519',
-  },
-  {
-    name: 'Aditya Mathur',
-    role: 'Dispatch & Transport Coordinator',
-    phone: '+91 63920 92617',
-    whatsapp: '916392092617',
+    email: 'logistics@papertubebox.in',
   },
 ];
+
+export const QUANTITY_OPTIONS = [
+  { value: 100, label: '100 Pcs (Sample Batch)' },
+  { value: 200, label: '200 Pcs' },
+  { value: 300, label: '300 Pcs' },
+  { value: 400, label: '400 Pcs' },
+  { value: 500, label: '500 Pcs (Standard MOQ)' },
+  { value: 1000, label: '1,000 Pcs (Popular)' },
+  { value: 2000, label: '2,000 Pcs' },
+  { value: 3000, label: '3,000 Pcs' },
+  { value: 5000, label: '5,000 Pcs (Bulk Saver)' },
+  { value: 10000, label: '10,000+ Pcs (Factory Direct)' },
+];
+
+export const NEW_FLAGSHIP_PRODUCT = {
+  title: 'Aluminium Easy Open (EoE) Canister with Protective PP Over-Cap',
+  tagline: 'Dual Closure Protection: Tamper-Evident Pull Tab + Reusable PP Cap',
+  description:
+    'Our newly engineered composite canister features an airtight hermetic aluminium pull-ring lid (Easy Open End / EoE) combined with a premium transparent snap-on PP plastic over-cap. Provides 100% factory tamper-evidence and long-term aroma lock, while allowing your end-consumers easy reclosability for daily use.',
+  keyPoints: [
+    'Hermetic Aluminium Easy Open (EoE) Pull-Tab Ring',
+    'High-clarity Food-Grade PP Plastic Over-Cap for daily reclosing',
+    'Internal Food-Grade Aluminium Barrier Film (Moisture & Gas Barrier)',
+    'Rigid 2.0mm Multi-ply Kraft Tube Body with High Crush Strength',
+    'Premium offset full-color label printing with metallic spot accents',
+    'Ideal for Dry Fruits, Flavored Makhana, Gourmet Cookies, Loose Tea & Scented Dhoop',
+  ],
+  images: [
+    '/images/product-dual-canisters.jpg',
+    '/images/product-eoe-pp-cap.jpg',
+    '/images/product-eoe-pull-tab.jpg',
+    '/images/product-gold-metal-lid.jpg',
+    '/images/product-dhoop-bottom-rim.jpg',
+  ],
+  priceStarting: '₹15 / pc',
+  moq: '500 Pcs',
+};
 
 export const COLOR_SPEC_TUBES: SpecColorTube[] = [
   {
@@ -78,22 +111,6 @@ export const COLOR_SPEC_TUBES: SpecColorTube[] = [
     bestFor: ['Dhoopbatti', 'Premium Agarbatti', 'Ayurvedic Powders', 'Gift Sets'],
   },
   {
-    id: 'black',
-    name: 'Midnight Obsidian Black',
-    colorCode: 'Black',
-    bgHex: '#18181B',
-    textColor: '#FFFFFF',
-    image: '/images/tube-spec-black.jpg',
-    finish: 'Velvet Matte Lamination',
-    capacity: '45 Pcs (Dhoopbatti)',
-    netWeight: '100 gm',
-    height: '6 inch (150 mm)',
-    innerDiameter: '60 mm',
-    outerDiameter: '64 mm (Approx.)',
-    wallThickness: '2 mm Rigid Kraft Board',
-    bestFor: ['Luxury Tea Packaging', 'Premium Spices', 'Gourmet Coffee', 'High-end Cosmetics'],
-  },
-  {
     id: 'kraft',
     name: 'Classic Natural Kraft',
     colorCode: 'Kraft Brown',
@@ -108,6 +125,22 @@ export const COLOR_SPEC_TUBES: SpecColorTube[] = [
     outerDiameter: '64 mm',
     wallThickness: '2 mm Eco Core',
     bestFor: ['Organic Dry Fruits', 'Makhana', 'Artisan Cookies', 'Eco-friendly Cosmetics'],
+  },
+  {
+    id: 'black',
+    name: 'Midnight Obsidian Black',
+    colorCode: 'Black',
+    bgHex: '#18181B',
+    textColor: '#FFFFFF',
+    image: '/images/tube-spec-black.jpg',
+    finish: 'Velvet Matte Lamination',
+    capacity: '45 Pcs (Dhoopbatti)',
+    netWeight: '100 gm',
+    height: '6 inch (150 mm)',
+    innerDiameter: '60 mm',
+    outerDiameter: '64 mm (Approx.)',
+    wallThickness: '2 mm Rigid Kraft Board',
+    bestFor: ['Luxury Tea Packaging', 'Premium Spices', 'Gourmet Coffee', 'High-end Cosmetics'],
   },
   {
     id: 'lavender',
@@ -223,28 +256,34 @@ export const COLOR_SPEC_TUBES: SpecColorTube[] = [
   },
 ];
 
-export const PRODUCT_CATEGORIES: ProductCategory[] = [
+export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
   {
-    id: 'paper-tube-boxes',
-    slug: 'paper-tube-boxes',
-    name: 'Paper Tube Boxes',
-    tagline: 'Versatile Cylindrical Packaging for Retail & Commercial Brands',
+    id: 'eoe-canisters',
+    slug: 'eoe-canisters',
+    name: 'Easy-Open (EoE) Canisters with PP Cap',
+    tagline: 'Dual Closure: Hermetic Aluminium Pull Ring + Reusable PP Over-Cap',
     description:
-      'Rigid cylindrical paperboard packaging engineered with multiple plies of high-tensile kraft paper. Available in natural kraft brown, white coated, or custom solid pantone colors with rolled edges and smooth telescoping lid fit.',
-    image: '/images/hero-tubes.jpg',
-    popularUses: ['Retail products', 'Electronics', 'Apparel & T-shirts', 'Stationery', 'Candles'],
-    features: [
-      '2mm to 3mm high-density core thickness',
-      'Spiral wound for zero crush deformity',
-      'Flawless telescoping 2-piece design',
-      'Smooth rolled or flush cut edging',
+      'Our flagship food & fragrance composite paper cans. Combines an airtight aluminium tear-off membrane with a snap-on transparent PP plastic cap. Guaranteed factory-fresh seal plus convenient daily reclosing.',
+    image: '/images/product-dual-canisters.jpg',
+    gallery: [
+      '/images/product-dual-canisters.jpg',
+      '/images/product-eoe-pp-cap.jpg',
+      '/images/product-eoe-pull-tab.jpg',
+      '/images/product-gold-metal-lid.jpg',
     ],
-    moq: '100 Pcs (Plain) / 500 Pcs (Printed)',
-    priceRange: '₹10 - ₹35 / piece',
-    diameterOptions: ['50 mm', '60 mm', '65 mm', '76 mm', '83 mm', '100 mm'],
-    heightOptions: ['100 mm to 300 mm (Customizable)'],
-    lidCompatibility: ['Rolled Paper Lid', 'Metal Tin Lid', 'PP Plastic Cap'],
-    foodGrade: false,
+    popularUses: ['Dry Fruits & Nuts', 'Roasted Makhana', 'Gourmet Cookies', 'Loose Leaf Teas', 'Scented Dhoop'],
+    features: [
+      'Aluminium tear-off ring pull for tamper-proof seal',
+      'Transparent reusable food-grade PP plastic over-cap',
+      'Internal food-grade aluminium barrier foil',
+      '2.0 mm heavy-duty crush resistant core',
+    ],
+    moq: '500 Pcs',
+    priceRange: '₹15 - ₹35 / piece',
+    diameterOptions: ['65 mm', '76 mm', '83 mm', '100 mm'],
+    heightOptions: ['120 mm', '140 mm', '160 mm', '190 mm'],
+    lidCompatibility: ['Easy Open (EoE) + PP Lid', 'Gold Metal Lid'],
+    foodGrade: true,
   },
   {
     id: 'dhoopbatti-boxes',
@@ -252,21 +291,109 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Dhoopbatti Boxes',
     tagline: 'India’s #1 Packaging for Wet Dhoop & Dry Fragrant Dhoop Batti',
     description:
-      'Custom crafted cylindrical boxes with internal moisture-barrier lining designed to retain essential oil fragrances and prevent dhoop drying or crumbling. Comes with secure top and bottom closures and custom spiritual branding.',
+      'Custom crafted cylindrical boxes with internal barrier lining to retain essential oil fragrances and prevent dhoop drying or crumbling. Comes with gold metal closures and spiritual branding.',
     image: '/images/tube-spec-maroon.jpg',
+    gallery: [
+      '/images/tube-spec-maroon.jpg',
+      '/images/product-gold-metal-lid.jpg',
+      '/images/product-dhoop-bottom-rim.jpg',
+      '/images/tube-spec-yellow.jpg',
+    ],
     popularUses: ['Cow dung dhoop', 'Bambooless dhoop batti', 'Wet dhoop', 'Hawan samagri'],
     features: [
-      'Holds 40 to 60 sticks per standard tube',
-      'Aroma-lock internal barrier',
+      'Holds 40 to 60 sticks per standard 6-inch tube',
+      'Aroma-lock internal barrier foil',
       'Spiritual gold foil & embossing ready',
       'Vibrant color variants (Maroon, Black, Green, Kraft)',
     ],
-    moq: '100 Pcs (Plain) / 1,000 Pcs (Printed)',
-    priceRange: '₹10 - ₹20 / piece',
+    moq: '500 Pcs',
+    priceRange: '₹10 - ₹25 / piece',
     diameterOptions: ['60 mm', '65 mm'],
     heightOptions: ['6 inch (150 mm)', '5 inch (125 mm)'],
-    lidCompatibility: ['Rolled Paper Lid', 'Gold Electroplated Metal Lid'],
+    lidCompatibility: ['Gold Metal Lid', 'Rolled Paper Lid'],
     foodGrade: false,
+  },
+  {
+    id: 'dry-fruit-boxes',
+    slug: 'dry-fruit-boxes',
+    name: 'Dry Fruit Boxes',
+    tagline: 'Food-Grade Aluminium Foil Lined Canisters for Premium Nuts',
+    description:
+      'Premium food-safe round canisters equipped with food-grade internal aluminium lining and airtight closures. Keeps almonds, cashews, pistachios, raisins, and walnuts crisp, fresh, and free from moisture.',
+    image: '/images/product-dual-canisters.jpg',
+    gallery: [
+      '/images/product-dual-canisters.jpg',
+      '/images/product-eoe-pp-cap.jpg',
+      '/images/tube-spec-brown.jpg',
+      '/images/tube-kraft-branded.jpg',
+    ],
+    popularUses: ['California Almonds', 'Cashews (Kaju)', 'Afghani Anjeer', 'Pistachios', 'Dates (Khajoor)'],
+    features: [
+      'Certified Food-Grade inner aluminium foil coating',
+      'Easy-Open (EoE) pull ring or airtight metal lid',
+      'Protects oils and prevents oxidation',
+      'Gifting ready with festive hot foil embossing',
+    ],
+    moq: '500 Pcs',
+    priceRange: '₹15 - ₹35 / piece',
+    diameterOptions: ['65 mm', '76 mm', '83 mm', '100 mm'],
+    heightOptions: ['120 mm', '140 mm', '160 mm', '190 mm'],
+    lidCompatibility: ['Easy Open (EoE) Lid + PP Cap', 'Airtight Gold Metal Lid'],
+    foodGrade: true,
+  },
+  {
+    id: 'tea-packaging',
+    slug: 'tea-packaging',
+    name: 'Tea Packaging',
+    tagline: 'Aroma-Retaining Caddies for CTC, Darjeeling & Herbal Loose Teas',
+    description:
+      'Luxury tea tubes crafted with food-grade foils and airtight metal closures. Preserves delicate volatile aroma compounds in high-grown whole leaf teas, matcha powders, and ayurvedic herbal tisanes.',
+    image: '/images/tube-spec-green.jpg',
+    gallery: [
+      '/images/tube-spec-green.jpg',
+      '/images/product-gold-metal-lid.jpg',
+      '/images/tube-spec-black.jpg',
+    ],
+    popularUses: ['Assam CTC tea', 'Darjeeling first flush', 'Matcha powder', 'Herbal chamomile / hibiscus'],
+    features: [
+      '100% Light-blocking and airtight barrier',
+      'Gold and silver metallic tinplate lids',
+      'Reusable luxury canister aesthetic',
+      'Embossed brand logo and textured art papers',
+    ],
+    moq: '500 Pcs',
+    priceRange: '₹15 - ₹35 / piece',
+    diameterOptions: ['65 mm', '76 mm', '83 mm'],
+    heightOptions: ['120 mm', '150 mm', '180 mm'],
+    lidCompatibility: ['Airtight Metal Lid', 'Easy Open (EoE) Lid'],
+    foodGrade: true,
+  },
+  {
+    id: 'makhana-boxes',
+    slug: 'makhana-boxes',
+    name: 'Makhana Boxes',
+    tagline: 'Crunch-Preserving Cylinders for Gourmet Flavored Foxnuts',
+    description:
+      'Specially designed canisters that protect roasted and flavored makhana from humidity, sogginess, and crushing. The interior barrier film keeps the crunch fresh for months on retail store shelves.',
+    image: '/images/product-eoe-pp-cap.jpg',
+    gallery: [
+      '/images/product-eoe-pp-cap.jpg',
+      '/images/product-eoe-pull-tab.jpg',
+      '/images/tube-kraft-branded.jpg',
+    ],
+    popularUses: ['Peri Peri Makhana', 'Cheese & Herb Makhana', 'Himalayan Salted Foxnuts', 'Puffed lotus seeds'],
+    features: [
+      'Ultra-crisp moisture lock system',
+      'Lightweight yet shock-resistant construction',
+      'Vibrant 360-degree retail graphics printing',
+      'Fits standard 70g, 100g, 150g portions',
+    ],
+    moq: '500 Pcs',
+    priceRange: '₹15 - ₹28 / piece',
+    diameterOptions: ['76 mm', '83 mm', '100 mm'],
+    heightOptions: ['150 mm', '180 mm', '210 mm'],
+    lidCompatibility: ['Easy Open EoE Lid with PP Overcap', 'Metal Lid'],
+    foodGrade: true,
   },
   {
     id: 'agarbatti-boxes',
@@ -274,8 +401,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Agarbatti Boxes',
     tagline: 'Luxury Presentation for Flora, Charcoal & Masala Incense Sticks',
     description:
-      'Elongated rigid round tubes providing 360-degree crush protection for delicate agarbatti sticks. Replaces easily squashed cardboard monocartons with an opulent, high-perceived-value cylindrical canister.',
+      'Elongated rigid round tubes providing 360-degree crush protection for delicate agarbatti sticks. Replaces easily squashed monocartons with an opulent, high-perceived-value cylinder.',
     image: '/images/tube-spec-black.jpg',
+    gallery: [
+      '/images/tube-spec-black.jpg',
+      '/images/tube-spec-maroon.jpg',
+      '/images/tube-kraft-branded.jpg',
+    ],
     popularUses: ['8-inch & 9-inch agarbatti', 'Champa flora sticks', 'Luxury organic incense', 'Temple gifts'],
     features: [
       'Full-length rigid protection against breakage',
@@ -291,79 +423,18 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     foodGrade: false,
   },
   {
-    id: 'dry-fruit-boxes',
-    slug: 'dry-fruit-boxes',
-    name: 'Dry Fruit Boxes',
-    tagline: 'Food-Grade Aluminium Foil Lined Canisters for Premium Nuts',
-    description:
-      'Premium food-safe round canisters equipped with food-grade internal aluminium lining and airtight closures. Keeps almonds, cashews, pistachios, raisins, and walnuts crisp, fresh, and free from moisture or rancidity.',
-    image: '/images/tube-spec-brown.jpg',
-    popularUses: ['California Almonds', 'Cashews (Kaju)', 'Afghani Anjeer', 'Pistachios', 'Dates (Khajoor)'],
-    features: [
-      'Certified Food-Grade inner aluminium foil coating',
-      'Easy-Open (EoE) pull ring or airtight metal screw/snap lid',
-      'Protects oils and prevents oxidation',
-      'Gifting ready with festive hot foil embossing',
-    ],
-    moq: '300 Pcs (Plain) / 1,000 Pcs (Printed)',
-    priceRange: '₹15 - ₹35 / piece',
-    diameterOptions: ['65 mm', '76 mm', '83 mm', '100 mm'],
-    heightOptions: ['120 mm', '140 mm', '160 mm', '190 mm'],
-    lidCompatibility: ['Easy Open (EoE) Lid', 'Airtight Gold Metal Lid', 'PP Transparent Cap'],
-    foodGrade: true,
-  },
-  {
-    id: 'makhana-boxes',
-    slug: 'makhana-boxes',
-    name: 'Makhana Boxes',
-    tagline: 'Crunch-Preserving Cylinders for Gourmet Flavored Foxnuts',
-    description:
-      'Specially designed high-volume canisters that protect roasted and flavored makhana from humidity, sogginess, and crushing. The interior barrier film keeps the crunch fresh for months on retail store shelves.',
-    image: '/images/hero-banner.jpg',
-    popularUses: ['Peri Peri Makhana', 'Cheese & Herb Makhana', 'Himalayan Salted Foxnuts', 'Puffed lotus seeds'],
-    features: [
-      'Ultra-crisp moisture lock system',
-      'Lightweight yet shock-resistant construction',
-      'Vibrant 360-degree retail graphics printing',
-      'Fits standard 70g, 100g, 150g portions',
-    ],
-    moq: '500 Pcs',
-    priceRange: '₹15 - ₹28 / piece',
-    diameterOptions: ['76 mm', '83 mm', '100 mm'],
-    heightOptions: ['150 mm', '180 mm', '210 mm'],
-    lidCompatibility: ['Easy Open EoE Lid with Plastic Over-cap', 'Metal Lid'],
-    foodGrade: true,
-  },
-  {
-    id: 'tea-packaging',
-    slug: 'tea-packaging',
-    name: 'Tea Packaging',
-    tagline: 'Aroma-Retaining Caddies for CTC, Darjeeling & Herbal Loose Teas',
-    description:
-      'Luxury tea tubes crafted with food-grade food foils and airtight metal closures. Preserves delicate volatile aroma compounds in high-grown whole leaf teas, matcha powders, and ayurvedic herbal tisanes.',
-    image: '/images/tube-spec-green.jpg',
-    popularUses: ['Assam CTC tea', 'Darjeeling first flush', 'Matcha powder', 'Herbal chamomile / hibiscus'],
-    features: [
-      '100% Light-blocking and airtight barrier',
-      'Gold and silver metallic tinplate lids',
-      'Reusable luxury canister aesthetic',
-      'Embossed brand logo and textured art papers',
-    ],
-    moq: '300 Pcs',
-    priceRange: '₹15 - ₹35 / piece',
-    diameterOptions: ['65 mm', '76 mm', '83 mm'],
-    heightOptions: ['120 mm', '150 mm', '180 mm'],
-    lidCompatibility: ['Airtight Metal Lid', 'Plastisol Lined Tin Lid'],
-    foodGrade: true,
-  },
-  {
     id: 'masala-packaging',
     slug: 'masala-packaging',
     name: 'Masala Packaging',
     tagline: 'Spice-Shield Canisters for Whole Spices & Blended Powders',
     description:
-      'Rigid food-grade composite containers designed specifically to resist spice oil migration, maintain pungent aromas, and withstand transport vibration without pinhole leakage.',
+      'Rigid food-grade composite containers designed to resist spice oil migration, maintain pungent aromas, and withstand transport vibration without leakage.',
     image: '/images/tube-spec-yellow.jpg',
+    gallery: [
+      '/images/tube-spec-yellow.jpg',
+      '/images/product-dual-canisters.jpg',
+      '/images/tube-kraft-branded.jpg',
+    ],
     popularUses: ['Garam masala', 'Biryani masala', 'Chaat spices', 'Cardamom pods', 'Organic saffron'],
     features: [
       'Oil-resistant interior foil lamination',
@@ -384,9 +455,14 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Food Packaging',
     tagline: 'Certified Packaging for Cookies, Protein Bars & Healthy Snacks',
     description:
-      'Custom cylindrical packaging for dry confectionery, artisanal chocolates, cookies, gourmet protein snacks, and granolas. Provides superior mechanical protection preventing breakage of fragile bakery goods.',
-    image: '/images/tube-spec-brown.jpg',
-    popularUses: ['Artisanal cookies', 'Protein bars (Tikiya Byte)', 'Gourmet crackers', 'Wafers & pretzels'],
+      'Custom cylindrical packaging for dry confectionery, artisanal chocolates, cookies, gourmet protein snacks, and granolas. Provides superior mechanical protection preventing breakage.',
+    image: '/images/product-eoe-pull-tab.jpg',
+    gallery: [
+      '/images/product-eoe-pull-tab.jpg',
+      '/images/product-eoe-pp-cap.jpg',
+      '/images/tube-spec-brown.jpg',
+    ],
+    popularUses: ['Artisanal cookies', 'Protein bars', 'Gourmet crackers', 'Wafers & pretzels'],
     features: [
       'Food-grade certified paperboard & inks',
       'Grease-proof and moisture-proof interior',
@@ -406,8 +482,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Cosmetic Packaging',
     tagline: 'Sustainable Luxury Tubes for Skincare, Perfumes & Beauty Care',
     description:
-      'Chic pastel and minimalist cosmetic tubes made for sustainable beauty brands replacing plastic jars. Perfect for lip balms, roll-ons, perfume atomizers, bath salts, solid deos, and luxury skincare serums.',
+      'Chic pastel and minimalist cosmetic tubes made for sustainable beauty brands replacing plastic jars. Perfect for lip balms, roll-ons, perfume atomizers, bath salts, and luxury serums.',
     image: '/images/tube-spec-pink.jpg',
+    gallery: [
+      '/images/tube-spec-pink.jpg',
+      '/images/tube-spec-lavender.jpg',
+      '/images/tube-spec-white.jpg',
+    ],
     popularUses: ['Solid deodorants', 'Lip balms', 'Face creams', 'Bath salts', 'Essential oils & perfumes'],
     features: [
       '100% Plastic-free eco-luxe biodegradable body',
@@ -428,16 +509,21 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Gift Packaging',
     tagline: 'Opulent Round Boxes with Ribbons, Velvet & Metallic Accents',
     description:
-      'Handcrafted luxury gift cylinders designed for corporate hampers, Diwali/Eid giftings, wedding invites, and festive luxury collections. Features deep emboss, metallic hot foils, and plush inner velvet linings.',
+      'Handcrafted luxury gift cylinders designed for corporate hampers, Diwali/festive giftings, wedding invites, and festive luxury collections. Features deep emboss and metallic hot foils.',
     image: '/images/tube-spec-maroon.jpg',
-    popularUses: ['Diwali hampers', 'Corporate merchandise', 'Wedding invitations', 'Luxury spirits & wine'],
+    gallery: [
+      '/images/tube-spec-maroon.jpg',
+      '/images/product-gold-metal-lid.jpg',
+      '/images/tube-spec-black.jpg',
+    ],
+    popularUses: ['Diwali hampers', 'Corporate merchandise', 'Wedding invitations', 'Luxury spirits'],
     features: [
       'Sturdy 3mm heavy-duty rigid walls',
       'Gold foil, rose gold foil, or spot UV lamination',
       'Satin ribbon pull tabs and custom inserts',
       'Highest unboxing delight factor',
     ],
-    moq: '300 Pcs',
+    moq: '500 Pcs',
     priceRange: '₹20 - ₹50 / piece',
     diameterOptions: ['76 mm', '83 mm', '100 mm', '120 mm', '150 mm'],
     heightOptions: ['150 mm to 350 mm'],
@@ -450,8 +536,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Multani Mitti Boxes',
     tagline: 'Dedicated Leak-Proof Canisters for Herbal Clays & Face Packs',
     description:
-      'Engineered for fine herbal powders, Multani Mitti (Fuller’s Earth), Ubtan, and organic bath clays. Built with seamless precision to eliminate powder leakage and keep external humidity away from natural clays.',
+      'Engineered for fine herbal powders, Multani Mitti (Fuller’s Earth), Ubtan, and organic bath clays. Built with seamless precision to eliminate powder leakage and keep external humidity away.',
     image: '/images/tube-spec-white.jpg',
+    gallery: [
+      '/images/tube-spec-white.jpg',
+      '/images/tube-spec-light-green.jpg',
+      '/images/tube-kraft-branded.jpg',
+    ],
     popularUses: ['Fuller’s Earth clay', 'Herbal ubtan powder', 'Charcoal mask powder', 'Ayurvedic lepam'],
     features: [
       'Zero-leakage precision rolled base and lid',
@@ -472,8 +563,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: 'Custom Paper Tubes',
     tagline: 'Bespoke Industrial Cores, Postal Mailing Tubes & Custom Toolings',
     description:
-      'Heavy-duty industrial paper cores, shipping postal tubes with plastic end caps, and custom size toolings tailored to exact engineering blueprints. Fabricated directly at our Kanpur manufacturing unit with certified load strengths.',
-    image: '/images/categories-all.jpg',
+      'Heavy-duty industrial paper cores, shipping postal tubes with plastic end caps, and custom size toolings tailored to exact engineering blueprints. Fabricated directly at our Kanpur manufacturing unit.',
+    image: '/images/tube-kraft-branded.jpg',
+    gallery: [
+      '/images/tube-kraft-branded.jpg',
+      '/images/tube-spec-black.jpg',
+      '/images/product-dual-canisters.jpg',
+    ],
     popularUses: ['Document mailing tubes', 'Textile paper cores', 'Film winding cores', 'Architectural blueprints'],
     features: [
       'Variable core thickness up to 5mm',
@@ -481,7 +577,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       'Plastic friction end plugs available',
       'Lengths up to 1,500 mm available on request',
     ],
-    moq: '100 Pcs',
+    moq: '500 Pcs',
     priceRange: 'Custom Quote / Factory Direct',
     diameterOptions: ['38 mm', '50 mm', '76 mm', '100 mm', '150 mm+'],
     heightOptions: ['Custom cuts up to 1.5 meters'],
@@ -490,11 +586,19 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
   },
 ];
 
+/* 
+  Updated Pricing Tiers based on client exact instructions:
+  100 gm: 10
+  250 gm: 15
+  500 gm: 25
+  1000 gm: 35
+  Customized MOQ: 500 pcs!
+*/
 export const PLAIN_PRICING_TIERS: PricingTier[] = [
-  { capacity: '100 Gram', plainPrice: 10.0, plainMoq: '100 - 1,000 Pcs', printedPrice: 12.0, printedMoq: '2,500 - 5,000 Pcs' },
-  { capacity: '250 Gram', plainPrice: 15.0, plainMoq: '100 - 1,000 Pcs', printedPrice: 20.0, printedMoq: '1,000 - 3,000 Pcs' },
-  { capacity: '500 Gram', plainPrice: 22.5, plainMoq: '500 - 1,000 Pcs', printedPrice: 35.0, printedMoq: '300 - 1,000 Pcs' },
-  { capacity: '1,000 Gram', plainPrice: 30.0, plainMoq: '500 - 1,000 Pcs', printedPrice: 35.0, printedMoq: '1,000 - 3,000 Pcs' },
+  { capacity: '100 Gram', plainPrice: 10.0, plainMoq: '100 - 500 Pcs', printedPrice: 10.0, printedMoq: '500 Pcs (Standard)' },
+  { capacity: '250 Gram', plainPrice: 15.0, plainMoq: '100 - 500 Pcs', printedPrice: 15.0, printedMoq: '500 Pcs (Standard)' },
+  { capacity: '500 Gram', plainPrice: 22.5, plainMoq: '500 Pcs', printedPrice: 25.0, printedMoq: '500 Pcs (Standard)' },
+  { capacity: '1,000 Gram', plainPrice: 30.0, plainMoq: '500 Pcs', printedPrice: 35.0, printedMoq: '500 Pcs (Standard)' },
 ];
 
 export const SIZE_WISE_PLAIN_PRICING: SizeWisePrice[] = [
@@ -508,53 +612,51 @@ export const SIZE_WISE_PLAIN_PRICING: SizeWisePrice[] = [
 export const ALUMINUM_COATED_SERIES: AluminumSeries[] = [
   {
     seriesId: '83mm-series',
-    innerDiameter: '83 MM I D Series',
+    innerDiameter: '83 MM I D Series (Easy-Open EoE / PP Cap)',
     items: [
-      { size: '83 mm I D Dia x 160 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '3,000 Pcs' },
-      { size: '83 mm I D Dia x 160 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '3,000 Pcs' },
-      { size: '83 mm I D Dia x 140 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '4,000 Pcs' },
-      { size: '83 mm I D Dia x 190 mm H', suitableFor: 'Namkeen or Chips', moq: '3,000 Pcs' },
+      { size: '83 mm I D Dia x 160 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '500 Pcs' },
+      { size: '83 mm I D Dia x 140 mm H', suitableFor: 'Roasted Makhana & Dry Fruit', moq: '500 Pcs' },
+      { size: '83 mm I D Dia x 190 mm H', suitableFor: 'Namkeen, Chips & Cookies', moq: '500 Pcs' },
     ],
   },
   {
     seriesId: '76mm-series',
-    innerDiameter: '76 MM I D Series',
+    innerDiameter: '76 MM I D Series (Easy-Open EoE / PP Cap)',
     items: [
-      { size: '76 mm I D Dia x 160 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '3,000 Pcs' },
-      { size: '76 mm I D Dia x 160 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '3,000 Pcs' },
-      { size: '76 mm I D Dia x 140 mm H', suitableFor: 'Khazoor & Dry Fruit (500 Gram)', moq: '4,000 Pcs' },
-      { size: '76 mm I D Dia x 190 mm H', suitableFor: 'Namkeen or Chips', moq: '3,000 Pcs' },
+      { size: '76 mm I D Dia x 160 mm H', suitableFor: 'Khazoor & Dry Fruit (250-500 Gram)', moq: '500 Pcs' },
+      { size: '76 mm I D Dia x 140 mm H', suitableFor: 'Tea Caddies & Herbals', moq: '500 Pcs' },
+      { size: '76 mm I D Dia x 190 mm H', suitableFor: 'Namkeen Sticks & Snacks', moq: '500 Pcs' },
     ],
   },
 ];
 
 export const LID_OPTIONS: LidOption[] = [
   {
-    id: 'airtight-metal',
-    name: 'Airtight Metal Tinplate Lid',
-    subtitle: 'Gold & Silver Plated Luxury Seal',
+    id: 'easy-open-eoe-pp',
+    name: 'Easy Open (EoE) + PP Plastic Over-Cap',
+    subtitle: 'Dual Airtight Membrane & Reclosable Dust Cap',
     description:
-      'High-grade electroplated metal lid with airtight pressure ring. Provides an impenetrable barrier against oxygen, dust, and moisture while offering a lavish metallic sheen.',
-    features: ['100% Airtight pressure fit', 'Corrosion-resistant gold/silver coating', 'Luxurious metallic click on closure'],
-    recommendedFor: ['Loose Leaf Teas', 'Organic Spices', 'Luxury Dry Fruits', 'Scented Dhoopbatti'],
-    icon: 'Shield',
-    badge: 'Best Seller',
+      'Tamper-evident aluminium pull-ring membrane hermetically sealed to the tube mouth, topped with a clear food-grade snap-on PP plastic cap for daily reclosing.',
+    features: ['100% Hermetic tamper-proof seal', 'Reusable clear PP cap for daily opening', 'Food-safe and aroma locking'],
+    recommendedFor: ['Flavored Makhana', 'Dry Fruits', 'Artisan Cookies', 'Scented Dhoop', 'Tea Leaves'],
+    icon: 'Sparkles',
+    badge: 'NEW BEST SELLER',
   },
   {
-    id: 'easy-open-eoe',
-    name: 'Easy Open (EoE) Pull-Ring Lid',
-    subtitle: 'Tamper-Evident Aluminium Foil Membrane',
+    id: 'airtight-metal',
+    name: 'Airtight Gold/Silver Metal Tin Lid',
+    subtitle: 'Electroplated Metallic Luxury Seal',
     description:
-      'Food-grade aluminium tear-off membrane with easy ring pull plus reusable PP plastic over-cap. Guarantees 100% tamper-evident factory freshness until the customer unseals it.',
-    features: ['Tamper-evident ring-pull seal', 'Aroma and gas flush compatible', 'Includes plastic dust cap for resealing'],
-    recommendedFor: ['Roasted Makhana', 'Chips & Potato Sticks', 'Khajoor (Dates)', 'Gourmet Cookies'],
-    icon: 'Sparkles',
-    badge: 'Food Safe Certified',
+      'High-grade electroplated metal lid with recessed pressure ring. Provides an impenetrable barrier against oxygen, dust, and moisture while offering a lavish metallic sheen.',
+    features: ['100% Airtight pressure fit', 'Corrosion-resistant gold/silver coating', 'Luxurious metallic finish'],
+    recommendedFor: ['Loose Leaf Teas', 'Organic Spices', 'Premium Agarbatti', 'Scented Dhoopbatti'],
+    icon: 'Shield',
+    badge: 'Luxury Finish',
   },
   {
     id: 'pp-plastic-lid',
-    name: 'PP Food-Grade Plastic Lid',
-    subtitle: 'Flexible, Reusable & Clear / Opaque',
+    name: 'PP Food-Grade Plastic Snap Lid',
+    subtitle: 'Flexible, Reusable & Clear / Solid',
     description:
       'Lightweight, cost-effective snap-on polypropylene cap. Available in transparent crystal clear or solid white/black colors with precision ribbing for effortless opening.',
     features: ['Economic bulk packaging', 'Reclosable daily use convenience', 'Shatter-proof and food contact compliant'],
@@ -578,31 +680,21 @@ export const FAQS = [
   {
     question: 'What is the Minimum Order Quantity (MOQ) for plain vs custom printed tubes?',
     answer:
-      'For plain/standard stock tubes (like 100g or 250g in brown kraft, maroon, black, etc.), our MOQ is as low as 100 to 500 pieces! For custom printed tubes branded with your logo, colors, and artwork, MOQ ranges from 500 to 2,500 pieces depending on diameter and foil finishes.',
+      'For custom printed tubes and standard orders, our standard MOQ is now set to 500 pieces! For trial/sample stock boxes, we also accommodate 100, 200, 300, and 400 pcs batches.',
   },
   {
-    question: 'Are your paper tube boxes safe for direct food contact?',
+    question: 'What is the advantage of the Easy Open (EoE) Lid with PP Plastic Cap?',
     answer:
-      'Yes, absolutely! We produce food-grade certified tubes lined with internal aluminium barrier foil or food-grade greaseproof liners. They are widely used by leading Indian brands for dates, dry fruits, flavored makhana, teas, cookies, and gourmet spices.',
-  },
-  {
-    question: 'Can you manufacture custom diameters and heights outside your standard chart?',
-    answer:
-      'Yes! As a direct manufacturer based in Kanpur, we operate high-precision spiral tube winding machines. We can manufacture custom diameters from 25mm up to 150mm+ and cut to any custom millimeter height you require.',
+      'The aluminium pull-ring EoE membrane creates a 100% airtight, tamper-evident factory seal that locks in aroma and freshness for up to 12 months. Once the customer peels off the ring, the transparent PP plastic over-cap allows easy opening and closing for daily use!',
   },
   {
     question: 'How do you handle Bilty and transportation across India?',
     answer:
-      'Kanpur is one of northern India’s premier transport hubs. We have dedicated logistics managers (Noor Alam & Aditya Mathur) who coordinate directly with all major transport companies (VRL, TCI, Safechem, Delhivery, etc.) to ensure swift dispatch and same-day Bilty generation for door or godown delivery anywhere in India.',
+      'Kanpur is one of northern India’s premier transport hubs. We have dedicated logistics managers (Noor Alam: +91 74579 20519) who coordinate with VRL, TCI, Safechem, Delhivery, etc., ensuring prompt dispatch and same-day Bilty generation.',
   },
   {
-    question: 'Can I get a physical sample before placing a full production order?',
+    question: 'Can I purchase directly online via Razorpay or WhatsApp?',
     answer:
-      'Yes! We encourage clients to inspect our quality. You can order a physical sample box or request a sample kit by contacting Mr. Deepak Tiwari on WhatsApp (+91 9506180203). Samples are dispatched within 24-48 hours.',
-  },
-  {
-    question: 'What printing and luxury finishing options are available?',
-    answer:
-      'We offer 4-color CMYK offset printing, Pantone spot color matching, soft-touch matte lamination, high-gloss lamination, metallic hot gold/rose gold foil stamping, blind embossing, spot UV varnishing, and textured art papers.',
+      'Yes! You can add sample packs and custom lots directly to your Cart on this website and pay via Razorpay (UPI, Credit/Debit Cards, Net Banking) or choose WhatsApp Instant Order with Sales Lead Kabir (+91 7007832410).',
   },
 ];
