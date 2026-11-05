@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, ShieldCheck, CheckCircle2, CreditCard, MessageSquare, AlertCircle } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, CreditCard, MessageSquare } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { COMPANY_INFO } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
+import { useOrders } from '@/contexts/OrderContext';
 
 declare global {
   interface Window {
@@ -14,6 +15,8 @@ declare global {
 
 export default function RazorpayModal() {
   const { items, subtotal, isCheckoutOpen, setIsCheckoutOpen, clearCart } = useCart();
+  const { addOrder } = useOrders();
+
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -28,6 +31,7 @@ export default function RazorpayModal() {
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'whatsapp'>('razorpay');
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [placedOrderId, setPlacedOrderId] = useState('');
 
   if (!isCheckoutOpen) return null;
 
@@ -38,6 +42,33 @@ export default function RazorpayModal() {
     e.preventDefault();
     setIsProcessing(true);
 
+    // Save order in Dashboard OrderContext
+    const newOrderId = addOrder({
+      customerName: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      address: formData.address,
+      city: formData.city,
+      state: formData.state,
+      pincode: formData.pincode,
+      gstin: formData.gstin,
+      items: items.map((it) => ({
+        name: it.name,
+        size: it.size,
+        quantity: it.quantity,
+        unitPrice: it.unitPrice,
+        finish: it.finish,
+        lid: it.lid,
+      })),
+      totalPieces,
+      totalAmount,
+      paymentMethod: paymentMethod === 'razorpay' ? 'Razorpay' : 'WhatsApp / Bank Transfer',
+      paymentStatus: paymentMethod === 'razorpay' ? 'Paid' : 'Pending Verification',
+      orderStatus: 'New Order',
+    });
+
+    setPlacedOrderId(newOrderId);
+
     // Format WhatsApp order payload
     const orderItemsSummary = items
       .map(
@@ -45,7 +76,7 @@ export default function RazorpayModal() {
       )
       .join('\n');
 
-    const whatsappMessage = `*NEW ONLINE ORDER (SHAMSHAD ENTERPRISES)*
+    const whatsappMessage = `*NEW ONLINE ORDER: ${newOrderId} (SHAMSHAD ENTERPRISES)*
 --------------------------------------
 👤 *Customer:* ${formData.name}
 📞 *Phone:* ${formData.phone}
@@ -56,22 +87,22 @@ export default function RazorpayModal() {
 ${orderItemsSummary}
 --------------------------------------
 💰 *Order Subtotal:* ₹${totalAmount.toLocaleString('en-IN')} (${totalPieces} Pcs)
-💳 *Payment:* Razorpay Gateway / WhatsApp Invoice Request
+💳 *Payment:* ${paymentMethod === 'razorpay' ? 'Razorpay Gateway' : 'Direct Invoice Request'}
 --------------------------------------
-Please confirm proforma invoice & dispatch date.`;
+Please confirm proforma invoice & dispatch schedule.`;
 
     const waUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
 
-    // Try loading Razorpay SDK if key exists
+    // Try loading live Razorpay SDK if key exists
     const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
 
-    if (razorpayKey && typeof window !== 'undefined' && window.Razorpay) {
+    if (razorpayKey && typeof window !== 'undefined' && window.Razorpay && paymentMethod === 'razorpay') {
       const options = {
         key: razorpayKey,
-        amount: Math.round(totalAmount * 100), // in paise
+        amount: Math.round(totalAmount * 100),
         currency: 'INR',
         name: 'Shamshad Enterprises & Co.',
-        description: `Paper Tube Packaging Order (${totalPieces} Pcs)`,
+        description: `Paper Tube Packaging Order ${newOrderId}`,
         image: '/images/logo-shamshad.jpg',
         handler: function (response: any) {
           confetti({ particleCount: 120, spread: 80 });
@@ -79,7 +110,7 @@ Please confirm proforma invoice & dispatch date.`;
           clearCart();
           window.open(
             `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-              `${whatsappMessage}\n\n✅ *Payment Successful! Payment ID:* ${response.razorpay_payment_id}`
+              `${whatsappMessage}\n\n✅ *Payment Successful! Razorpay Payment ID:* ${response.razorpay_payment_id}`
             )}`,
             '_blank'
           );
@@ -104,14 +135,14 @@ Please confirm proforma invoice & dispatch date.`;
       }
     }
 
-    // Default Fallback / Direct Instant Confirmation
+    // Default Fallback / Direct Instant Confirmation & WhatsApp redirect
     setTimeout(() => {
       confetti({ particleCount: 100, spread: 70 });
       setOrderPlaced(true);
       clearCart();
       setIsProcessing(false);
       window.open(waUrl, '_blank');
-    }, 800);
+    }, 700);
   };
 
   return (
@@ -148,7 +179,7 @@ Please confirm proforma invoice & dispatch date.`;
                 <span className="text-amber-700">₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
               <div className="text-[11px] text-slate-500">
-                * GST (18%) and transportation bilty calculated at actuals.
+                * Recorded automatically to your Shamshad Admin Dashboard &bull; GST (18%) and bilty extra.
               </div>
             </div>
 
@@ -308,9 +339,14 @@ Please confirm proforma invoice & dispatch date.`;
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-10 h-10" />
             </div>
-            <h3 className="text-2xl font-black text-slate-900">Order Successfully Created!</h3>
+            <div className="space-y-1">
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                Order ID: #{placedOrderId}
+              </span>
+              <h3 className="text-2xl font-black text-slate-900">Order Successfully Placed!</h3>
+            </div>
             <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-              Your packaging order for <strong>{totalPieces} Pieces</strong> has been forwarded to Sales Lead <strong>Kabir</strong> (+91 7007832410). We will share the Proforma invoice &amp; dispatch schedule within 15 minutes.
+              Your packaging order for <strong>{totalPieces} Pieces</strong> has been recorded in the Admin Dashboard and forwarded to Sales Lead <strong>Kabir</strong> (+91 7007832410).
             </p>
             <div className="pt-3">
               <button

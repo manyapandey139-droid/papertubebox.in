@@ -180,7 +180,11 @@ export default function Footer() {
           <div className="flex items-center gap-4">
             <span className="text-slate-400 font-semibold">Full Packaging Solution</span>
             <span>&bull;</span>
-            <span>Kanpur Nagar, Uttar Pradesh (India)</span>
+            <Link href="/admin" className="text-slate-400 hover:text-amber-400 font-semibold transition-colors">
+              Executive Admin Portal
+            </Link>
+            <span>&bull;</span>
+            <span>Kanpur Nagar, Uttar Pradesh</span>
           </div>
         </div>
       </div>

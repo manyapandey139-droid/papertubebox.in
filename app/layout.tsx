@@ -4,6 +4,7 @@ import Script from 'next/script';
 import './globals.css';
 import { CartProvider } from '@/contexts/CartContext';
 import { WishlistProvider } from '@/contexts/WishlistContext';
+import { OrderProvider } from '@/contexts/OrderContext';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
 import RazorpayModal from '@/components/RazorpayModal';
@@ -74,14 +75,16 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans selection:bg-amber-600 selection:text-white">
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        <CartProvider>
-          <WishlistProvider>
-            {children}
-            <CartDrawer />
-            <WishlistDrawer />
-            <RazorpayModal />
-          </WishlistProvider>
-        </CartProvider>
+        <OrderProvider>
+          <CartProvider>
+            <WishlistProvider>
+              {children}
+              <CartDrawer />
+              <WishlistDrawer />
+              <RazorpayModal />
+            </WishlistProvider>
+          </CartProvider>
+        </OrderProvider>
       </body>
     </html>
   );
