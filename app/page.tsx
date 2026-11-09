@@ -49,7 +49,7 @@ export default function HomePage() {
       {/* Manufacturer Direct Advantages */}
       <WhyChooseUs />
 
-      {/* Official Govt. GST Verification */}
+      {/* Manufacturing & B2B Invoicing */}
       <GstTrustSection />
 
       {/* Transportation, Bilty & Logistics Team (Kabir & Noor Alam) */}

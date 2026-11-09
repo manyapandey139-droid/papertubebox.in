@@ -198,7 +198,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 href="/about"
                 className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors"
               >
-                Factory &amp; GST
+                Kanpur Plant
               </Link>
 
               <Link
@@ -307,7 +307,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 Custom Printing &amp; Finishes
               </Link>
               <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
-                Kanpur Plant &amp; GST Verification
+                Kanpur Manufacturing Plant
               </Link>
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
                 Contact &amp; Logistics

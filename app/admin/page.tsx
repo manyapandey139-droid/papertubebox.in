@@ -1,56 +1,97 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   Lock,
   Unlock,
+  Eye,
+  EyeOff,
   TrendingUp,
   Package,
-  Truck,
-  CheckCircle2,
-  Clock,
-  Search,
-  Download,
+  Calendar,
+  CreditCard,
   Phone,
   MessageSquare,
-  ShieldCheck,
-  CreditCard,
-  FileText,
-  Building,
-  RefreshCw,
-  LogOut,
+  Search,
+  Download,
+  Truck,
   ArrowLeft,
-  ChevronDown,
+  LogOut,
+  CheckCircle2,
+  Clock,
+  Filter,
+  DollarSign,
+  User,
+  MapPin,
+  RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { Order } from '@/data/initialOrders';
-import { COMPANY_INFO } from '@/data/products';
 
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passcode, setPasscode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState(false);
 
-  const { orders, totalRevenue, totalOrdersCount, totalPiecesCount, updateOrderStatus, updateBilty } = useOrders();
+  const {
+    orders,
+    totalRevenue,
+    totalOrdersCount,
+    totalPiecesCount,
+    currentMonthRevenue,
+    monthlyBreakdown,
+    updateOrderStatus,
+    updateBilty,
+    clearAllOrders,
+  } = useOrders();
 
-  const [activeTab, setActiveTab] = useState<'all' | 'new' | 'production' | 'dispatched' | 'delivered'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
-  // Authentication check (Default Passcode: 7007 or shamshad@2026)
+  // Restore session auth if previously unlocked
+  useEffect(() => {
+    try {
+      const isLogged = sessionStorage.getItem('shamshad_admin_auth');
+      if (isLogged === 'true') {
+        setIsAuthenticated(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Secure Authentication Check (Password: faiz@2026admin)
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (passcode === '7007' || passcode.toLowerCase() === 'shamshad@2026') {
+    if (passcode.trim() === 'faiz@2026admin') {
       setIsAuthenticated(true);
       setAuthError(false);
+      try {
+        sessionStorage.setItem('shamshad_admin_auth', 'true');
+      } catch {
+        // ignore
+      }
     } else {
       setAuthError(true);
     }
   };
 
-  // Filter orders
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setPasscode('');
+    try {
+      sessionStorage.removeItem('shamshad_admin_auth');
+    } catch {
+      // ignore
+    }
+  };
+
+  // Filter orders by month and search query
   const filteredOrders = orders.filter((o) => {
     const matchesSearch =
       o.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -60,26 +101,36 @@ export default function AdminDashboardPage() {
 
     if (!matchesSearch) return false;
 
-    if (activeTab === 'new') return o.orderStatus === 'New Order';
-    if (activeTab === 'production') return o.orderStatus === 'In Production';
-    if (activeTab === 'dispatched') return o.orderStatus === 'Dispatched (Bilty)';
-    if (activeTab === 'delivered') return o.orderStatus === 'Delivered';
+    if (selectedMonth !== 'all') {
+      const orderMonth = (o.createdAt || '').slice(0, 7);
+      if (orderMonth !== selectedMonth) return false;
+    }
+
     return true;
   });
 
+  // Calculate filtered income
+  const filteredIncome = filteredOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+
   // Export CSV
   const handleExportCSV = () => {
+    if (orders.length === 0) {
+      alert('Abhi tak export karne ke liye koi orders nahi hain.');
+      return;
+    }
+
     const headers = [
       'Order ID',
-      'Date',
-      'Customer',
+      'Date & Time',
+      'Customer Name',
       'Phone',
       'City',
       'State',
+      'Address',
       'Items',
-      'Pieces',
-      'Total Amount (INR)',
-      'Payment Method',
+      'Total Pieces',
+      'Order Value (INR)',
+      'Payment Mode',
       'Payment Status',
       'Order Status',
       'Bilty Number',
@@ -93,7 +144,8 @@ export default function AdminDashboardPage() {
       o.phone,
       o.city,
       o.state,
-      `"${o.items.map((i) => `${i.name} (${i.quantity} pcs)`).join(', ')}"`,
+      `"${o.address}"`,
+      `"${o.items.map((i) => `${i.name} (${i.quantity} pcs)`).join('; ')}"`,
       o.totalPieces,
       o.totalAmount,
       o.paymentMethod,
@@ -103,16 +155,19 @@ export default function AdminDashboardPage() {
       o.transporterName || '',
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Shamshad_Orders_Export_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `Shamshad_Enterprises_Orders_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
+  // Password Lock Screen
   if (!isAuthenticated) {
     return (
       <main className="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4">
@@ -122,33 +177,44 @@ export default function AdminDashboardPage() {
           </div>
 
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
               Private Executive Portal
             </span>
-            <h1 className="text-2xl font-black text-slate-900 mt-2">
+            <h1 className="text-2xl font-black text-slate-950 mt-3">
               SHAMSHAD ENTERPRISES
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Enter master PIN to view live factory orders, sales revenue &amp; Bilty dispatch status.
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Enter authorized admin password to access live website customer orders &amp; monthly revenue dashboard.
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
-            <div>
+            <div className="relative">
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
-                placeholder="Enter Master PIN (e.g. 7007)"
+                placeholder="Enter Admin Password"
                 value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-center text-lg font-mono font-bold tracking-widest text-slate-900 focus:outline-none focus:border-amber-600"
+                onChange={(e) => {
+                  setPasscode(e.target.value);
+                  setAuthError(false);
+                }}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-center text-base font-mono font-bold tracking-wider text-slate-900 focus:outline-none focus:border-amber-600 pr-11"
               />
-              {authError && (
-                <p className="text-xs text-red-600 font-semibold mt-1.5">
-                  Incorrect PIN! Default Master PIN is <strong>7007</strong>
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
             </div>
+
+            {authError && (
+              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold text-center">
+                Galat Password! Kripya sahi admin password dalein.
+              </div>
+            )}
 
             <button
               type="submit"
@@ -171,7 +237,7 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      {/* Admin Header */}
+      {/* Top Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -181,23 +247,23 @@ export default function AdminDashboardPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-black text-base text-slate-900">SHAMSHAD ENTERPRISES</span>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                  Live Executive Dashboard
+                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                  Owner Dashboard
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 font-medium">
-                Orders &bull; Razorpay Collections &bull; Bilty Dispatch Hub (Kanpur Plant)
+                Customer Orders &bull; Monthly Income Analytics
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={handleExportCSV}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export Orders (CSV)</span>
+              <span>Export CSV</span>
             </button>
 
             <Link
@@ -208,248 +274,357 @@ export default function AdminDashboardPage() {
             </Link>
 
             <button
-              onClick={() => setIsAuthenticated(false)}
-              className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-slate-100 transition-colors"
-              title="Logout"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors"
+              title="Lock Dashboard"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Lock</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 space-y-8 w-full">
-        {/* Metric Cards Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Card 1: Total Revenue */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-bold uppercase tracking-wider">Total Sales Revenue</span>
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
-                ₹
-              </div>
+      {/* Main Content Area */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1 w-full">
+        {/* Welcome & Highlights Banner */}
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div className="relative z-10 space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider border border-amber-500/30">
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Live Website Income &amp; Order Tracker</span>
             </div>
-            <div className="text-3xl font-black text-slate-900">
-              ₹{totalRevenue.toLocaleString('en-IN')}
-            </div>
-            <div className="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
-              <TrendingUp className="w-3 h-3" />
-              <span>From website checkouts &amp; inquiries</span>
-            </div>
-          </div>
-
-          {/* Card 2: Total Orders */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-bold uppercase tracking-wider">Total Orders</span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-                <Package className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-slate-900">{totalOrdersCount}</div>
-            <div className="text-[11px] text-slate-500 font-medium">All recorded customer consignments</div>
-          </div>
-
-          {/* Card 3: Total Pieces */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-bold uppercase tracking-wider">Total Cylinders / Tubes</span>
-              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
-                <Building className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-slate-900">{totalPiecesCount.toLocaleString('en-IN')}</div>
-            <div className="text-[11px] text-purple-700 font-bold">Total manufactured units</div>
-          </div>
-
-          {/* Card 4: Dispatched / In Transit */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-bold uppercase tracking-wider">Active Factory Pipeline</span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <Truck className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-slate-900">
-              {orders.filter((o) => o.orderStatus !== 'Delivered').length}
-            </div>
-            <div className="text-[11px] text-slate-500 font-medium">New, in production, or in transit</div>
+            <h2 className="text-2xl sm:text-3xl font-black">
+              Website Sales &amp; Customer Orders Portal
+            </h2>
+            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl">
+              Yahan aapko live dikhega ki kis-kis customer ne website se order kiya hai, kitne rupaye ka order kiya hai, aur har mahine (month-wise) website se total kitni income hui hai.
+            </p>
           </div>
         </div>
 
-        {/* Orders Table Container */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Top 3 KPI Metrics Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {/* Card 1: Total All-time Revenue */}
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider">Total Website Income (All-Time)</span>
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <DollarSign className="w-5 h-5" />
+              </div>
+            </div>
+            <div className="text-3xl font-black text-slate-950 font-mono">
+              ₹{totalRevenue.toLocaleString('en-IN')}
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">
+              Pure orders ka total revenue amount
+            </p>
+          </div>
+
+          {/* Card 2: Current Month Income */}
+          <div className="bg-white rounded-2xl p-6 border-2 border-emerald-400 shadow-sm space-y-2 bg-gradient-to-br from-emerald-50/30 to-white">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                This Month&apos;s Income
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <Calendar className="w-5 h-5" />
+              </div>
+            </div>
+            <div className="text-3xl font-black text-emerald-800 font-mono">
+              ₹{currentMonthRevenue.toLocaleString('en-IN')}
+            </div>
+            <p className="text-[11px] text-emerald-700 font-medium">
+              Is mahine website se aayi total sale
+            </p>
+          </div>
+
+          {/* Card 3: Total Orders Count */}
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider">Total Customers / Orders</span>
+              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                <Package className="w-5 h-5" />
+              </div>
+            </div>
+            <div className="text-3xl font-black text-slate-950 font-mono">
+              {totalOrdersCount} <span className="text-base font-normal text-slate-500">Orders</span>
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">
+              Total {totalPiecesCount.toLocaleString('en-IN')} boxes manufactured
+            </p>
+          </div>
+        </div>
+
+        {/* Monthly Breakdown Card (Per Month Income) */}
+        {monthlyBreakdown.length > 0 && (
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-slate-950 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-amber-600" />
+                  <span>Month-by-Month Income Breakdown</span>
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Har mahine ka alag-alag total income summary
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {monthlyBreakdown.map((m) => (
+                <div
+                  key={m.monthKey}
+                  onClick={() => setSelectedMonth(selectedMonth === m.monthKey ? 'all' : m.monthKey)}
+                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                    selectedMonth === m.monthKey
+                      ? 'border-2 border-amber-600 bg-amber-50/50 shadow-md'
+                      : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs text-slate-500 font-bold mb-1">
+                    <span>{m.monthLabel}</span>
+                    <span className="bg-white px-2 py-0.5 rounded-full border border-slate-200 text-[10px]">
+                      {m.orderCount} Orders
+                    </span>
+                  </div>
+                  <div className="text-xl font-black text-slate-950 font-mono">
+                    ₹{m.totalIncome.toLocaleString('en-IN')}
+                  </div>
+                  <div className="text-[10px] text-amber-700 font-semibold mt-1">
+                    {selectedMonth === m.monthKey ? '✓ Filter Active (Click to Clear)' : 'Click to filter orders'}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Customer Orders Section */}
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          {/* Section Controls: Search & Month Filter */}
+          <div className="p-6 border-b border-slate-200 bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-black text-slate-900">Customer Packaging Orders</h2>
+              <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
+                <User className="w-5 h-5 text-amber-600" />
+                <span>Customer Orders Dossier ({filteredOrders.length})</span>
+              </h3>
               <p className="text-xs text-slate-500">
-                Click on any order to review customer address, tube specifications, or update Bilty / dispatch details.
+                Customer ka naam, phone number, ordered packaging aur amount (₹)
               </p>
             </div>
 
-            {/* Search Input */}
-            <div className="relative max-w-xs w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search order ID, name, city..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
-              />
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Search input */}
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search customer, phone, city..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="bg-white border border-slate-300 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 w-48 sm:w-64 focus:outline-none focus:border-amber-600"
+                />
+              </div>
+
+              {/* Month Selector Dropdown */}
+              {monthlyBreakdown.length > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <Filter className="w-3.5 h-3.5 text-slate-500" />
+                  <select
+                    value={selectedMonth}
+                    onChange={(e) => setSelectedMonth(e.target.value)}
+                    className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:border-amber-600 cursor-pointer"
+                  >
+                    <option value="all">All Months (Total: ₹{totalRevenue.toLocaleString('en-IN')})</option>
+                    {monthlyBreakdown.map((m) => (
+                      <option key={m.monthKey} value={m.monthKey}>
+                        {m.monthLabel} (₹{m.totalIncome.toLocaleString('en-IN')})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Status Filter Tabs */}
-          <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-            {[
-              { id: 'all', label: `All (${orders.length})` },
-              { id: 'new', label: `New (${orders.filter((o) => o.orderStatus === 'New Order').length})` },
-              {
-                id: 'production',
-                label: `In Production (${orders.filter((o) => o.orderStatus === 'In Production').length})`,
-              },
-              {
-                id: 'dispatched',
-                label: `Dispatched Bilty (${orders.filter((o) => o.orderStatus === 'Dispatched (Bilty)').length})`,
-              },
-              {
-                id: 'delivered',
-                label: `Delivered (${orders.filter((o) => o.orderStatus === 'Delivered').length})`,
-              },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as any)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === t.id
-                    ? 'bg-amber-600 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
-                  <th className="py-3 px-3">Order ID</th>
-                  <th className="py-3 px-3">Date</th>
-                  <th className="py-3 px-3">Customer &amp; City</th>
-                  <th className="py-3 px-3">Packaging Items</th>
-                  <th className="py-3 px-3">Pieces</th>
-                  <th className="py-3 px-3">Amount</th>
-                  <th className="py-3 px-3">Payment</th>
-                  <th className="py-3 px-3">Order Status</th>
-                  <th className="py-3 px-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredOrders.length === 0 ? (
+          {/* Orders Table / Cards */}
+          {filteredOrders.length === 0 ? (
+            /* Clean Empty State */
+            <div className="p-12 text-center space-y-4">
+              <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto border border-amber-200">
+                <Package className="w-8 h-8 text-amber-600" />
+              </div>
+              <div className="max-w-md mx-auto space-y-1.5">
+                <h4 className="text-base font-black text-slate-900">
+                  {orders.length === 0 ? 'Abhi Tak Koi Order Nahi Aaya Hai' : 'Koi Matching Order Nahi Mila'}
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  {orders.length === 0
+                    ? 'Jaise hi koi customer website se order place karega ya payment karega, unka naam, mobile number, packaging specifications aur order amount (₹) yahan live show hoga!'
+                    : 'Aapne jo search ya month filter lagaya hai usme koi order match nahi hua. "All Months" select karein.'}
+                </p>
+              </div>
+              {orders.length > 0 && (
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedMonth('all');
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100"
+                >
+                  Clear All Filters
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-100/70 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold">
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-slate-400">
-                      No orders matching the current filter.
-                    </td>
+                    <th className="py-3 px-4">Order ID &amp; Date</th>
+                    <th className="py-3 px-4">Customer Details</th>
+                    <th className="py-3 px-4">Ordered Packaging Items</th>
+                    <th className="py-3 px-4 text-right">Order Amount (₹)</th>
+                    <th className="py-3 px-4 text-center">Status</th>
+                    <th className="py-3 px-4 text-center">Actions</th>
                   </tr>
-                ) : (
-                  filteredOrders.map((order) => (
-                    <tr key={order.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3.5 px-3 font-mono font-black text-amber-700">
-                        #{order.id}
-                      </td>
-                      <td className="py-3.5 px-3 text-slate-500 whitespace-nowrap">
-                        {order.createdAt.split(' ')[0]}
-                      </td>
-                      <td className="py-3.5 px-3">
-                        <div className="font-bold text-slate-900">{order.customerName}</div>
-                        <div className="text-[10px] text-slate-500">
-                          {order.city}, {order.state}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-3 max-w-xs">
-                        <div className="font-semibold text-slate-800 truncate">
-                          {order.items.map((i) => i.name).join(', ')}
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {order.items[0]?.size || 'Custom Size'}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-3 font-bold text-slate-900">
-                        {order.totalPieces.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3.5 px-3 font-black text-slate-900">
-                        ₹{order.totalAmount.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3.5 px-3">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                            order.paymentStatus === 'Paid'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {order.paymentStatus}
-                        </span>
-                        <div className="text-[9px] text-slate-400 mt-0.5">{order.paymentMethod}</div>
-                      </td>
-                      <td className="py-3.5 px-3">
-                        <select
-                          value={order.orderStatus}
-                          onChange={(e) => updateOrderStatus(order.id, e.target.value as any)}
-                          className="bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-amber-600"
-                        >
-                          <option value="New Order">New Order</option>
-                          <option value="In Production">In Production</option>
-                          <option value="Dispatched (Bilty)">Dispatched (Bilty)</option>
-                          <option value="Delivered">Delivered</option>
-                        </select>
-                      </td>
-                      <td className="py-3.5 px-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* 1-Click WhatsApp Customer */}
-                          <a
-                            href={`https://wa.me/${order.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                              `Hello ${order.customerName}, regarding your packaging order #${order.id} from Shamshad Enterprises:`
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                            title="Chat with Customer"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" />
-                          </a>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredOrders.map((order) => {
+                    const cleanPhone = order.phone.replace(/[^0-9]/g, '');
+                    const waLink = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
+                      `Namaste ${order.customerName}! Shamshad Enterprises se Kabir baat kar raha hoon aapke paper tube packaging order #${order.id} ke reference me.`
+                    )}`;
 
-                          {/* Order Details / Bilty */}
+                    return (
+                      <tr key={order.id} className="hover:bg-slate-50/80 transition-colors">
+                        {/* Order ID & Date */}
+                        <td className="py-4 px-4 align-top">
+                          <span className="font-mono font-bold text-slate-900 text-xs block">
+                            #{order.id}
+                          </span>
+                          <span className="text-[10px] text-slate-400 block mt-0.5">
+                            {order.createdAt}
+                          </span>
+                          <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold border border-slate-200">
+                            {order.paymentMethod}
+                          </span>
+                        </td>
+
+                        {/* Customer Info */}
+                        <td className="py-4 px-4 align-top space-y-1">
+                          <div className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                            <span>{order.customerName}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 font-mono text-[11px]">{order.phone}</span>
+                            <a
+                              href={waLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-[10px] font-bold"
+                              title="WhatsApp Customer"
+                            >
+                              <MessageSquare className="w-3 h-3 text-emerald-600" />
+                              <span>WhatsApp</span>
+                            </a>
+                          </div>
+                          <div className="text-[11px] text-slate-500 flex items-start gap-1">
+                            <MapPin className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                            <span>
+                              {order.city}, {order.state} - {order.pincode}
+                            </span>
+                          </div>
+                        </td>
+
+                        {/* Ordered Items */}
+                        <td className="py-4 px-4 align-top">
+                          <div className="space-y-1.5 max-w-sm">
+                            {order.items.map((item, idx) => (
+                              <div key={idx} className="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
+                                <div className="font-bold text-slate-900 text-[11px]">{item.name}</div>
+                                <div className="text-[10px] text-slate-500 flex items-center justify-between mt-0.5">
+                                  <span>{item.size}</span>
+                                  <span className="font-semibold text-slate-700">
+                                    {item.quantity} pcs @ ₹{item.unitPrice}/pc
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+
+                        {/* Order Amount */}
+                        <td className="py-4 px-4 align-top text-right">
+                          <div className="text-base font-black text-slate-950 font-mono">
+                            ₹{order.totalAmount.toLocaleString('en-IN')}
+                          </div>
+                          <div className="text-[10px] text-slate-500">
+                            {order.totalPieces.toLocaleString('en-IN')} Pcs Total
+                          </div>
+                          <span
+                            className={`inline-block mt-1 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                              order.paymentStatus === 'Paid'
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                : 'bg-amber-100 text-amber-800 border border-amber-300'
+                            }`}
+                          >
+                            {order.paymentStatus}
+                          </span>
+                        </td>
+
+                        {/* Status Dropdown */}
+                        <td className="py-4 px-4 align-top text-center">
+                          <select
+                            value={order.orderStatus}
+                            onChange={(e) =>
+                              updateOrderStatus(order.id, e.target.value as Order['orderStatus'])
+                            }
+                            className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 cursor-pointer focus:outline-none focus:border-amber-600"
+                          >
+                            <option value="New Order">New Order</option>
+                            <option value="In Production">In Production</option>
+                            <option value="Dispatched (Bilty)">Dispatched</option>
+                            <option value="Delivered">Delivered</option>
+                          </select>
+
+                          {order.biltyNumber && (
+                            <div className="mt-1 text-[10px] font-mono text-amber-800 font-bold">
+                              LR: {order.biltyNumber}
+                            </div>
+                          )}
+                        </td>
+
+                        {/* Actions */}
+                        <td className="py-4 px-4 align-top text-center">
                           <button
                             onClick={() => setSelectedOrder(order)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[10px] hover:bg-slate-800 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors cursor-pointer"
                           >
-                            Details / Bilty
+                            View &amp; Bilty
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
-        {/* Razorpay Settlement Guidance Info for Client */}
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-3xl p-6 border border-amber-200 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="space-y-1">
+        {/* Razorpay Settlement Guidance Card */}
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-amber-700" />
-              <h4 className="font-black text-slate-900 text-sm">Official Razorpay Settlement Hub</h4>
+              <CreditCard className="w-4 h-4 text-emerald-600" />
+              <span className="font-bold text-xs uppercase tracking-wider text-slate-800">
+                Direct Bank Settlements via Razorpay
+              </span>
             </div>
-            <p className="text-xs text-slate-600">
-              When online payments are made by clients, Razorpay settles funds directly into your verified bank account within T+1 working days. You can also monitor real-time UPI transaction IDs on{' '}
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Jab customer website se online UPI ya card se order karte hain, toh Razorpay se unka paisa direct aapke verified bank account me T+1 working days me credit ho jata hai. Live bank settlements aur transaction proofs aap{' '}
               <a
                 href="https://dashboard.razorpay.com"
                 target="_blank"
@@ -457,15 +632,15 @@ export default function AdminDashboardPage() {
                 className="text-amber-800 font-bold underline"
               >
                 dashboard.razorpay.com
-              </a>
-              .
+              </a>{' '}
+              par bhi dekh sakte hain.
             </p>
           </div>
           <a
             href="https://dashboard.razorpay.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs uppercase tracking-wider shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shrink-0 transition-colors"
           >
             Open Razorpay Dashboard &rarr;
           </a>
@@ -505,7 +680,7 @@ export default function AdminDashboardPage() {
             {/* Items list */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold uppercase text-slate-700 tracking-wider">
-                Manufactured Items:
+                Manufactured Packaging Items:
               </h4>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {selectedOrder.items.map((it, i) => (

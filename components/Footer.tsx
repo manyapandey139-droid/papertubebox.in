@@ -129,7 +129,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/about" className="hover:text-amber-400 transition-colors">
-                  Kanpur Factory &amp; GST Verification
+                  Kanpur Manufacturing Plant
                 </Link>
               </li>
               <li>

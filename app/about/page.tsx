@@ -74,7 +74,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Official GST Registration */}
+      {/* Manufacturing & B2B Invoicing */}
       <GstTrustSection />
 
       {/* Leadership Team */}
