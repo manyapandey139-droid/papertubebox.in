@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
@@ -28,7 +28,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('shamshad_wishlist');
+      const saved = localStorage.getItem('ptb_wishlist');
       if (saved) setItems(JSON.parse(saved));
     } catch {
       // ignore
@@ -37,7 +37,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem('shamshad_wishlist', JSON.stringify(items));
+      localStorage.setItem('ptb_wishlist', JSON.stringify(items));
     } catch {
       // ignore
     }

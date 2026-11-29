@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, X } from 'lucide-react';
@@ -38,7 +38,7 @@ export default function FloatingWhatsApp() {
       {/* Main WhatsApp Pill */}
       <a
         href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-          'Hello Kabir (Shamshad Enterprises), I am looking for custom paper tube boxes packaging quote.'
+          'Hello Kabir (Paper Tube Boxes), I am looking for custom paper tube boxes packaging quote.'
         )}`}
         target="_blank"
         rel="noopener noreferrer"

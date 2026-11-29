@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { X, Send, Sparkles, CheckCircle2 } from 'lucide-react';
@@ -36,7 +36,7 @@ export default function QuoteModal({ isOpen, onClose }: QuoteModalProps) {
 
     setSubmitted(true);
 
-    const message = `*NEW PACKAGING ENQUIRY (SHAMSHAD ENTERPRISES)*
+    const message = `*NEW PACKAGING ENQUIRY (PAPER TUBE BOXES)*
 --------------------------------------
 👤 *Client Name:* ${formData.name}
 📞 *Contact Number:* ${formData.phone}
@@ -73,7 +73,7 @@ Please send formal proforma invoice & physical sample details.`;
               </div>
               <h3 className="text-2xl font-black text-slate-900">Get Instant Rate Card</h3>
               <p className="text-xs text-slate-500">
-                Shamshad Enterprises &bull; Kanpur Manufacturing Plant
+                Paper Tube Boxes &bull; Kanpur Manufacturing Plant
               </p>
             </div>
 

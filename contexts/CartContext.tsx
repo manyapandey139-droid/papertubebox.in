@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
@@ -36,7 +36,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('shamshad_cart');
+      const saved = localStorage.getItem('ptb_cart');
       if (saved) setItems(JSON.parse(saved));
     } catch {
       // ignore
@@ -45,7 +45,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem('shamshad_cart', JSON.stringify(items));
+      localStorage.setItem('ptb_cart', JSON.stringify(items));
     } catch {
       // ignore
     }

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -23,9 +23,9 @@ import {
 import { COMPANY_INFO } from '@/data/products';
 
 export const metadata = {
-  title: 'Terms & Conditions | Shamshad Enterprises & Co.',
+  title: 'Terms & Conditions | Paper Tube Boxes',
   description:
-    'Official Terms & Conditions for paper tube packaging manufacturing, advance payments, production lead times, and dispatch policies for Shamshad Enterprises & Co., Kanpur.',
+    'Official Terms & Conditions for paper tube packaging manufacturing, advance payments, production lead times, and dispatch policies for Paper Tube Boxes, Kanpur.',
 };
 
 export const TERMS_AND_CONDITIONS = [
@@ -150,7 +150,7 @@ export default function TermsPage() {
 
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
               Official manufacturing, payment, production, return, and transportation terms of{' '}
-              <strong className="text-slate-900">SHAMSHAD ENTERPRISES &amp; Co.</strong> Please read these terms carefully before placing custom packaging orders.
+              <strong className="text-slate-900">Paper Tube Boxes</strong> Please read these terms carefully before placing custom packaging orders.
             </p>
 
             <div className="pt-2 text-xs text-slate-500 flex flex-wrap items-center justify-center gap-4">
@@ -209,7 +209,7 @@ export default function TermsPage() {
 
             <div className="space-y-1">
               <h3 className="text-xl sm:text-2xl font-black">
-                Thank You for Choosing Shamshad Enterprises
+                Thank You for Choosing Paper Tube Boxes
               </h3>
               <p className="text-amber-400 font-semibold text-sm">
                 Your Trusted Packaging Partner &bull; High-Tensile Paper Tubes &amp; Canisters

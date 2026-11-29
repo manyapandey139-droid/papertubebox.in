@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Image from 'next/image';
@@ -212,7 +212,7 @@ export default function PricingTable() {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-700 shrink-0" />
                 <span>
-                  <strong>Shamshad Precision Tooling:</strong> All blueprint cylinders are manufactured with high-grade multi-ply spiral wound paperboard and corrosion-resistant metal tinplate closures.
+                  <strong>Precision Tooling:</strong> All blueprint cylinders are manufactured with high-grade multi-ply spiral wound paperboard and corrosion-resistant metal tinplate closures.
                 </span>
               </div>
               <a

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import {
@@ -69,7 +69,7 @@ export default function BiltyLogistics() {
               <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
                 Direct Contact Team
               </span>
-              <h3 className="text-2xl font-black text-slate-900">Shamshad Enterprises Key Officers</h3>
+              <h3 className="text-2xl font-black text-slate-900">Paper Tube Boxes Key Officers</h3>
             </div>
             <div className="text-xs font-semibold text-slate-500">
               Machhariya Road, Mauja Budhpur, Kanpur Nagar (UP)

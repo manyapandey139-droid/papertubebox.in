@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -56,7 +56,7 @@ export default function AdminDashboardPage() {
   // Restore session auth if previously unlocked
   useEffect(() => {
     try {
-      const isLogged = sessionStorage.getItem('shamshad_admin_auth');
+      const isLogged = sessionStorage.getItem('ptb_admin_auth');
       if (isLogged === 'true') {
         setIsAuthenticated(true);
       }
@@ -72,7 +72,7 @@ export default function AdminDashboardPage() {
       setIsAuthenticated(true);
       setAuthError(false);
       try {
-        sessionStorage.setItem('shamshad_admin_auth', 'true');
+        sessionStorage.setItem('ptb_admin_auth', 'true');
       } catch {
         // ignore
       }
@@ -85,7 +85,7 @@ export default function AdminDashboardPage() {
     setIsAuthenticated(false);
     setPasscode('');
     try {
-      sessionStorage.removeItem('shamshad_admin_auth');
+      sessionStorage.removeItem('ptb_admin_auth');
     } catch {
       // ignore
     }
@@ -161,7 +161,7 @@ export default function AdminDashboardPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Shamshad_Enterprises_Orders_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `PaperTubeBoxes_Orders_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -181,7 +181,7 @@ export default function AdminDashboardPage() {
               Private Executive Portal
             </span>
             <h1 className="text-2xl font-black text-slate-950 mt-3">
-              SHAMSHAD ENTERPRISES
+              PAPER TUBE BOXES
             </h1>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
               Enter authorized admin password to access live website customer orders &amp; monthly revenue dashboard.
@@ -242,11 +242,11 @@ export default function AdminDashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-0.5">
-              <Image src="/images/logo-shamshad.jpg" alt="Logo" fill className="object-contain" />
+              <Image src="/images/logo-ptb.jpg" alt="Logo" fill className="object-contain" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-black text-base text-slate-900">SHAMSHAD ENTERPRISES</span>
+                <span className="font-black text-base text-slate-900">PAPER TUBE BOXES</span>
                 <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">
                   Owner Dashboard
                 </span>
@@ -494,7 +494,7 @@ export default function AdminDashboardPage() {
                   {filteredOrders.map((order) => {
                     const cleanPhone = order.phone.replace(/[^0-9]/g, '');
                     const waLink = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
-                      `Namaste ${order.customerName}! Shamshad Enterprises se Kabir baat kar raha hoon aapke paper tube packaging order #${order.id} ke reference me.`
+                      `Namaste ${order.customerName}! Paper Tube Boxes se Kabir baat kar raha hoon aapke paper tube packaging order #${order.id} ke reference me.`
                     )}`;
 
                     return (

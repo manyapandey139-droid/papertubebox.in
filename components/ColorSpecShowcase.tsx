@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Image from 'next/image';
@@ -85,7 +85,7 @@ export default function ColorSpecShowcase() {
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-800 mb-1">
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Certified Dimensions &bull; Shamshad Standard</span>
+                  <span>Certified Dimensions &bull; PTB Standard</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-black text-slate-950">{selectedTube.name}</h3>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1">

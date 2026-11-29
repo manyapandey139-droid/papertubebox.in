@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -70,7 +70,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
             <span className="text-slate-600 hidden sm:inline">|</span>
             <a
               href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                'Hello Kabir (Shamshad Enterprises), I am looking for custom paper tube boxes packaging quote.'
+                'Hello Kabir (Paper Tube Boxes), I am looking for custom paper tube boxes packaging quote.'
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -97,8 +97,8 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
             <Link href="/" className="flex items-center gap-3 group">
               <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-0.5 group-hover:scale-105 transition-transform shrink-0">
                 <Image
-                  src="/images/logo-shamshad.jpg"
-                  alt="Shamshad Enterprises Logo"
+                  src="/images/logo-ptb.jpg"
+                  alt="Paper Tube Boxes Logo"
                   fill
                   className="object-contain"
                   priority
@@ -106,7 +106,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               </div>
               <div className="flex flex-col">
                 <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 group-hover:text-amber-700 transition-colors">
-                  SHAMSHAD <span className="text-amber-600">ENTERPRISES</span>
+                  PAPER TUBE <span className="text-amber-600">BOXES</span>
                 </span>
                 <span className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
                   Paper Core &amp; Tube &bull; Full Packaging Solution
@@ -329,7 +329,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               </button>
               <a
                 href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                  'Hello Kabir Ji, I need custom packaging quote from Shamshad Enterprises'
+                  'Hello Kabir Ji, I need custom packaging quote from Paper Tube Boxes'
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

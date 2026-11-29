@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import {
@@ -62,7 +62,7 @@ export default function WhyChooseUs() {
             <span>The Manufacturer Advantage</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950">
-            Why Indian Brands Choose <span className="gold-gradient-text">Shamshad Enterprises</span>
+            Why Indian Brands Choose <span className="gold-gradient-text">Paper Tube Boxes</span>
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
             From emerging D2C brands to established FMCG corporations, we provide precision-engineered cylindrical packaging that protects flawlessly.

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Order, INITIAL_ORDERS } from '@/data/initialOrders';
@@ -34,14 +34,14 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
       const now = new Date();
       setCurrentMonthKey(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
 
-      const saved = localStorage.getItem('shamshad_orders_live');
+      const saved = localStorage.getItem('ptb_orders_live');
       if (saved) {
         setOrders(JSON.parse(saved));
       } else {
         // Clean start: no demo orders
-        localStorage.removeItem('shamshad_orders'); // remove old demo orders storage
+        localStorage.removeItem('ptb_orders'); // remove old demo orders storage
         setOrders(INITIAL_ORDERS);
-        localStorage.setItem('shamshad_orders_live', JSON.stringify(INITIAL_ORDERS));
+        localStorage.setItem('ptb_orders_live', JSON.stringify(INITIAL_ORDERS));
       }
     } catch {
       setOrders(INITIAL_ORDERS);
@@ -51,7 +51,7 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
   const saveOrders = (updated: Order[]) => {
     setOrders(updated);
     try {
-      localStorage.setItem('shamshad_orders_live', JSON.stringify(updated));
+      localStorage.setItem('ptb_orders_live', JSON.stringify(updated));
     } catch {
       // ignore
     }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Image from 'next/image';
@@ -149,7 +149,7 @@ export default function CartDrawer() {
 
                 <a
                   href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                    `Hello Kabir (Shamshad Enterprises), I have ${totalPieces} pcs in my cart worth ₹${subtotal.toLocaleString(
+                    `Hello Kabir (Paper Tube Boxes), I have ${totalPieces} pcs in my cart worth ₹${subtotal.toLocaleString(
                       'en-IN'
                     )}. Please assist with proforma invoice & payment.`
                   )}`}

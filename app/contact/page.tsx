@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
@@ -26,7 +26,7 @@ export default function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     confetti({ particleCount: 80, spread: 60 });
-    const text = `*NEW CONTACT MESSAGE VIA WEBSITE (SHAMSHAD ENTERPRISES)*
+    const text = `*NEW CONTACT MESSAGE VIA WEBSITE (PAPER TUBE BOXES)*
 Name: ${formData.name}
 Phone: ${formData.phone}
 Email: ${formData.email || 'N/A'}
@@ -63,7 +63,7 @@ Requirement: ${formData.requirement}`;
               <span className="text-xs font-black uppercase tracking-widest text-amber-700">
                 Official Head Office &amp; Works
               </span>
-              <h2 className="text-3xl font-black text-slate-950">SHAMSHAD ENTERPRISES</h2>
+              <h2 className="text-3xl font-black text-slate-950">PAPER TUBE BOXES</h2>
               <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 shadow-sm space-y-4">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />

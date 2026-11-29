@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Image from 'next/image';
@@ -22,7 +22,7 @@ export default function AboutPage() {
             <span>Kanpur Manufacturing Facility</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black text-slate-950">
-            About <span className="gold-gradient-text">SHAMSHAD ENTERPRISES</span>
+            About <span className="gold-gradient-text">PAPER TUBE BOXES</span>
           </h1>
           <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
             Pioneering premium, sustainable cylindrical paperboard packaging in India. Operating from the industrial core of Kanpur, Uttar Pradesh to serve brands nationwide.
@@ -41,7 +41,7 @@ export default function AboutPage() {
               From Industrial Paper Cores to Luxury Composite Canisters
             </h2>
             <p className="text-slate-600 text-sm leading-relaxed">
-              <strong>SHAMSHAD ENTERPRISES</strong> was founded with a clear objective: to provide Indian FMCG, incense, tea, dry fruit, and cosmetic brands with high-precision rigid cylindrical paper containers that outperform plastic jars in both luxury aesthetics and environmental sustainability.
+              <strong>PAPER TUBE BOXES</strong> was founded with a clear objective: to provide Indian FMCG, incense, tea, dry fruit, and cosmetic brands with high-precision rigid cylindrical paper containers that outperform plastic jars in both luxury aesthetics and environmental sustainability.
             </p>
             <p className="text-slate-600 text-sm leading-relaxed">
               Located at <strong>Aaraji No - 1118, Machhariya Road, Mauja Budhpur, Kanpur</strong>, our manufacturing plant combines automated spiral winding machinery with precision automated cutters, food-grade foil barrier laminators, and airtight lid curling presses.
@@ -61,14 +61,14 @@ export default function AboutPage() {
           <div className="lg:col-span-6 relative flex flex-col items-center">
             <div className="relative w-full max-w-md aspect-[4/3] rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-xl">
               <Image
-                src="/images/logo-shamshad.jpg"
-                alt="Shamshad Paper Core & Tube Official Logo"
+                src="/images/logo-ptb.jpg"
+                alt="Paper Tube Boxes Official Logo"
                 fill
                 className="object-contain p-6"
               />
             </div>
             <div className="mt-3 text-center text-xs text-slate-500">
-              Official insignia of Shamshad Enterprises &bull; Kanpur, Uttar Pradesh
+              Official insignia of Paper Tube Boxes &bull; Kanpur, Uttar Pradesh
             </div>
           </div>
         </div>

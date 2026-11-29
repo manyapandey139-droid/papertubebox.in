@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useMemo } from 'react';
 import {
@@ -102,7 +102,7 @@ export default function TubeCustomizer() {
 
   const whatsappInquiryUrl = useMemo(() => {
     const brandText = customBrandName.trim() ? `Brand: ${customBrandName}` : 'Custom Brand';
-    const text = `Hello Kabir Ji (Shamshad Enterprises),
+    const text = `Hello Kabir Ji (Paper Tube Boxes),
 I configured a custom tube packaging order on your website:
 
 📋 *Specification:*
@@ -368,7 +368,7 @@ Please confirm sample kit dispatch & proforma invoice.`;
                 >
                   <div className="text-center z-10 space-y-1">
                     <div className="text-[10px] font-bold uppercase tracking-widest opacity-90">
-                      {customBrandName.trim() || 'SHAMSHAD PACKAGING'}
+                      {customBrandName.trim() || 'PAPER TUBE BOXES'}
                     </div>
                     <div className="text-xs font-black drop-shadow-sm">
                       {selectedDia.label} &bull; {heightInch}&quot;

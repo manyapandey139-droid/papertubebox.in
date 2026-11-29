@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
@@ -20,12 +20,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://papertubebox.in'),
-  title: 'SHAMSHAD ENTERPRISES | Custom Paper Tube Boxes Manufacturer & Supplier Kanpur',
+  metadataBase: new URL('https://papertubeboxes.in'),
+  title: 'PaperTubeBoxes.in | Custom Paper Tube Boxes Manufacturer & Supplier Kanpur',
   description:
     'India’s premier manufacturer of custom paper tube boxes, aluminium Easy-Open (EoE) canisters with PP caps, dhoopbatti boxes, and luxury packaging. Direct Kanpur plant rates with Pan-India Bilty dispatch.',
   keywords: [
-    'Shamshad Enterprises',
+    'papertubeboxes.in',
+    'Paper Tube Boxes',
     'Paper Tube Box Kanpur',
     'Custom Paper Tube Packaging',
     'Easy Open Canister with PP Cap',
@@ -37,29 +38,29 @@ export const metadata: Metadata = {
     'Tea Packaging Tubes',
     'Kanpur Packaging Factory',
   ],
-  authors: [{ name: 'Shamshad Enterprises & Co.' }],
-  creator: 'Shamshad Enterprises & Co.',
-  publisher: 'Shamshad Enterprises',
+  authors: [{ name: 'Paper Tube Boxes' }],
+  creator: 'Paper Tube Boxes',
+  publisher: 'Paper Tube Boxes',
   openGraph: {
-    title: 'SHAMSHAD ENTERPRISES | Premium Custom Paper Tube Packaging Solutions',
+    title: 'PaperTubeBoxes.in | Premium Custom Paper Tube Packaging Solutions',
     description:
       'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Explore Easy-Open EoE canisters & 3D customizer.',
-    url: 'https://papertubebox.in',
-    siteName: 'SHAMSHAD ENTERPRISES',
+    url: 'https://papertubeboxes.in',
+    siteName: 'PAPER TUBE BOXES',
     images: [
       {
         url: '/images/product-dual-canisters.jpg',
         width: 1200,
         height: 630,
-        alt: 'Shamshad Enterprises Paper Tube Packaging Showcase',
+        alt: 'Paper Tube Boxes Paper Tube Packaging Showcase',
       },
     ],
     locale: 'en_IN',
     type: 'website',
   },
   icons: {
-    icon: '/images/logo-shamshad.jpg',
-    apple: '/images/logo-shamshad.jpg',
+    icon: '/images/logo-ptb.jpg',
+    apple: '/images/logo-ptb.jpg',
   },
 };
 

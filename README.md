@@ -1,9 +1,9 @@
-# 📦 Paper Tube Box.in — Shamshad Enterprises & Co.
+﻿# 📦 Paper Tube Box.in — Paper Tube Boxes
 
 > **Premium & Customised Paper Tube Packaging Solutions**  
 > Direct Kanpur Manufacturing Facility • Pan-India Bilty & Logistics Dispatch
 
-A high-performance, modern, animated B2B packaging website built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**. Designed specifically for **Shamshad Enterprises & Co.** (`papertubebox.in`), featuring an interactive 3D cylinder packaging customizer, instant cost estimator, 10-shade technical spec viewer, transparent MOQ pricing matrix, and instant WhatsApp inquiry forwarding.
+A high-performance, modern, animated B2B packaging website built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**. Designed specifically for **Paper Tube Boxes** (`papertubeboxes.in`), featuring an interactive 3D cylinder packaging customizer, instant cost estimator, 10-shade technical spec viewer, transparent MOQ pricing matrix, and instant WhatsApp inquiry forwarding.
 
 ---
 
@@ -43,7 +43,7 @@ A high-performance, modern, animated B2B packaging website built with **Next.js 
 
 5. **Government GST Verified Trust Badge**:
    - Form GST REG-06: `09AFKFS1564E1ZT`
-   - Legal Name: `SHAMSHAD ENTERPRISES`
+   - Legal Name: `PAPER TUBE BOXES`
    - Address: Aaraji No - 1118, Machhariya Road, Mauja Budhpur, Kanpur, UP - 208021
    - Interactive full certificate viewer modal
 
@@ -82,7 +82,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 1. Initialize git & push to GitHub:
    ```bash
    git add .
-   git commit -m "feat: complete luxury website for Shamshad Enterprises"
+   git commit -m "feat: complete luxury website for Paper Tube Boxes"
    git branch -M main
    git remote add origin https://github.com/your-username/your-repo-name.git
    git push -u origin main
@@ -95,9 +95,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 🏢 Client Contact Details
 
-- **Company**: Shamshad Enterprises & Co. / Paper Tube Box.in
+- **Company**: Paper Tube Boxes / Paper Tube Box.in
 - **GSTIN**: `09AFKFS1564E1ZT`
 - **Sales & Management**: Mr. Deepak Tiwari (`+91 9506180203`)
 - **Helpline**: `+91 7007832410`
-- **Email**: `sales@papertubebox.in`
+- **Email**: `sales@papertubeboxes.in`
 - **Factory Address**: Aaraji No - 1118, Machhariya Road, Mauja Budhpur, Kanpur Nagar, Uttar Pradesh - 208021

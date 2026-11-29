@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -101,7 +101,7 @@ export default function RazorpayModal() {
       )
       .join('\n');
 
-    const whatsappMessage = `*NEW ONLINE ORDER: #${newOrderId} (SHAMSHAD ENTERPRISES)*
+    const whatsappMessage = `*NEW ONLINE ORDER: #${newOrderId} (PAPER TUBE BOXES)*
 --------------------------------------
 👤 *Customer:* ${formData.name}
 📞 *Phone:* ${formData.phone}
@@ -142,7 +142,7 @@ Please confirm proforma invoice & dispatch schedule.`;
                 orderId: newOrderId,
                 customer: formData.name,
                 phone: formData.phone,
-                company: 'Shamshad Enterprises & Co.',
+                company: 'Paper Tube Boxes',
               },
             }),
           });
@@ -159,9 +159,9 @@ Please confirm proforma invoice & dispatch schedule.`;
           key: razorpayKey,
           amount: Math.round(totalAmount * 100),
           currency: 'INR',
-          name: 'Shamshad Enterprises & Co.',
+          name: 'Paper Tube Boxes',
           description: `Paper Tube Packaging Order #${newOrderId}`,
-          image: '/images/logo-shamshad.jpg',
+          image: '/images/logo-ptb.jpg',
           order_id: serverOrderId,
           handler: function (response: any) {
             confetti({ particleCount: 130, spread: 80 });
@@ -234,7 +234,7 @@ Please confirm proforma invoice & dispatch schedule.`;
               </div>
               <h3 className="text-2xl font-black text-slate-900 mt-1">Complete Your Packaging Order</h3>
               <p className="text-xs text-slate-500">
-                Direct factory manufacturing &bull; Kanpur dispatch by Shamshad Enterprises &amp; Co.
+                Direct factory manufacturing &bull; Kanpur dispatch by Paper Tube Boxes
               </p>
             </div>
 
@@ -404,7 +404,7 @@ Please confirm proforma invoice & dispatch schedule.`;
                   <Link href="/terms" target="_blank" className="font-bold text-amber-800 underline hover:text-amber-950">
                     Terms &amp; Conditions
                   </Link>{' '}
-                  of Shamshad Enterprises &amp; Co. (100% advance required to confirm order, 10–15 working days production lead time, 7-day defect return policy, ex-factory Kanpur).
+                  of Paper Tube Boxes (100% advance required to confirm order, 10–15 working days production lead time, 7-day defect return policy, ex-factory Kanpur).
                 </span>
               </label>
             </div>

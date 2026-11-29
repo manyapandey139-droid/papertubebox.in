@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Image from 'next/image';
@@ -255,7 +255,7 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
           <div className="flex items-center justify-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-700" />
             <h4 className="text-lg sm:text-xl font-black uppercase tracking-wider text-slate-900">
-              CUSTOMISED PACKAGING BY SHAMSHAD ENTERPRISES
+              CUSTOMISED PACKAGING BY PAPER TUBE BOXES
             </h4>
           </div>
           <p className="text-xs sm:text-sm font-bold text-amber-900 flex flex-wrap items-center justify-center gap-3">

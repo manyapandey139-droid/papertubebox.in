@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Link from 'next/link';
@@ -47,15 +47,15 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-slate-700 bg-white p-0.5 shrink-0">
                 <Image
-                  src="/images/logo-shamshad.jpg"
-                  alt="Shamshad Enterprises Logo"
+                  src="/images/logo-ptb.jpg"
+                  alt="Paper Tube Boxes Logo"
                   fill
                   className="object-contain"
                 />
               </div>
               <div>
                 <span className="font-black text-xl tracking-tight text-white">
-                  SHAMSHAD <span className="text-amber-500">ENTERPRISES</span>
+                  PAPER TUBE <span className="text-amber-500">BOXES</span>
                 </span>
                 <p className="text-[10px] uppercase font-bold tracking-widest text-amber-400">
                   Paper Core &amp; Tube &bull; Full Packaging Solution
@@ -180,7 +180,7 @@ export default function Footer() {
         {/* Bottom Copyright */}
         <div className="mt-12 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-500 text-[11px]">
           <div>
-            &copy; 2026 <strong>SHAMSHAD ENTERPRISES</strong> &bull; All Rights Reserved.
+            &copy; 2026 <strong>PAPER TUBE BOXES</strong> &bull; All Rights Reserved.
           </div>
           <div className="flex items-center gap-4">
             <span className="text-slate-400 font-semibold">Full Packaging Solution</span>

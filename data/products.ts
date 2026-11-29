@@ -1,4 +1,4 @@
-import {
+﻿import {
   ProductCategory,
   SpecColorTube,
   PricingTier,
@@ -10,13 +10,13 @@ import {
 } from '@/types';
 
 export const COMPANY_INFO = {
-  name: 'SHAMSHAD ENTERPRISES',
-  brandName: 'SHAMSHAD ENTERPRISES',
+  name: 'PAPER TUBE BOXES',
+  brandName: 'PAPER TUBE BOXES',
   brandSubtitle: 'Paper Core & Tube • Full Packaging Solution',
   tagline: 'Premium Paper Tube Packaging Solutions',
   subTagline: 'Customised Paper Tube Boxes Manufacturer & Supplier',
   gstin: '09AFKFS1564E1ZT',
-  legalName: 'SHAMSHAD ENTERPRISES',
+  legalName: 'PAPER TUBE BOXES',
   constitution: 'Partnership',
   address: {
     line1: 'Aaraji No - 1118, Machhariya Road',
@@ -30,8 +30,8 @@ export const COMPANY_INFO = {
   phonePrimary: '+91 7007832410',
   whatsappNumber: '917007832410',
   contactPerson: 'Kabir',
-  email: 'sales@papertubebox.in',
-  website: 'https://papertubebox.in',
+  email: 'sales@papertubeboxes.in',
+  website: 'https://papertubeboxes.in',
   stats: [
     { label: 'Tubes Manufactured', value: '10M+', suffix: 'Units' },
     { label: 'Satisfied B2B Clients', value: '1,200+', suffix: 'Pan-India' },
@@ -46,14 +46,14 @@ export const TEAM_CONTACTS: TeamContact[] = [
     role: 'Sales & Management Lead',
     phone: '+91 7007832410',
     whatsapp: '917007832410',
-    email: 'kabir@papertubebox.in',
+    email: 'kabir@papertubeboxes.in',
   },
   {
     name: 'Noor Alam',
     role: 'Logistics & Bilty Support',
     phone: '+91 74579 20519',
     whatsapp: '917457920519',
-    email: 'logistics@papertubebox.in',
+    email: 'logistics@papertubeboxes.in',
   },
 ];
 

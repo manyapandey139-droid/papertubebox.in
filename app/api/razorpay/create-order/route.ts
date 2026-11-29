@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
         currency: 'INR',
         receipt: receipt || `rcpt_${Date.now()}`,
         notes: notes || {
-          company: 'Shamshad Enterprises & Co.',
+          company: 'Paper Tube Boxes',
         },
       }),
     });

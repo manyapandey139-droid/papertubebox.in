@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -89,7 +89,7 @@ export default function Hero({ onOpenQuoteModal }: HeroProps) {
             {/* Main Headline */}
             <div className="space-y-1.5">
               <p className="text-amber-800 font-bold tracking-widest text-xs uppercase">
-                Shamshad Enterprises &bull; Full Packaging Solutions
+                Paper Tube Boxes &bull; Full Packaging Solutions
               </p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none text-slate-950">
                 PREMIUM PAPER TUBE{' '}
@@ -149,7 +149,7 @@ export default function Hero({ onOpenQuoteModal }: HeroProps) {
 
               <a
                 href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                  'Hello Kabir (Shamshad Enterprises)! I want to order physical sample tubes for my product.'
+                  'Hello Kabir (Paper Tube Boxes)! I want to order physical sample tubes for my product.'
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
