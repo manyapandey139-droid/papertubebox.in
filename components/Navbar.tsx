@@ -312,6 +312,9 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
                 Contact &amp; Logistics
               </Link>
+              <Link href="/terms" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100 text-amber-800 font-bold">
+                Terms &amp; Conditions (11 Rules)
+              </Link>
             </div>
 
             <div className="pt-3 border-t border-slate-200 flex flex-col gap-2">

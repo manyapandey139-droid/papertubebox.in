@@ -24,7 +24,7 @@ export default function PricingPage() {
             Transparent Pricing &amp; <span className="gold-gradient-text">MOQ Guidelines</span>
           </h1>
           <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
-            Direct Kanpur factory rates with updated customized pricing (100g: ₹10, 250g: ₹15, 500g: ₹25, 1000g: ₹35). Standard MOQ 500 Pcs.
+            Direct Kanpur factory rates &amp; engineering blueprints: 100g (₹10 / MOQ 1,000), 250g (₹15 / MOQ 1,000), 500g (₹20 / MOQ 2,000), 1 Kg (₹25 / MOQ 2,500), Dhoopbatti (₹15–₹20). Direct online payment via Razorpay.
           </p>
         </div>
       </section>

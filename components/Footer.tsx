@@ -137,6 +137,11 @@ export default function Footer() {
                   Contact &amp; Bilty Support
                 </Link>
               </li>
+              <li>
+                <Link href="/terms" className="hover:text-amber-400 transition-colors font-medium text-amber-300">
+                  Terms &amp; Conditions (11 Rules)
+                </Link>
+              </li>
             </ul>
           </div>
 

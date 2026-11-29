@@ -6,6 +6,7 @@ import {
   AluminumSeries,
   LidOption,
   TeamContact,
+  BlueprintSpec,
 } from '@/types';
 
 export const COMPANY_INFO = {
@@ -61,10 +62,11 @@ export const QUANTITY_OPTIONS = [
   { value: 200, label: '200 Pcs' },
   { value: 300, label: '300 Pcs' },
   { value: 400, label: '400 Pcs' },
-  { value: 500, label: '500 Pcs (Standard MOQ)' },
-  { value: 1000, label: '1,000 Pcs (Popular)' },
-  { value: 2000, label: '2,000 Pcs' },
-  { value: 3000, label: '3,000 Pcs' },
+  { value: 500, label: '500 Pcs (Standard Batch)' },
+  { value: 1000, label: '1,000 Pcs (100g/250g MOQ)' },
+  { value: 2000, label: '2,000 Pcs (500g MOQ)' },
+  { value: 2500, label: '2,500 Pcs (1kg & Dhoop MOQ)' },
+  { value: 3000, label: '3,000 Pcs (87mm Dhoop MOQ)' },
   { value: 5000, label: '5,000 Pcs (Bulk Saver)' },
   { value: 10000, label: '10,000+ Pcs (Factory Direct)' },
 ];
@@ -268,7 +270,8 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     gallery: [
       '/images/product-dual-canisters.jpg',
       '/images/product-eoe-pp-cap.jpg',
-      '/images/product-eoe-pull-tab.jpg',
+      '/images/spec-tube-silver-lid-details.jpg',
+      '/images/spec-tube-silver-lid-overview.jpg',
       '/images/product-gold-metal-lid.jpg',
     ],
     popularUses: ['Dry Fruits & Nuts', 'Roasted Makhana', 'Gourmet Cookies', 'Loose Leaf Teas', 'Scented Dhoop'],
@@ -292,25 +295,26 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     tagline: 'India’s #1 Packaging for Wet Dhoop & Dry Fragrant Dhoop Batti',
     description:
       'Custom crafted cylindrical boxes with internal barrier lining to retain essential oil fragrances and prevent dhoop drying or crumbling. Comes with gold metal closures and spiritual branding.',
-    image: '/images/tube-spec-maroon.jpg',
+    image: '/images/spec-dhoopbatti-65mm-box.jpg',
     gallery: [
+      '/images/spec-dhoopbatti-65mm-box.jpg',
+      '/images/spec-dhoopbatti-carton-packing-1.jpg',
+      '/images/spec-dhoopbatti-bunch-packing.jpg',
+      '/images/spec-dhoopbatti-87mm-box.jpg',
       '/images/tube-spec-maroon.jpg',
-      '/images/product-gold-metal-lid.jpg',
-      '/images/product-dhoop-bottom-rim.jpg',
-      '/images/tube-spec-yellow.jpg',
     ],
     popularUses: ['Cow dung dhoop', 'Bambooless dhoop batti', 'Wet dhoop', 'Hawan samagri'],
     features: [
-      'Holds 40 to 60 sticks per standard 6-inch tube',
+      'Holds 40 to 60 sticks per standard 5.5-inch tube',
       'Aroma-lock internal barrier foil',
-      'Spiritual gold foil & embossing ready',
+      'Available with tin lids & master cartons (5 Cartons = 1000 Pcs)',
       'Vibrant color variants (Maroon, Black, Green, Kraft)',
     ],
-    moq: '500 Pcs',
-    priceRange: '₹10 - ₹25 / piece',
-    diameterOptions: ['60 mm', '65 mm'],
-    heightOptions: ['6 inch (150 mm)', '5 inch (125 mm)'],
-    lidCompatibility: ['Gold Metal Lid', 'Rolled Paper Lid'],
+    moq: '1,000 Pcs',
+    priceRange: '₹15 - ₹20 / piece',
+    diameterOptions: ['65 mm', '87 mm'],
+    heightOptions: ['5.5 inch (139.7 mm)', '6 inch (150 mm)'],
+    lidCompatibility: ['Gold Metal Lid', 'Tin Lids'],
     foodGrade: false,
   },
   {
@@ -320,22 +324,23 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     tagline: 'Food-Grade Aluminium Foil Lined Canisters for Premium Nuts',
     description:
       'Premium food-safe round canisters equipped with food-grade internal aluminium lining and airtight closures. Keeps almonds, cashews, pistachios, raisins, and walnuts crisp, fresh, and free from moisture.',
-    image: '/images/product-dual-canisters.jpg',
+    image: '/images/spec-500g-dryfruit-box.jpg',
     gallery: [
+      '/images/spec-500g-dryfruit-box.jpg',
+      '/images/spec-1kg-dryfruit-box.jpg',
+      '/images/spec-tube-silver-lid-details.jpg',
       '/images/product-dual-canisters.jpg',
-      '/images/product-eoe-pp-cap.jpg',
-      '/images/tube-spec-brown.jpg',
       '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['California Almonds', 'Cashews (Kaju)', 'Afghani Anjeer', 'Pistachios', 'Dates (Khajoor)'],
     features: [
       'Certified Food-Grade inner aluminium foil coating',
-      'Easy-Open (EoE) pull ring or airtight metal lid',
+      '500g (₹20, MOQ 2000) & 1kg (₹25, MOQ 2500) engineering sizes',
       'Protects oils and prevents oxidation',
       'Gifting ready with festive hot foil embossing',
     ],
-    moq: '500 Pcs',
-    priceRange: '₹15 - ₹35 / piece',
+    moq: '2,000 Pcs',
+    priceRange: '₹20 - ₹25 / piece',
     diameterOptions: ['65 mm', '76 mm', '83 mm', '100 mm'],
     heightOptions: ['120 mm', '140 mm', '160 mm', '190 mm'],
     lidCompatibility: ['Easy Open (EoE) Lid + PP Cap', 'Airtight Gold Metal Lid'],
@@ -429,11 +434,12 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     tagline: 'Spice-Shield Canisters for Whole Spices & Blended Powders',
     description:
       'Rigid food-grade composite containers designed to resist spice oil migration, maintain pungent aromas, and withstand transport vibration without leakage.',
-    image: '/images/tube-spec-yellow.jpg',
+    image: '/images/spec-100g-powder-box.jpg',
     gallery: [
+      '/images/spec-100g-powder-box.jpg',
+      '/images/spec-250g-powder-box.jpg',
       '/images/tube-spec-yellow.jpg',
       '/images/product-dual-canisters.jpg',
-      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['Garam masala', 'Biryani masala', 'Chaat spices', 'Cardamom pods', 'Organic saffron'],
     features: [
@@ -537,11 +543,12 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
     tagline: 'Dedicated Leak-Proof Canisters for Herbal Clays & Face Packs',
     description:
       'Engineered for fine herbal powders, Multani Mitti (Fuller’s Earth), Ubtan, and organic bath clays. Built with seamless precision to eliminate powder leakage and keep external humidity away.',
-    image: '/images/tube-spec-white.jpg',
+    image: '/images/spec-250g-powder-box.jpg',
     gallery: [
+      '/images/spec-250g-powder-box.jpg',
+      '/images/spec-100g-powder-box.jpg',
       '/images/tube-spec-white.jpg',
       '/images/tube-spec-light-green.jpg',
-      '/images/tube-kraft-clean.jpg',
     ],
     popularUses: ['Fuller’s Earth clay', 'Herbal ubtan powder', 'Charcoal mask powder', 'Ayurvedic lepam'],
     features: [
@@ -587,18 +594,169 @@ export const PRODUCT_CATEGORIES: (ProductCategory & { gallery: string[] })[] = [
 ];
 
 /* 
-  Updated Pricing Tiers based on client exact instructions:
-  100 gm: 10
-  250 gm: 15
-  500 gm: 25
-  1000 gm: 35
-  Customized MOQ: 500 pcs!
+  Updated Official Commercial Rates & MOQs (Direct from Client):
+  100 gm: ₹10 (MOQ 1,000 Pcs)
+  250 gm: ₹15 (MOQ 1,000 Pcs)
+  500 gm: ₹20 (MOQ 2,000 Pcs)
+  1 Kg: ₹25 (MOQ 2,500 Pcs)
+  Dhoopbatti Sticks 65mm: ₹15 (MOQ 1,000 & 2,500 Pcs)
+  Dhoopbatti Sticks 87mm Jumbo: ₹20 (MOQ 3,000 Pcs)
 */
 export const PLAIN_PRICING_TIERS: PricingTier[] = [
-  { capacity: '100 Gram', plainPrice: 10.0, plainMoq: '100 - 500 Pcs', printedPrice: 10.0, printedMoq: '500 Pcs (Standard)' },
-  { capacity: '250 Gram', plainPrice: 15.0, plainMoq: '100 - 500 Pcs', printedPrice: 15.0, printedMoq: '500 Pcs (Standard)' },
-  { capacity: '500 Gram', plainPrice: 22.5, plainMoq: '500 Pcs', printedPrice: 25.0, printedMoq: '500 Pcs (Standard)' },
-  { capacity: '1,000 Gram', plainPrice: 30.0, plainMoq: '500 Pcs', printedPrice: 35.0, printedMoq: '500 Pcs (Standard)' },
+  { capacity: '100 Gram', plainPrice: 10.0, plainMoq: '1,000 Pcs MOQ', printedPrice: 10.0, printedMoq: '1,000 Pcs MOQ' },
+  { capacity: '250 Gram', plainPrice: 15.0, plainMoq: '1,000 Pcs MOQ', printedPrice: 15.0, printedMoq: '1,000 Pcs MOQ' },
+  { capacity: '500 Gram', plainPrice: 20.0, plainMoq: '2,000 Pcs MOQ', printedPrice: 20.0, printedMoq: '2,000 Pcs MOQ' },
+  { capacity: '1,000 Gram (1 Kg)', plainPrice: 25.0, plainMoq: '2,500 Pcs MOQ', printedPrice: 25.0, printedMoq: '2,500 Pcs MOQ' },
+];
+
+export const DHOOPBATTI_PRICING = [
+  {
+    title: '100g Dhoopbatti Sticks Box (Standard Lot)',
+    capacity: '100 Gram',
+    diameter: 'Ø 65 mm',
+    height: '5.5 Inch (139.7 mm)',
+    wallThickness: '≈ 1.5 – 2.0 mm',
+    rate: 15.0,
+    moq: '1,000 Pieces',
+    cartonDetail: '5 Carton Boxes (200 Pcs / Carton, 67×34×29 cm, 90–110 kg)',
+    image: '/images/spec-dhoopbatti-65mm-box.jpg',
+    packingImages: [
+      '/images/spec-dhoopbatti-carton-packing-1.jpg',
+      '/images/spec-dhoopbatti-carton-packing-2.jpg',
+      '/images/spec-dhoopbatti-bunch-packing.jpg',
+    ],
+  },
+  {
+    title: '100g Dhoopbatti Sticks Box (Bulk Saver Lot)',
+    capacity: '100 Gram',
+    diameter: 'Ø 65 mm',
+    height: '5.5 Inch (139.7 mm)',
+    wallThickness: '≈ 1.5 – 2.0 mm',
+    rate: 15.0,
+    moq: '2,500 Pieces',
+    cartonDetail: 'Shrink Wrap + Strapping Bunch / Carton Distribution',
+    image: '/images/spec-dhoopbatti-carton-packing-1.jpg',
+    packingImages: [
+      '/images/spec-dhoopbatti-bunch-packing.jpg',
+      '/images/spec-dhoopbatti-carton-packing-2.jpg',
+    ],
+  },
+  {
+    title: 'Dhoopbatti Sticks Box (Jumbo Cylinder)',
+    capacity: 'Jumbo Capacity',
+    diameter: 'Ø 87 mm',
+    height: '5.5 Inch (139.7 mm)',
+    wallThickness: '≈ 1.5 – 2.0 mm',
+    rate: 20.0,
+    moq: '3,000 Pieces',
+    cartonDetail: 'Heavy Duty Master Packing with Corner Guards',
+    image: '/images/spec-dhoopbatti-87mm-box.jpg',
+    packingImages: ['/images/spec-dhoopbatti-65mm-box.jpg'],
+  },
+];
+
+export const BLUEPRINT_SPECS: BlueprintSpec[] = [
+  {
+    id: 'spec-100g-powder',
+    name: '100gm Powder Box',
+    capacity: '100 gm (Powder)',
+    rate: 10.0,
+    moq: '1,000 Pieces',
+    diameter: 'Ø 65 mm (Outer)',
+    height: '120 mm (Outer)',
+    lid: 'Metal (Tin) Top & Bottom',
+    wallThickness: '≈ 1.5 – 2.0 mm Paperboard (Kraft)',
+    image: '/images/spec-100g-powder-box.jpg',
+    suitableFor: 'Herbal Powder, Multani Mitti, Fine Spices, Churna',
+  },
+  {
+    id: 'spec-250g-powder',
+    name: '250gm Powder Box',
+    capacity: '250 gm (Powder)',
+    rate: 15.0,
+    moq: '1,000 Pieces',
+    diameter: 'Ø 65 mm (Outer)',
+    height: '150 mm (Outer)',
+    lid: 'Metal (Tin) Top & Bottom',
+    wallThickness: '≈ 1.5 – 2.0 mm Paperboard (Kraft)',
+    image: '/images/spec-250g-powder-box.jpg',
+    suitableFor: 'Spices, Protein Powders, Tea, Ayurvedic Formulation',
+  },
+  {
+    id: 'spec-500g-powder-dryfruit',
+    name: '500 Gram Powder & Dryfruite Box',
+    capacity: '500 gm (Powder & Dryfruite)',
+    rate: 20.0,
+    moq: '2,000 Pieces',
+    diameter: 'Ø 87 mm (Outer)',
+    height: '160 mm (Outer)',
+    lid: 'Metal (Tin) Top & Bottom',
+    wallThickness: '≈ 1.5 – 2.0 mm Paperboard (Kraft)',
+    image: '/images/spec-500g-dryfruit-box.jpg',
+    suitableFor: 'Dryfruits, Almonds, Cashews, Makhana, Powders',
+  },
+  {
+    id: 'spec-1kg-powder-dryfruit',
+    name: '1 Kg Powder & Dryfruite Box',
+    capacity: '1 Kg (Powder & Dryfruite)',
+    rate: 25.0,
+    moq: '2,500 Pieces',
+    diameter: 'Ø 87 mm (Outer)',
+    height: '230 mm (Outer)',
+    lid: 'Metal (Tin) Top & Bottom',
+    wallThickness: '≈ 1.5 – 2.0 mm Paperboard (Kraft)',
+    image: '/images/spec-1kg-dryfruit-box.jpg',
+    suitableFor: '1 Kg Dry Fruits, Walnuts, Bulk Powders, Confectionery',
+  },
+  {
+    id: 'spec-dhoop-65mm',
+    name: 'Dhoopbatti Sticks Box (100 Gram)',
+    capacity: '100 Gram (Dhoopbatti Sticks)',
+    rate: 15.0,
+    moq: '1,000 / 2,500 Pieces',
+    diameter: 'Ø 65 mm (Outer)',
+    height: '5.5 Inch (139.7 mm)',
+    lid: 'Metal (Tin) Top & Bottom',
+    wallThickness: '≈ 1.5 – 2.0 mm Paperboard (Kraft)',
+    image: '/images/spec-dhoopbatti-65mm-box.jpg',
+    packingImages: [
+      '/images/spec-dhoopbatti-carton-packing-1.jpg',
+      '/images/spec-dhoopbatti-carton-packing-2.jpg',
+      '/images/spec-dhoopbatti-bunch-packing.jpg',
+    ],
+    suitableFor: 'Wet & Dry Fragrant Dhoopbatti, Bambooless Incense',
+  },
+  {
+    id: 'spec-dhoop-87mm',
+    name: 'Dhoopbatti Sticks Box (87mm Cylinder)',
+    capacity: 'Jumbo Capacity',
+    rate: 20.0,
+    moq: '3,000 Pieces',
+    diameter: 'Ø 87 mm (Outer)',
+    height: '5.5 Inch (139.7 mm)',
+    lid: 'Metal (Tin) Top & Bottom',
+    wallThickness: '≈ 1.5 – 2.0 mm Paperboard (Kraft)',
+    image: '/images/spec-dhoopbatti-87mm-box.jpg',
+    suitableFor: 'Bulk Fragrant Incense, Temple Dhoop, Spiritual Gift Sets',
+  },
+  {
+    id: 'spec-silver-lid-tube',
+    name: 'Paper Tube Box (Silver Metal Lid Series)',
+    capacity: 'Multi-Utility Canister',
+    rate: 18.0,
+    moq: '1,000 Pieces',
+    diameter: '3.3 Inch (≈ 83.8 mm)',
+    height: '4 Inch (≈ 101.6 mm)',
+    lid: 'Silver Metal Top & Bottom Lid',
+    wallThickness: 'Paper Board (Kraft) • White Food Grade Optional Inner',
+    image: '/images/spec-tube-silver-lid-details.jpg',
+    packingImages: [
+      '/images/spec-tube-silver-lid-overview.jpg',
+      '/images/spec-tube-silver-lid-angle.jpg',
+      '/images/spec-tube-silver-lid-exploded.jpg',
+    ],
+    suitableFor: 'Gourmet Teas, Confectionery, Cosmetics, Luxury Dry Fruits',
+  },
 ];
 
 export const SIZE_WISE_PLAIN_PRICING: SizeWisePrice[] = [

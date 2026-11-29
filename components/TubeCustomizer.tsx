@@ -307,7 +307,7 @@ Please confirm sample kit dispatch & proforma invoice.`;
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
                 {QUANTITY_OPTIONS.map((opt, idx) => (
                   <button
                     key={opt.value}
@@ -430,8 +430,8 @@ Please confirm sample kit dispatch & proforma invoice.`;
                   <span className="font-bold text-slate-900">{selectedLid.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Standard MOQ:</span>
-                  <span className="font-bold text-emerald-700">500 Pieces Minimum</span>
+                  <span className="text-slate-500">Order Quantity / MOQ:</span>
+                  <span className="font-bold text-emerald-700">{quantity.toLocaleString('en-IN')} Pieces Selected</span>
                 </div>
               </div>
 

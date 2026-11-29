@@ -77,3 +77,19 @@ export interface TeamContact {
   email?: string;
   avatar?: string;
 }
+
+export interface BlueprintSpec {
+  id: string;
+  name: string;
+  capacity: string;
+  rate: number;
+  moq: string;
+  diameter: string;
+  height: string;
+  lid: string;
+  wallThickness: string;
+  image: string;
+  packingImages?: string[];
+  suitableFor: string;
+}
+
