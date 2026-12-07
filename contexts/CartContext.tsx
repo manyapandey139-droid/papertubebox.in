@@ -1,6 +1,10 @@
 ﻿'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { Order } from '@/data/initialOrders';
+
+export const MIN_ORDER_QUANTITY = 500;
+export const GST_RATE = 0.18; // 18% GST
 
 export interface CartItem {
   id: string;
@@ -15,16 +19,24 @@ export interface CartItem {
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (item: CartItem) => void;
+  addToCart: (item: CartItem, openDrawer?: boolean) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   subtotal: number;
+  gstAmount: number;
+  grandTotal: number;
   itemCount: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
   isCheckoutOpen: boolean;
   setIsCheckoutOpen: (open: boolean) => void;
+  isMoqAlertOpen: boolean;
+  setIsMoqAlertOpen: (open: boolean) => void;
+  moqAttemptQty: number;
+  triggerMoqAlert: (attemptedQty?: number) => void;
+  lastPlacedOrder: Order | null;
+  setLastPlacedOrder: (order: Order | null) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -33,6 +45,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isMoqAlertOpen, setIsMoqAlertOpen] = useState(false);
+  const [moqAttemptQty, setMoqAttemptQty] = useState(0);
+  const [lastPlacedOrder, setLastPlacedOrder] = useState<Order | null>(null);
 
   useEffect(() => {
     try {
@@ -51,7 +66,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items]);
 
-  const addToCart = (newItem: CartItem) => {
+  const addToCart = (newItem: CartItem, openDrawer = true) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.id === newItem.id);
       if (existing) {
@@ -61,7 +76,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, newItem];
     });
-    setIsCartOpen(true);
+    if (openDrawer) {
+      setIsCartOpen(true);
+    }
   };
 
   const removeFromCart = (id: string) => {
@@ -79,7 +96,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = () => setItems([]);
 
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const gstAmount = Number((subtotal * GST_RATE).toFixed(2));
+  const grandTotal = Number((subtotal + gstAmount).toFixed(2));
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+
+  const triggerMoqAlert = (attemptedQty?: number) => {
+    setMoqAttemptQty(typeof attemptedQty === 'number' ? attemptedQty : itemCount);
+    setIsMoqAlertOpen(true);
+  };
 
   return (
     <CartContext.Provider
@@ -90,11 +114,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         clearCart,
         subtotal,
+        gstAmount,
+        grandTotal,
         itemCount,
         isCartOpen,
         setIsCartOpen,
         isCheckoutOpen,
         setIsCheckoutOpen,
+        isMoqAlertOpen,
+        setIsMoqAlertOpen,
+        moqAttemptQty,
+        triggerMoqAlert,
+        lastPlacedOrder,
+        setLastPlacedOrder,
       }}
     >
       {children}

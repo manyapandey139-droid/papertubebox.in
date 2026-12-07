@@ -93,3 +93,27 @@ export interface BlueprintSpec {
   suitableFor: string;
 }
 
+export interface StoreProduct {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  tagline: string;
+  description: string;
+  unitPrice: number;
+  moq: number;
+  size: string;
+  lidType: string;
+  wallThickness: string;
+  image: string;
+  gallery?: string[];
+  features: string[];
+  popularUses?: string[];
+  diameterOptions?: string[];
+  lidCompatibility?: string[];
+  foodGrade: boolean;
+  inStock: boolean;
+  featured: boolean;
+}
+
+

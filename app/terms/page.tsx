@@ -222,7 +222,7 @@ export default function TermsPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <a
-                href="https://wa.me/917007832410?text=Namaste%20Kabir%20ji!%20I%20have%20reviewed%20the%20Terms%20%26%20Conditions%20and%20would%20like%20to%20proceed%20with%20an%20order."
+                href="https://wa.me/917007832410?text=Hello%20Kabir!%20I%20have%20reviewed%20the%20Terms%20%26%20Conditions%20and%20would%20like%20to%20proceed%20with%20an%20order."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2"

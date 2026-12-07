@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
+import QuickOrderCatalog from '@/components/QuickOrderCatalog';
 import NewProductBanner from '@/components/NewProductBanner';
 import TubeCustomizer from '@/components/TubeCustomizer';
 import ColorSpecShowcase from '@/components/ColorSpecShowcase';
@@ -18,30 +19,33 @@ import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import QuoteModal from '@/components/QuoteModal';
 
 export default function HomePage() {
-  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteModalOpen, setQuoteModalOpen] = React.useState(false);
 
   return (
     <main className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-amber-600 selection:text-white">
       {/* Top Navbar with Wishlist & Cart drawers */}
       <Navbar onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Hero Section with Multi-Slide Product Showcase */}
+      {/* Hero Section with Direct Shop & Quick Add */}
       <Hero onOpenQuoteModal={() => setQuoteModalOpen(true)} />
+
+      {/* Top Quick-Order Storefront (Immediate Add to Cart & Buy Now) */}
+      <QuickOrderCatalog />
 
       {/* Flagship Product Showcase: Easy-Open (EoE) Canister + Reclosable PP Cap */}
       <NewProductBanner />
 
-      {/* Interactive 3D Tube Customizer & Cost Calculator (MOQ 500 Pcs) */}
-      <TubeCustomizer />
-
-      {/* 10-Color Technical Blueprint Specification Viewer */}
-      <ColorSpecShowcase />
-
-      {/* Master 12 Product Categories Hub with Multi-image Slides & Add to Cart */}
+      {/* Full Categories Showcase */}
       <CategoryGrid onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Transparent Rate Matrix (Updated Customized Rates: 10, 15, 25, 35) */}
+      {/* Transparent Rate Matrix */}
       <PricingTable />
+
+      {/* Custom Size & Price Calculator */}
+      <TubeCustomizer />
+
+      {/* 10-Color Matte Finish Showcase */}
+      <ColorSpecShowcase />
 
       {/* Lid & Closure Options */}
       <LidOptionsSection />
@@ -52,7 +56,7 @@ export default function HomePage() {
       {/* Manufacturing & B2B Invoicing */}
       <GstTrustSection />
 
-      {/* Transportation, Bilty & Logistics Team (Kabir & Noor Alam) */}
+      {/* Transportation, Bilty & Logistics Team */}
       <BiltyLogistics />
 
       {/* Frequently Asked Questions */}

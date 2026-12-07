@@ -137,7 +137,7 @@ export default function NewProductBanner() {
 
                 <a
                   href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                    'Hello Kabir Ji, I am inquiring about the new *Aluminium Easy Open (EoE) Canister with PP Plastic Over-Cap*. Please send size chart & rates.'
+                    'Hello Kabir, I am inquiring about the new *Aluminium Easy Open (EoE) Canister with PP Plastic Over-Cap*. Please send size chart & rates.'
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

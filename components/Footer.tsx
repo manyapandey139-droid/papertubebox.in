@@ -26,7 +26,7 @@ export default function Footer() {
           <div className="flex items-center gap-4">
             <a
               href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                'Hello Kabir Ji! I want to discuss a bulk custom paper tube order for my brand.'
+                'Hello Kabir! I want to discuss a bulk custom paper tube order for my brand.'
               )}`}
               target="_blank"
               rel="noopener noreferrer"

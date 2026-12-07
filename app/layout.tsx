@@ -5,9 +5,11 @@ import './globals.css';
 import { CartProvider } from '@/contexts/CartContext';
 import { WishlistProvider } from '@/contexts/WishlistContext';
 import { OrderProvider } from '@/contexts/OrderContext';
+import { ProductProvider } from '@/contexts/ProductContext';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
 import RazorpayModal from '@/components/RazorpayModal';
+import MoqAlertModal from '@/components/MoqAlertModal';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://papertubeboxes.in'),
   title: 'PaperTubeBoxes.in | Custom Paper Tube Boxes Manufacturer & Supplier Kanpur',
   description:
-    'India’s premier manufacturer of custom paper tube boxes, aluminium Easy-Open (EoE) canisters with PP caps, dhoopbatti boxes, and luxury packaging. Direct Kanpur plant rates with Pan-India Bilty dispatch.',
+    'India’s premier manufacturer of custom paper tube boxes, aluminium Easy-Open (EoE) canisters with PP caps, dhoopbatti boxes, and luxury packaging. Direct Kanpur plant rates with Pan-India dispatch.',
   keywords: [
     'papertubeboxes.in',
     'Paper Tube Boxes',
@@ -44,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'PaperTubeBoxes.in | Premium Custom Paper Tube Packaging Solutions',
     description:
-      'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Explore Easy-Open EoE canisters & 3D customizer.',
+      'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Shop online with instant GST invoice.',
     url: 'https://papertubeboxes.in',
     siteName: 'PAPER TUBE BOXES',
     images: [
@@ -52,7 +54,7 @@ export const metadata: Metadata = {
         url: '/images/product-dual-canisters.jpg',
         width: 1200,
         height: 630,
-        alt: 'Paper Tube Boxes Paper Tube Packaging Showcase',
+        alt: 'Paper Tube Boxes Packaging Showcase',
       },
     ],
     locale: 'en_IN',
@@ -76,16 +78,19 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans selection:bg-amber-600 selection:text-white">
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        <OrderProvider>
-          <CartProvider>
-            <WishlistProvider>
-              {children}
-              <CartDrawer />
-              <WishlistDrawer />
-              <RazorpayModal />
-            </WishlistProvider>
-          </CartProvider>
-        </OrderProvider>
+        <ProductProvider>
+          <OrderProvider>
+            <CartProvider>
+              <WishlistProvider>
+                {children}
+                <CartDrawer />
+                <WishlistDrawer />
+                <RazorpayModal />
+                <MoqAlertModal />
+              </WishlistProvider>
+            </CartProvider>
+          </OrderProvider>
+        </ProductProvider>
       </body>
     </html>
   );

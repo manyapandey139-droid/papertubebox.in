@@ -8,8 +8,8 @@ export interface OrderItem {
 }
 
 export interface Order {
-  id: string; // e.g. STE-1042
-  createdAt: string; // ISO or YYYY-MM-DD HH:mm
+  id: string; // e.g. PTB-1042
+  createdAt: string; // YYYY-MM-DD HH:mm
   customerName: string;
   phone: string;
   email?: string;
@@ -20,9 +20,14 @@ export interface Order {
   gstin?: string;
   items: OrderItem[];
   totalPieces: number;
-  totalAmount: number;
+  subtotalAmount: number;
+  gstRate: number; // 18
+  gstAmount: number;
+  totalAmount: number; // Grand Total = subtotalAmount + gstAmount
   paymentMethod: 'Razorpay' | 'WhatsApp / Bank Transfer';
   paymentStatus: 'Paid' | 'Pending Verification';
+  razorpayPaymentId?: string;
+  razorpayOrderId?: string;
   orderStatus: 'New Order' | 'In Production' | 'Dispatched (Bilty)' | 'Delivered';
   biltyNumber?: string;
   transporterName?: string;

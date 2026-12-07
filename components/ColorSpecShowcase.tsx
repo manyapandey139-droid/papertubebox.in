@@ -172,7 +172,7 @@ export default function ColorSpecShowcase() {
 
                 <a
                   href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                    `Hello Kabir Ji, I want to order physical sample of the ${selectedTube.name} (60mm x 150mm) spec tube.`
+                    `Hello Kabir, I want to order physical sample of the ${selectedTube.name} (60mm x 150mm) spec tube.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

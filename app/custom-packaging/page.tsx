@@ -135,7 +135,7 @@ export default function CustomPackagingPage() {
         <div className="mt-12 text-center">
           <a
             href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-              'Hello Kabir Ji, I want to discuss custom printing and foil stamping for my brand.'
+              'Hello Kabir, I want to discuss custom printing and foil stamping for my brand.'
             )}`}
             target="_blank"
             rel="noopener noreferrer"

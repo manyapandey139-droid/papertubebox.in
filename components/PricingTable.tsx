@@ -217,7 +217,7 @@ export default function PricingTable() {
               </div>
               <a
                 href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                  'Hello Kabir Ji, I have reviewed the official packaging blueprints and would like to order samples.'
+                  'Hello Kabir, I have reviewed the official packaging blueprints and would like to order samples.'
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -625,7 +625,7 @@ export default function PricingTable() {
           </div>
           <a
             href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-              'Hello Kabir Ji, I need custom rates and sample pack for paper tube boxes.'
+              'Hello Kabir, I need custom rates and sample pack for paper tube boxes.'
             )}`}
             target="_blank"
             rel="noopener noreferrer"

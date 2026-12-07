@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { COMPANY_INFO, QUANTITY_OPTIONS } from '@/data/products';
-import { useCart } from '@/contexts/CartContext';
+import { useCart, MIN_ORDER_QUANTITY } from '@/contexts/CartContext';
 
 const DIAMETER_OPTIONS = [
   { mm: 60, label: '60 mm', subtitle: 'Standard Dhoop & Agarbatti', basePrice: 10 },
@@ -54,8 +54,9 @@ export default function TubeCustomizer() {
   const [selectedQtyIdx, setSelectedQtyIdx] = useState(4); // Default to 500 Pcs
   const [customBrandName, setCustomBrandName] = useState('');
 
-  const { addToCart } = useCart();
+  const { addToCart, items, setIsCartOpen, setIsCheckoutOpen, triggerMoqAlert } = useCart();
   const quantity = QUANTITY_OPTIONS[selectedQtyIdx].value;
+  const currentCartTotal = items.reduce((s, i) => s + i.quantity, 0);
 
   const calculation = useMemo(() => {
     const base = selectedDia.basePrice;
@@ -102,7 +103,7 @@ export default function TubeCustomizer() {
 
   const whatsappInquiryUrl = useMemo(() => {
     const brandText = customBrandName.trim() ? `Brand: ${customBrandName}` : 'Custom Brand';
-    const text = `Hello Kabir Ji (Paper Tube Boxes),
+    const text = `Hello Kabir (Paper Tube Boxes),
 I configured a custom tube packaging order on your website:
 
 📋 *Specification:*
@@ -127,13 +128,13 @@ Please confirm sample kit dispatch & proforma invoice.`;
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider border border-amber-300">
             <Calculator className="w-3.5 h-3.5 text-amber-700" />
-            <span>Interactive 3D Packaging Simulator</span>
+            <span>Custom Size &amp; Price Calculator</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950">
-            Design Your Tube &amp; <span className="gold-gradient-text">Calculate Cost Live</span>
+            Customize Your Tube &amp; <span className="gold-gradient-text">Check Instant Price</span>
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
-            Choose diameter, height, lid closure (Easy Open EoE with PP cap), and inner foil. Standard MOQ 500 Pcs with direct add to cart &amp; Razorpay checkout.
+            Pick your size, lid closure, and quantity to get live factory rates. Minimum order quantity: 500 pieces (18% GST applies at checkout).
           </p>
         </div>
 
@@ -437,13 +438,46 @@ Please confirm sample kit dispatch & proforma invoice.`;
 
               {/* Action Buttons: Add to Cart & WhatsApp */}
               <div className="space-y-2.5">
-                <button
-                  onClick={handleAddToCart}
-                  className="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Add {quantity} Pcs to Cart (₹{calculation.totalOrderValue})</span>
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    onClick={handleAddToCart}
+                    className="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Add {quantity} Pcs to Cart</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const projected = currentCartTotal + quantity;
+                      if (projected < MIN_ORDER_QUANTITY) {
+                        triggerMoqAlert(projected);
+                        return;
+                      }
+                      addToCart(
+                        {
+                          id: `custom-tube-${Date.now()}`,
+                          name: customBrandName.trim()
+                            ? `${customBrandName} Custom Tube`
+                            : `Custom ${selectedDia.label} Tube (${heightInch}")`,
+                          size: `${selectedDia.label} Dia x ${heightInch}" Height`,
+                          quantity,
+                          unitPrice: parseFloat(calculation.finalPiecePrice),
+                          image: '/images/product-dual-canisters.jpg',
+                          finish: selectedFinish.name,
+                          lid: selectedLid.name,
+                        },
+                        false
+                      );
+                      setIsCartOpen(false);
+                      setIsCheckoutOpen(true);
+                    }}
+                    className="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-slate-900 hover:bg-slate-800 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  >
+                    <Zap className="w-4 h-4 text-amber-400" />
+                    <span>Buy Now (Incl. GST)</span>
+                  </button>
+                </div>
 
                 <a
                   href={whatsappInquiryUrl}

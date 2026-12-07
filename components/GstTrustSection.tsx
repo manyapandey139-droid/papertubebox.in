@@ -150,7 +150,7 @@ export default function GstTrustSection() {
                 <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
                   <span className="text-slate-400 text-[11px]">Factory Direct Sales:</span>
                   <a
-                    href="https://wa.me/917007832410?text=Namaste%20Kabir%20ji!%20I%20would%20like%20to%20inquire%20about%20direct%20factory%20rates%20for%20paper%20tube%20packaging."
+                    href="https://wa.me/917007832410?text=Hello%20Kabir!%20I%20would%20like%20to%20inquire%20about%20direct%20factory%20rates%20for%20paper%20tube%20packaging."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1"
