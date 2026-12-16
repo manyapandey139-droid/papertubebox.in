@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -16,11 +16,13 @@ import {
   MapPin,
   ShoppingBag,
   Heart,
+  Globe,
+  UserCheck,
 } from 'lucide-react';
-import { COMPANY_INFO } from '@/data/products';
+import { COMPANY_INFO, PRODUCT_CATEGORIES } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
-import { useProducts } from '@/contexts/ProductContext';
+import { useRegion } from '@/contexts/RegionContext';
 
 interface NavbarProps {
   onOpenQuoteModal?: () => void;
@@ -33,7 +35,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
 
   const { items, itemCount, setIsCartOpen } = useCart();
   const { wishlistCount, setIsWishlistOpen } = useWishlist();
-  const { products } = useProducts();
+  const { customer, isExport, setIsLoginModalOpen } = useRegion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,36 +45,59 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const visibleProducts = products.filter((p) => p.inStock !== false);
-
   return (
     <>
-      {/* Top Announcement Bar */}
+      {/* Top Announcement & Region Pricing Bar */}
       <div className="bg-slate-900 text-slate-100 text-xs py-2 px-4 border-b border-amber-500/20">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          {/* Left: GST & Kanpur Location */}
           <div className="flex items-center gap-3 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-semibold tracking-wide text-[11px]">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               GSTIN: {COMPANY_INFO.gstin}
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 text-slate-300 text-xs">
+            <span className="hidden md:inline-flex items-center gap-1 text-slate-300 text-xs">
               <MapPin className="w-3 h-3 text-amber-400" />
-              Kanpur Direct Manufacturing Plant &bull; Min. Order: 500 Pcs
+              Kanpur Direct Plant &bull; Min Order: 500 Pcs &bull; +18% GST
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-medium ml-auto">
+          {/* Right: Customer Region Login + Phone & WhatsApp to Kabir */}
+          <div className="flex items-center gap-3 text-xs font-medium ml-auto">
+            <button
+              onClick={() => setIsLoginModalOpen(true)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                isExport
+                  ? 'bg-blue-950 text-blue-200 border-blue-600 hover:bg-blue-900'
+                  : 'bg-amber-950 text-amber-200 border-amber-600 hover:bg-amber-900'
+              }`}
+            >
+              {customer.isLoggedIn ? (
+                <>
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>
+                    {customer.countryCode} {customer.phone} ({isExport ? 'Export' : 'India'})
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Globe className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Login (+91 / Global Price)</span>
+                </>
+              )}
+            </button>
+
             <a
               href={`tel:${COMPANY_INFO.phonePrimary}`}
-              className="flex items-center gap-1.5 text-slate-200 hover:text-amber-400 transition-colors"
+              className="hidden sm:flex items-center gap-1.5 text-slate-200 hover:text-amber-400 transition-colors"
             >
               <Phone className="w-3.5 h-3.5 text-amber-400" />
-              <span className="font-bold text-white">Call: {COMPANY_INFO.phonePrimary}</span>
+              <span className="font-bold text-white">{COMPANY_INFO.phonePrimary}</span>
             </a>
-            <span className="text-slate-600 hidden sm:inline">|</span>
+
             <a
               href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                'Hello Kabir (Paper Tube Boxes), I am looking for a custom paper tube boxes quote.'
+                'Hello Kabir (Paper Tube Boxes), I am looking for custom paper tube boxes packaging quote.'
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -97,7 +122,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
           <div className="flex items-center justify-between">
             {/* Brand Logo */}
             <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-0.5 group-hover:scale-105 transition-transform shrink-0">
+              <div className="relative w-11 h-11 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-0.5 group-hover:scale-105 transition-transform shrink-0">
                 <Image
                   src="/images/logo-ptb.jpg"
                   alt="Paper Tube Boxes Logo"
@@ -111,7 +136,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                   PAPER TUBE <span className="text-amber-600">BOXES</span>
                 </span>
                 <span className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                  PaperTubeBoxes.in &bull; Packaging Store
+                  papertubeboxes.in &bull; Packaging Store
                 </span>
               </div>
             </Link>
@@ -119,27 +144,20 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
             {/* Desktop Navigation Links */}
             <div className="hidden lg:flex items-center space-x-1 font-semibold text-sm text-slate-700">
               <Link
-                href="/"
-                className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors"
-              >
-                Home
-              </Link>
-
-              <Link
-                href="/#quick-shop"
-                className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-amber-50 text-amber-700 font-bold transition-colors"
+                href="/#shop"
+                className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors font-bold text-amber-800"
               >
                 Shop Boxes
               </Link>
 
-              {/* Products Dropdown */}
+              {/* Categories Dropdown */}
               <div
                 className="relative"
                 onMouseEnter={() => setCategoriesDropdownOpen(true)}
                 onMouseLeave={() => setCategoriesDropdownOpen(false)}
               >
                 <button className="flex items-center gap-1 px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors cursor-pointer">
-                  <span>All Products ({visibleProducts.length})</span>
+                  <span>Categories</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform duration-200 ${
                       categoriesDropdownOpen ? 'rotate-180 text-amber-600' : ''
@@ -150,22 +168,22 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 {categoriesDropdownOpen && (
                   <div className="absolute top-full left-0 w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 grid grid-cols-1 gap-1 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="px-3 py-1.5 text-[11px] font-black text-amber-700 uppercase tracking-wider border-b border-slate-100 flex items-center justify-between">
-                      <span>Product Catalog</span>
+                      <span>Packaging Categories</span>
                       <Package className="w-3.5 h-3.5 text-amber-600" />
                     </div>
                     <div className="max-h-80 overflow-y-auto space-y-0.5 py-1">
-                      {visibleProducts.map((prod) => (
+                      {PRODUCT_CATEGORIES.map((cat) => (
                         <Link
-                          key={prod.id}
-                          href={`/products/${prod.slug}`}
+                          key={cat.id}
+                          href={`/products#${cat.slug}`}
                           className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-700 hover:text-amber-800 hover:bg-amber-50 transition-colors group"
                         >
-                          <span className="font-semibold group-hover:text-amber-800 truncate pr-2">
-                            {prod.name}
-                          </span>
-                          <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold shrink-0">
-                            ₹{prod.unitPrice}
-                          </span>
+                          <span className="font-semibold group-hover:text-amber-800">{cat.name}</span>
+                          {cat.foodGrade && (
+                            <span className="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">
+                              Food Safe
+                            </span>
+                          )}
                         </Link>
                       ))}
                     </div>
@@ -182,18 +200,25 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               </div>
 
               <Link
+                href="/pricing"
+                className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors"
+              >
+                Rate List &amp; Export
+              </Link>
+
+              <Link
                 href="/#customizer"
                 className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
               >
                 <Calculator className="w-4 h-4 text-amber-600" />
-                <span>Price Calculator</span>
+                <span>Custom Size</span>
               </Link>
 
               <Link
-                href="/pricing"
+                href="/about"
                 className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors"
               >
-                Pricing &amp; MOQ
+                About Plant
               </Link>
 
               <Link
@@ -204,7 +229,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               </Link>
             </div>
 
-            {/* Desktop Action Buttons */}
+            {/* Desktop Action Buttons: Wishlist, Cart, Quick Quote */}
             <div className="hidden lg:flex items-center gap-2.5">
               <button
                 onClick={() => setIsWishlistOpen(true)}
@@ -222,20 +247,15 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               <button
                 onClick={() => setIsCartOpen(true)}
                 aria-label="Cart"
-                className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-800 hover:text-amber-800 border border-slate-200 transition-colors cursor-pointer"
+                className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs transition-colors cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
-                <span className="text-xs font-bold">Cart</span>
-                {itemCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black">
-                    {items.length}
-                  </span>
-                )}
+                <ShoppingBag className="w-4 h-4 text-amber-700" />
+                <span>Cart ({itemCount})</span>
               </button>
 
               <button
                 onClick={onOpenQuoteModal}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-700 shadow-md shadow-amber-600/20 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition-all cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Get Quote</span>
@@ -244,6 +264,13 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
 
             {/* Mobile Actions */}
             <div className="flex lg:hidden items-center gap-2">
+              <button
+                onClick={() => setIsLoginModalOpen(true)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[10px] font-bold"
+              >
+                {isExport ? 'Export' : '+91'}
+              </button>
+
               <button
                 onClick={() => setIsCartOpen(true)}
                 aria-label="Cart"
@@ -272,42 +299,20 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
         {mobileMenuOpen && (
           <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top duration-200">
             <div className="grid grid-cols-1 gap-1 text-sm font-semibold text-slate-800">
-              <Link href="/" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
-                Home
+              <Link href="/#shop" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100 font-bold text-amber-800">
+                Shop Paper Tube Boxes
               </Link>
-              <Link
-                href="/#quick-shop"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 font-bold"
-              >
-                Shop Boxes (Quick Order)
-              </Link>
-              <Link
-                href="/products"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center justify-between"
-              >
-                <span>All Products ({visibleProducts.length})</span>
-                <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">
-                  View
-                </span>
-              </Link>
-              <Link
-                href="/#customizer"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2"
-              >
-                <Calculator className="w-4 h-4 text-amber-700" />
-                <span>Custom Size &amp; Price Calculator</span>
+              <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
+                All 12 Categories
               </Link>
               <Link href="/pricing" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
-                Pricing &amp; MOQ
+                Rate List &amp; Export Pricing
               </Link>
-              <Link href="/custom-packaging" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
-                Custom Printing &amp; Finishes
+              <Link href="/#customizer" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
+                Custom Box Calculator
               </Link>
               <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
-                Kanpur Manufacturing Plant
+                Kanpur Plant
               </Link>
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
                 Contact &amp; Logistics
@@ -321,23 +326,24 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
+                  setIsLoginModalOpen(true);
+                }}
+                className="w-full py-2.5 rounded-xl font-bold text-xs text-slate-900 bg-slate-100 border border-slate-200"
+              >
+                {customer.isLoggedIn
+                  ? `Signed in: ${customer.countryCode} ${customer.phone}`
+                  : 'Login with Phone (+91 India / International Export)'}
+              </button>
+
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
                   if (onOpenQuoteModal) onOpenQuoteModal();
                 }}
                 className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 shadow-sm"
               >
                 Request Custom Sample / Rate Card
               </button>
-              <a
-                href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                  'Hello Kabir, I need a custom packaging quote from Paper Tube Boxes.'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl font-bold text-xs text-center text-emerald-800 bg-emerald-100 border border-emerald-300 flex items-center justify-center gap-2"
-              >
-                <MessageSquare className="w-4 h-4 text-emerald-700" />
-                <span>WhatsApp Kabir: 7007832410</span>
-              </a>
             </div>
           </div>
         )}

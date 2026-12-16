@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -21,66 +21,57 @@ import {
   DollarSign,
   User,
   MapPin,
-  Printer,
   Plus,
-  Pencil,
+  Edit3,
   Trash2,
+  Printer,
   RotateCcw,
-  Upload,
-  CheckCircle2,
+  Check,
   X,
-  Mail,
-  Building2,
+  Users,
+  Upload,
+  Zap,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
 import { Order } from '@/data/initialOrders';
-import { StoreProduct } from '@/types';
-import OrderInvoiceModal from '@/components/OrderInvoiceModal';
+import { ShopProduct } from '@/types';
+import InvoiceBillModal from '@/components/InvoiceBillModal';
 
-const BUILTIN_IMAGE_OPTIONS = [
-  { label: 'EoE Dual Canisters', url: '/images/product-dual-canisters.jpg' },
-  { label: 'EoE PP Over-Cap', url: '/images/product-eoe-pp-cap.jpg' },
-  { label: '100g Powder Box', url: '/images/spec-100g-powder-box.jpg' },
-  { label: '250g Powder Box', url: '/images/spec-250g-powder-box.jpg' },
-  { label: '500g Dry Fruit Box', url: '/images/spec-500g-dryfruit-box.jpg' },
-  { label: '1 Kg Dry Fruit Box', url: '/images/spec-1kg-dryfruit-box.jpg' },
-  { label: 'Dhoopbatti 65mm Box', url: '/images/spec-dhoopbatti-65mm-box.jpg' },
-  { label: 'Dhoopbatti 87mm Box', url: '/images/spec-dhoopbatti-87mm-box.jpg' },
-  { label: 'Silver Metal Lid Tube', url: '/images/spec-tube-silver-lid-details.jpg' },
-  { label: 'Gold Metal Lid Tube', url: '/images/product-gold-metal-lid.jpg' },
-  { label: 'Natural Kraft Tube', url: '/images/tube-kraft-clean.jpg' },
-  { label: 'Black Matte Tube', url: '/images/tube-spec-black.jpg' },
-  { label: 'Maroon Matte Tube', url: '/images/tube-spec-maroon.jpg' },
-  { label: 'Green Matte Tube', url: '/images/tube-spec-green.jpg' },
-  { label: 'Pink Matte Tube', url: '/images/tube-spec-pink.jpg' },
-  { label: 'White Matte Tube', url: '/images/tube-spec-white.jpg' },
+const PRESET_PRODUCT_IMAGES = [
+  { label: '100gm Powder Box', path: '/images/spec-100g-powder-box.jpg' },
+  { label: '250gm Powder Box', path: '/images/spec-250g-powder-box.jpg' },
+  { label: '500gm Dry Fruit Box', path: '/images/spec-500g-dryfruit-box.jpg' },
+  { label: '1 Kg Dry Fruit Box', path: '/images/spec-1kg-dryfruit-box.jpg' },
+  { label: 'Dhoopbatti 65mm Box', path: '/images/spec-dhoopbatti-65mm-box.jpg' },
+  { label: 'Dhoopbatti 87mm Box', path: '/images/spec-dhoopbatti-87mm-box.jpg' },
+  { label: 'EoE Dual Canisters', path: '/images/product-dual-canisters.jpg' },
+  { label: 'EoE PP Over-Cap', path: '/images/product-eoe-pp-cap.jpg' },
+  { label: 'Silver Metal Lid Tube', path: '/images/spec-tube-silver-lid-details.jpg' },
+  { label: 'Gold Metal Lid', path: '/images/product-gold-metal-lid.jpg' },
+  { label: 'Classic Kraft Tube', path: '/images/tube-kraft-clean.jpg' },
+  { label: 'Obsidian Black Tube', path: '/images/tube-spec-black.jpg' },
+  { label: 'Royal Maroon Tube', path: '/images/tube-spec-maroon.jpg' },
 ];
 
-const PRODUCT_CATEGORY_PRESETS = [
-  'Powder & Dry Fruit',
-  'Dhoopbatti Boxes',
-  'Easy-Open (EoE)',
-  'Tea & Spices',
-  'Cosmetics & Gifts',
-  'Custom Tubes',
-];
-
-const EMPTY_PRODUCT_FORM = {
+const EMPTY_PRODUCT_FORM: Omit<ShopProduct, 'id' | 'slug'> = {
   name: '',
-  category: 'Powder & Dry Fruit',
+  category: 'Masala & Powder Packaging',
   tagline: '',
   description: '',
-  unitPrice: '15',
-  moq: '500',
-  size: 'Ø 65 mm × 150 mm',
-  lidType: 'Metal (Tin) Top & Bottom',
-  wallThickness: '2.0 mm Kraft Board',
   image: '/images/spec-100g-powder-box.jpg',
-  featuresText: 'Factory direct wholesale price\nHeavy-duty crush-resistant paperboard\nSupports custom brand printing',
+  gallery: ['/images/spec-100g-powder-box.jpg'],
+  domesticPrice: 15,
+  exportPrice: 24,
+  comparePrice: 20,
+  moq: 500,
+  diameter: '65 mm (Outer)',
+  height: '150 mm (6")',
+  wallThickness: '1.5 - 2.0 mm',
+  lid: 'Metal (Tin) Lid & Base',
   foodGrade: true,
   inStock: true,
-  featured: true,
+  badge: 'NEW',
 };
 
 export default function AdminDashboardPage() {
@@ -89,40 +80,34 @@ export default function AdminDashboardPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'orders' | 'products'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'customers'>('orders');
 
   const {
     orders,
     totalRevenue,
-    totalGstRevenue,
     totalOrdersCount,
     totalPiecesCount,
     currentMonthRevenue,
     monthlyBreakdown,
     updateOrderStatus,
-    updatePaymentStatus,
     updateBilty,
-    deleteOrder,
   } = useOrders();
 
-  const {
-    products,
-    addProduct,
-    updateProduct,
-    deleteProduct,
-    resetDefaultProducts,
-  } = useProducts();
+  const { products, addProduct, updateProduct, deleteProduct, resetProducts } = useProducts();
 
+  // Order filters & modals
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
+  const [billOrder, setBillOrder] = useState<Order | null>(null);
 
-  // Product Management State
+  // Product Manager state
   const [productSearch, setProductSearch] = useState('');
+  const [quickEditId, setQuickEditId] = useState<string | null>(null);
+  const [quickForm, setQuickForm] = useState({ domesticPrice: 0, exportPrice: 0, comparePrice: 0, moq: 500 });
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
-  const [productForm, setProductForm] = useState(EMPTY_PRODUCT_FORM);
+  const [productForm, setProductForm] = useState<Omit<ShopProduct, 'id' | 'slug'>>(EMPTY_PRODUCT_FORM);
 
   useEffect(() => {
     try {
@@ -162,12 +147,14 @@ export default function AdminDashboardPage() {
   };
 
   const filteredOrders = orders.filter((o) => {
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
-      o.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      o.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      !q ||
+      o.id.toLowerCase().includes(q) ||
+      o.customerName.toLowerCase().includes(q) ||
       o.phone.includes(searchQuery) ||
-      (o.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      o.city.toLowerCase().includes(searchQuery.toLowerCase());
+      (o.email || '').toLowerCase().includes(q) ||
+      o.city.toLowerCase().includes(q);
 
     if (!matchesSearch) return false;
 
@@ -180,33 +167,81 @@ export default function AdminDashboardPage() {
   });
 
   const filteredProducts = products.filter((p) => {
-    const q = productSearch.trim().toLowerCase();
-    if (!q) return true;
+    const q = productSearch.toLowerCase();
     return (
+      !q ||
       p.name.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q) ||
-      p.size.toLowerCase().includes(q)
+      p.diameter.toLowerCase().includes(q)
     );
   });
 
-  // Export CSV (Pure English with 18% GST columns & Customer Info)
+  // Aggregate unique customers from orders
+  const customersMap = new Map<
+    string,
+    {
+      name: string;
+      phone: string;
+      countryCode: string;
+      email: string;
+      address: string;
+      city: string;
+      state: string;
+      pincode: string;
+      gstin: string;
+      orderCount: number;
+      totalPieces: number;
+      totalSpent: number;
+      lastOrderAt: string;
+    }
+  >();
+
+  orders.forEach((o) => {
+    const key = `${o.phone}-${o.customerName}`.toLowerCase();
+    const existing = customersMap.get(key);
+    if (existing) {
+      existing.orderCount += 1;
+      existing.totalPieces += o.totalPieces;
+      existing.totalSpent += o.totalAmount;
+    } else {
+      customersMap.set(key, {
+        name: o.customerName,
+        phone: o.phone,
+        countryCode: o.countryCode || '+91',
+        email: o.email || '',
+        address: o.address,
+        city: o.city,
+        state: o.state,
+        pincode: o.pincode,
+        gstin: o.gstin || '',
+        orderCount: 1,
+        totalPieces: o.totalPieces,
+        totalSpent: o.totalAmount,
+        lastOrderAt: o.createdAt,
+      });
+    }
+  });
+  const customerDirectory = Array.from(customersMap.values());
+
   const handleExportCSV = () => {
     if (orders.length === 0) {
-      alert('No orders are available to export yet.');
+      alert('There are no orders available to export yet.');
       return;
     }
 
     const headers = [
+      'Order ID',
+      'Date & Time',
       'Customer Name',
+      'Country Code',
       'Phone',
       'Email',
-      'Customer GSTIN',
-      'Address',
       'City',
       'State',
       'PIN Code',
-      'Order ID',
-      'Date & Time',
+      'Address',
+      'Buyer GSTIN',
+      'Pricing Region',
       'Items',
       'Total Pieces',
       'Subtotal (INR)',
@@ -219,32 +254,30 @@ export default function AdminDashboardPage() {
       'Transporter',
     ];
 
-    const rows = orders.map((o) => {
-      const sub = typeof o.subtotalAmount === 'number' ? o.subtotalAmount : o.totalAmount;
-      const gst = typeof o.gstAmount === 'number' ? o.gstAmount : 0;
-      return [
-        `"${o.customerName}"`,
-        o.phone,
-        o.email || '',
-        o.gstin || '',
-        `"${o.address}"`,
-        o.city,
-        o.state,
-        o.pincode,
-        o.id,
-        o.createdAt,
-        `"${o.items.map((i) => `${i.name} (${i.quantity} pcs)`).join('; ')}"`,
-        o.totalPieces,
-        sub,
-        gst,
-        o.totalAmount,
-        o.paymentMethod,
-        o.paymentStatus,
-        o.orderStatus,
-        o.biltyNumber || '',
-        o.transporterName || '',
-      ];
-    });
+    const rows = orders.map((o) => [
+      o.id,
+      o.createdAt,
+      `"${o.customerName}"`,
+      o.countryCode || '+91',
+      o.phone,
+      o.email || '',
+      o.city,
+      o.state,
+      o.pincode,
+      `"${o.address}"`,
+      o.gstin || 'Unregistered',
+      o.pricingRegion || 'india',
+      `"${o.items.map((i) => `${i.name} (${i.quantity} pcs)`).join('; ')}"`,
+      o.totalPieces,
+      o.subtotalAmount || o.totalAmount,
+      o.gstAmount || 0,
+      o.totalAmount,
+      o.paymentMethod,
+      o.paymentStatus,
+      o.orderStatus,
+      o.biltyNumber || '',
+      o.transporterName || '',
+    ]);
 
     const csvContent =
       'data:text/csv;charset=utf-8,' +
@@ -258,108 +291,75 @@ export default function AdminDashboardPage() {
     document.body.removeChild(link);
   };
 
-  // Product Form Helpers
   const openAddProductModal = () => {
     setEditingProductId(null);
-    setProductForm(EMPTY_PRODUCT_FORM);
+    setProductForm({ ...EMPTY_PRODUCT_FORM });
     setProductModalOpen(true);
   };
 
-  const openEditProductModal = (prod: StoreProduct) => {
+  const openEditProductModal = (prod: ShopProduct) => {
     setEditingProductId(prod.id);
     setProductForm({
       name: prod.name,
       category: prod.category,
       tagline: prod.tagline,
       description: prod.description,
-      unitPrice: String(prod.unitPrice),
-      moq: String(prod.moq),
-      size: prod.size,
-      lidType: prod.lidType,
-      wallThickness: prod.wallThickness,
       image: prod.image,
-      featuresText: (prod.features || []).join('\n'),
+      gallery: prod.gallery,
+      domesticPrice: prod.domesticPrice,
+      exportPrice: prod.exportPrice,
+      comparePrice: prod.comparePrice || prod.domesticPrice,
+      moq: prod.moq,
+      diameter: prod.diameter,
+      height: prod.height,
+      wallThickness: prod.wallThickness,
+      lid: prod.lid,
       foodGrade: prod.foodGrade,
       inStock: prod.inStock,
-      featured: prod.featured,
+      badge: prod.badge || '',
+      exportBreakdown: prod.exportBreakdown,
     });
     setProductModalOpen(true);
+  };
+
+  const handleSaveProduct = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!productForm.name.trim()) return;
+
+    const cleanForm = {
+      ...productForm,
+      moq: Math.max(500, Number(productForm.moq) || 500),
+      domesticPrice: Number(productForm.domesticPrice) || 10,
+      exportPrice: Number(productForm.exportPrice) || 14,
+      comparePrice: Number(productForm.comparePrice) || Number(productForm.domesticPrice),
+      gallery: productForm.image ? [productForm.image] : ['/images/spec-100g-powder-box.jpg'],
+    };
+
+    if (editingProductId) {
+      updateProduct(editingProductId, cleanForm);
+    } else {
+      addProduct(cleanForm);
+    }
+    setProductModalOpen(false);
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new window.Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxDim = 800;
-        let width = img.width;
-        let height = img.height;
-        if (width > height && width > maxDim) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
-        } else if (height > maxDim) {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          setProductForm((prev) => ({ ...prev, image: compressedDataUrl }));
-        }
-      };
-      if (typeof ev.target?.result === 'string') {
-        img.src = ev.target.result;
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProductForm((prev) => ({
+          ...prev,
+          image: reader.result as string,
+          gallery: [reader.result as string],
+        }));
       }
     };
     reader.readAsDataURL(file);
   };
 
-  const handleSaveProduct = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedPrice = Math.max(1, parseFloat(productForm.unitPrice) || 10);
-    const parsedMoq = Math.max(500, parseInt(productForm.moq, 10) || 500);
-    const features = productForm.featuresText
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const payload = {
-      name: productForm.name.trim(),
-      category: productForm.category.trim() || 'Custom Tubes',
-      tagline: productForm.tagline.trim() || `${productForm.size} Custom Paper Tube Packaging`,
-      description:
-        productForm.description.trim() ||
-        `Direct Kanpur factory manufactured ${productForm.name.trim()} with ${productForm.wallThickness}.`,
-      unitPrice: parsedPrice,
-      moq: parsedMoq,
-      size: productForm.size.trim(),
-      lidType: productForm.lidType.trim(),
-      wallThickness: productForm.wallThickness.trim(),
-      image: productForm.image.trim() || '/images/spec-100g-powder-box.jpg',
-      features: features.length > 0 ? features : ['Direct factory quality', 'Minimum order 500 Pcs'],
-      foodGrade: productForm.foodGrade,
-      inStock: productForm.inStock,
-      featured: productForm.featured,
-    };
-
-    if (editingProductId) {
-      updateProduct(editingProductId, payload);
-    } else {
-      addProduct(payload);
-    }
-    setProductModalOpen(false);
-  };
-
-  // Password Lock Screen
+  // Password Lock Screen (100% English)
   if (!isAuthenticated) {
     return (
       <main className="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4">
@@ -374,7 +374,7 @@ export default function AdminDashboardPage() {
             </span>
             <h1 className="text-2xl font-black text-slate-950 mt-3">PAPER TUBE BOXES</h1>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Enter your authorized admin password to manage customer orders, invoices, monthly revenue, and store products.
+              Enter your authorized admin password to manage customer orders, invoices, revenue analytics, and storefront products.
             </p>
           </div>
 
@@ -402,7 +402,7 @@ export default function AdminDashboardPage() {
 
             {authError && (
               <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold text-center">
-                Invalid password. Please enter the correct admin password.
+                Incorrect password! Please enter the valid admin password.
               </div>
             )}
 
@@ -417,7 +417,7 @@ export default function AdminDashboardPage() {
           <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
             <Link href="/" className="hover:text-amber-700 flex items-center justify-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Public Website</span>
+              <span>Back to Public Storefront</span>
             </Link>
           </div>
         </div>
@@ -427,8 +427,8 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      {/* Top Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm print:hidden">
+      {/* Top Admin Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-0.5">
@@ -442,15 +442,43 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 font-medium">
-                Orders, Customer Details, GST Billing &amp; Product Management
+                Orders, Customer Details, GST Invoices &amp; Product Catalog
               </p>
             </div>
+          </div>
+
+          {/* Navigation Tabs */}
+          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              onClick={() => setActiveTab('orders')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'orders' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Orders ({orders.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('products')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'products' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Products ({products.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('customers')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'customers' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Customers ({customerDirectory.length})
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={handleExportCSV}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -458,9 +486,9 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/"
-              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors"
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors"
             >
-              View Website
+              Storefront
             </Link>
 
             <button
@@ -473,123 +501,86 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
-
-        {/* Admin Section Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 flex gap-2 py-2">
-          <button
-            onClick={() => setActiveTab('orders')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-              activeTab === 'orders'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            <User className="w-3.5 h-3.5" />
-            <span>Customer Orders &amp; Revenue ({orders.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-              activeTab === 'products'
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            <Package className="w-3.5 h-3.5" />
-            <span>Manage Products ({products.length})</span>
-          </button>
-        </div>
       </header>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1 w-full print:hidden">
-        {activeTab === 'orders' ? (
-          <>
-            {/* Welcome Banner */}
-            <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-              <div className="relative z-10 space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider border border-amber-500/30">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>Live Sales &amp; Order Analytics</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-black">Customer Orders &amp; Monthly Revenue</h2>
-                <p className="text-slate-300 text-xs sm:text-sm max-w-2xl">
-                  View complete customer contact and shipping details first on every order, track 18% GST tax totals, print customer bills, and monitor monthly website income.
-                </p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1 w-full">
+        {/* Top KPI Metrics Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1.5">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Total Revenue (Incl. GST)</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <DollarSign className="w-4 h-4" />
               </div>
             </div>
+            <div className="text-2xl font-black text-slate-950 font-mono">
+              ₹{totalRevenue.toLocaleString('en-IN')}
+            </div>
+            <p className="text-[11px] text-slate-500">All-time cumulative order total</p>
+          </div>
 
-            {/* Top KPI Metrics Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-bold uppercase tracking-wider">Total Revenue (Incl. GST)</span>
-                  <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                    <DollarSign className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-950 font-mono">
-                  ₹{totalRevenue.toLocaleString('en-IN')}
-                </div>
-                <p className="text-[11px] text-slate-500 font-medium">All-time website sales total</p>
-              </div>
-
-              <div className="bg-white rounded-2xl p-6 border-2 border-emerald-400 shadow-sm space-y-2 bg-gradient-to-br from-emerald-50/30 to-white">
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                    This Month&apos;s Income
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <Calendar className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-black text-emerald-800 font-mono">
-                  ₹{currentMonthRevenue.toLocaleString('en-IN')}
-                </div>
-                <p className="text-[11px] text-emerald-700 font-medium">Current month revenue</p>
-              </div>
-
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-bold uppercase tracking-wider">Total GST Collected (18%)</span>
-                  <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-                    <CreditCard className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-950 font-mono">
-                  ₹{totalGstRevenue.toLocaleString('en-IN')}
-                </div>
-                <p className="text-[11px] text-slate-500 font-medium">18% GST tax summary</p>
-              </div>
-
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2">
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-bold uppercase tracking-wider">Total Customer Orders</span>
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-                    <Package className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-950 font-mono">
-                  {totalOrdersCount} <span className="text-sm font-normal text-slate-500">Orders</span>
-                </div>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  {totalPiecesCount.toLocaleString('en-IN')} total pieces ordered
-                </p>
+          <div className="bg-white rounded-2xl p-5 border-2 border-emerald-400 shadow-sm space-y-1.5">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                This Month&apos;s Revenue
+              </span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <Calendar className="w-4 h-4" />
               </div>
             </div>
+            <div className="text-2xl font-black text-emerald-800 font-mono">
+              ₹{currentMonthRevenue.toLocaleString('en-IN')}
+            </div>
+            <p className="text-[11px] text-emerald-700">Current calendar month sales</p>
+          </div>
 
+          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1.5">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Orders &amp; Volume</span>
+              <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                <Package className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-2xl font-black text-slate-950 font-mono">
+              {totalOrdersCount} <span className="text-sm font-normal text-slate-500">Orders</span>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              {totalPiecesCount.toLocaleString('en-IN')} total boxes ordered
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1.5">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Catalog Products</span>
+              <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-2xl font-black text-slate-950 font-mono">
+              {products.length} <span className="text-sm font-normal text-slate-500">Items</span>
+            </div>
+            <button
+              onClick={() => setActiveTab('products')}
+              className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
+            >
+              Manage / Add Products &rarr;
+            </button>
+          </div>
+        </div>
+
+        {/* ==================== TAB 1: ORDERS & CUSTOMER INFO FIRST ==================== */}
+        {activeTab === 'orders' && (
+          <div className="space-y-6">
             {/* Monthly Breakdown */}
             {monthlyBreakdown.length > 0 && (
               <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
                 <div>
                   <h3 className="text-base font-black text-slate-950 flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-amber-600" />
-                    <span>Month-by-Month Income Breakdown</span>
+                    <span>Month-by-Month Revenue Summary</span>
                   </h3>
-                  <p className="text-xs text-slate-500">
-                    Click any month card below to filter orders for that month.
-                  </p>
+                  <p className="text-xs text-slate-500">Click any month card to filter orders below.</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -613,7 +604,7 @@ export default function AdminDashboardPage() {
                         ₹{m.totalIncome.toLocaleString('en-IN')}
                       </div>
                       <div className="text-[10px] text-amber-700 font-semibold mt-1">
-                        {selectedMonth === m.monthKey ? '✓ Filter Active (Click to Clear)' : 'Click to filter orders'}
+                        {selectedMonth === m.monthKey ? 'Active Filter (Click to Clear)' : 'Click to filter'}
                       </div>
                     </div>
                   ))}
@@ -621,16 +612,16 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* Customer Orders Table (Customer Info First!) */}
+            {/* Customer Orders Table (Customer Information First Column) */}
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="p-6 border-b border-slate-200 bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
                     <User className="w-5 h-5 text-amber-600" />
-                    <span>Customer Information &amp; All Orders ({filteredOrders.length})</span>
+                    <span>Customer Orders &amp; Invoices ({filteredOrders.length})</span>
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Full customer contact details, delivery address, ordered items, 18% GST breakdown, and printable tax invoice.
+                    Customer details displayed first for every order, followed by items, 18% GST totals, and printable Tax Bills.
                   </p>
                 </div>
 
@@ -639,7 +630,7 @@ export default function AdminDashboardPage() {
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      placeholder="Search customer, phone, order ID..."
+                      placeholder="Search customer, phone, email, city..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="bg-white border border-slate-300 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 w-52 sm:w-64 focus:outline-none focus:border-amber-600"
@@ -677,8 +668,8 @@ export default function AdminDashboardPage() {
                     </h4>
                     <p className="text-xs text-slate-500 leading-relaxed">
                       {orders.length === 0
-                        ? 'As soon as a customer places an order on the website, their full customer information, ordered products, 18% GST invoice, and payment status will appear here.'
-                        : 'No orders matched your current search or month filter. Click below to clear filters.'}
+                        ? 'As soon as a customer places an order on the website, their complete contact information, shipping address, ordered items, 18% GST invoice, and payment status will appear here live.'
+                        : 'No orders matched your current search or month filter. Try clearing the filters.'}
                     </p>
                   </div>
                   {orders.length > 0 && (
@@ -696,59 +687,58 @@ export default function AdminDashboardPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-100/80 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold">
+                    <thead className="bg-slate-100/70 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold">
                       <tr>
-                        <th className="py-3.5 px-4">Customer Information</th>
-                        <th className="py-3.5 px-4">Order ID &amp; Date</th>
-                        <th className="py-3.5 px-4">Ordered Items</th>
-                        <th className="py-3.5 px-4 text-right">Amount &amp; 18% GST</th>
-                        <th className="py-3.5 px-4 text-center">Status</th>
-                        <th className="py-3.5 px-4 text-center">Bill &amp; Actions</th>
+                        <th className="py-3 px-4">1. Customer Information</th>
+                        <th className="py-3 px-4">2. Order ID &amp; Date</th>
+                        <th className="py-3 px-4">3. Ordered Items</th>
+                        <th className="py-3 px-4 text-right">4. Total (Incl. 18% GST)</th>
+                        <th className="py-3 px-4 text-center">5. Status</th>
+                        <th className="py-3 px-4 text-center">6. Bill &amp; Dispatch</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {filteredOrders.map((order) => {
                         const cleanPhone = order.phone.replace(/[^0-9]/g, '');
-                        const waLink = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
-                          `Hello ${order.customerName}, I am Kabir from Paper Tube Boxes regarding your order #${order.id}.`
+                        const codePrefix = (order.countryCode || '+91').replace('+', '');
+                        const fullWaNumber = cleanPhone.startsWith(codePrefix) ? cleanPhone : `${codePrefix}${cleanPhone}`;
+                        const waLink = `https://wa.me/${fullWaNumber}?text=${encodeURIComponent(
+                          `Hello ${order.customerName}! This is Kabir from Paper Tube Boxes regarding your packaging order #${order.id}.`
                         )}`;
-                        const sub =
-                          typeof order.subtotalAmount === 'number'
-                            ? order.subtotalAmount
-                            : order.items.reduce((s, it) => s + it.unitPrice * it.quantity, 0);
-                        const gst =
-                          typeof order.gstAmount === 'number'
-                            ? order.gstAmount
-                            : Number((sub * 0.18).toFixed(2));
 
                         return (
                           <tr key={order.id} className="hover:bg-slate-50/80 transition-colors">
-                            {/* COLUMN 1: CUSTOMER INFORMATION FIRST */}
-                            <td className="py-4 px-4 align-top space-y-1.5 min-w-[230px]">
+                            {/* 1. Customer Information FIRST */}
+                            <td className="py-4 px-4 align-top space-y-1 min-w-[230px]">
                               <div className="font-black text-slate-950 text-sm flex items-center gap-1.5">
-                                <User className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                                 <span>{order.customerName}</span>
+                                <span
+                                  className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                                    order.pricingRegion === 'export'
+                                      ? 'bg-blue-100 text-blue-800'
+                                      : 'bg-emerald-100 text-emerald-800'
+                                  }`}
+                                >
+                                  {order.pricingRegion === 'export' ? 'Export' : 'India'}
+                                </span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="text-slate-800 font-mono font-semibold text-xs">
-                                  {order.phone}
+                                <span className="text-slate-700 font-mono text-[11px] font-bold">
+                                  {order.countryCode || '+91'} {order.phone}
                                 </span>
                                 <a
                                   href={waLink}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-[10px] font-bold"
-                                  title="WhatsApp Customer"
+                                  title="Message Customer on WhatsApp"
                                 >
                                   <MessageSquare className="w-3 h-3 text-emerald-600" />
                                   <span>WhatsApp</span>
                                 </a>
                               </div>
                               {order.email && (
-                                <div className="text-[11px] text-slate-600 flex items-center gap-1">
-                                  <Mail className="w-3 h-3 text-slate-400 shrink-0" />
-                                  <span>{order.email}</span>
-                                </div>
+                                <div className="text-[11px] text-slate-600">Email: {order.email}</div>
                               )}
                               <div className="text-[11px] text-slate-600 flex items-start gap-1">
                                 <MapPin className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
@@ -757,38 +747,32 @@ export default function AdminDashboardPage() {
                                 </span>
                               </div>
                               {order.gstin && (
-                                <div className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-200">
-                                  <Building2 className="w-3 h-3" />
-                                  <span>GSTIN: {order.gstin}</span>
+                                <div className="text-[10px] font-mono font-bold text-amber-800">
+                                  GSTIN: {order.gstin}
                                 </div>
                               )}
                             </td>
 
-                            {/* COLUMN 2: ORDER ID & DATE */}
+                            {/* 2. Order ID & Date */}
                             <td className="py-4 px-4 align-top">
-                              <span className="font-mono font-black text-slate-900 text-xs block">
+                              <span className="font-mono font-bold text-slate-900 text-xs block">
                                 #{order.id}
                               </span>
-                              <span className="text-[10px] text-slate-500 block mt-0.5">
+                              <span className="text-[10px] text-slate-400 block mt-0.5">
                                 {order.createdAt}
                               </span>
-                              <span className="inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                              <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold border border-slate-200">
                                 {order.paymentMethod}
                               </span>
-                              {order.razorpayPaymentId && (
-                                <span className="block mt-1 text-[9px] font-mono text-emerald-700">
-                                  Ref: {order.razorpayPaymentId}
-                                </span>
-                              )}
                             </td>
 
-                            {/* COLUMN 3: ORDERED ITEMS */}
+                            {/* 3. Ordered Items */}
                             <td className="py-4 px-4 align-top">
                               <div className="space-y-1.5 max-w-xs">
                                 {order.items.map((item, idx) => (
                                   <div key={idx} className="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
                                     <div className="font-bold text-slate-900 text-[11px]">{item.name}</div>
-                                    <div className="text-[10px] text-slate-500 flex items-center justify-between gap-2 mt-0.5">
+                                    <div className="text-[10px] text-slate-500 flex items-center justify-between mt-0.5">
                                       <span>{item.size}</span>
                                       <span className="font-semibold text-slate-700">
                                         {item.quantity} pcs @ ₹{item.unitPrice}/pc
@@ -799,39 +783,32 @@ export default function AdminDashboardPage() {
                               </div>
                             </td>
 
-                            {/* COLUMN 4: SUBTOTAL + 18% GST = GRAND TOTAL */}
+                            {/* 4. Order Amount with 18% GST breakdown */}
                             <td className="py-4 px-4 align-top text-right whitespace-nowrap">
-                              <div className="text-[11px] text-slate-500">
-                                Subtotal: ₹{sub.toLocaleString('en-IN')}
-                              </div>
-                              <div className="text-[11px] text-emerald-700 font-semibold">
-                                GST (18%): +₹{gst.toLocaleString('en-IN')}
-                              </div>
-                              <div className="text-base font-black text-slate-950 font-mono mt-0.5">
+                              <div className="text-base font-black text-slate-950 font-mono">
                                 ₹{order.totalAmount.toLocaleString('en-IN')}
                               </div>
-                              <div className="text-[10px] text-slate-500">
+                              {typeof order.gstAmount === 'number' && (
+                                <div className="text-[10px] text-slate-500">
+                                  Sub: ₹{order.subtotalAmount.toLocaleString('en-IN')} + GST: ₹
+                                  {order.gstAmount.toLocaleString('en-IN')}
+                                </div>
+                              )}
+                              <div className="text-[10px] text-slate-500 font-semibold">
                                 {order.totalPieces.toLocaleString('en-IN')} Pcs Total
                               </div>
-                              <button
-                                onClick={() =>
-                                  updatePaymentStatus(
-                                    order.id,
-                                    order.paymentStatus === 'Paid' ? 'Pending Verification' : 'Paid'
-                                  )
-                                }
-                                title="Click to toggle payment status"
-                                className={`inline-block mt-1 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider cursor-pointer ${
+                              <span
+                                className={`inline-block mt-1 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                                   order.paymentStatus === 'Paid'
                                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                     : 'bg-amber-100 text-amber-800 border border-amber-300'
                                 }`}
                               >
                                 {order.paymentStatus}
-                              </button>
+                              </span>
                             </td>
 
-                            {/* COLUMN 5: STATUS */}
+                            {/* 5. Status Dropdown */}
                             <td className="py-4 px-4 align-top text-center">
                               <select
                                 value={order.orderStatus}
@@ -853,33 +830,21 @@ export default function AdminDashboardPage() {
                               )}
                             </td>
 
-                            {/* COLUMN 6: BILL & ACTIONS */}
-                            <td className="py-4 px-4 align-top text-center">
-                              <div className="flex flex-col gap-1.5">
-                                <button
-                                  onClick={() => setInvoiceOrder(order)}
-                                  className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer inline-flex items-center justify-center gap-1"
-                                >
-                                  <Printer className="w-3 h-3" />
-                                  <span>View Bill</span>
-                                </button>
-                                <button
-                                  onClick={() => setSelectedOrder(order)}
-                                  className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors cursor-pointer"
-                                >
-                                  Bilty / Details
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Delete order #${order.id}?`)) {
-                                      deleteOrder(order.id);
-                                    }
-                                  }}
-                                  className="px-2 py-1 rounded-lg text-[10px] font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
-                                >
-                                  Delete
-                                </button>
-                              </div>
+                            {/* 6. Actions: Print Bill + Bilty */}
+                            <td className="py-4 px-4 align-top text-center space-y-1.5">
+                              <button
+                                onClick={() => setBillOrder(order)}
+                                className="w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1 cursor-pointer"
+                              >
+                                <Printer className="w-3 h-3" />
+                                <span>Tax Bill</span>
+                              </button>
+                              <button
+                                onClick={() => setSelectedOrder(order)}
+                                className="w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer"
+                              >
+                                Bilty / Details
+                              </button>
                             </td>
                           </tr>
                         );
@@ -890,7 +855,7 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
-            {/* Razorpay Settlement Card (Pure English) */}
+            {/* Razorpay Settlement Guidance Card (100% English) */}
             <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="space-y-1 max-w-2xl">
                 <div className="flex items-center gap-2">
@@ -900,7 +865,7 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  When customers pay online via UPI, cards, or net banking, Razorpay settles funds directly into your verified bank account within T+1 working days. You can monitor live bank payouts and transaction records anytime on{' '}
+                  When customers pay online via UPI, cards, or net banking, funds are automatically settled into your verified bank account within T+1 working days. View live bank settlements and payouts on{' '}
                   <a
                     href="https://dashboard.razorpay.com"
                     target="_blank"
@@ -921,29 +886,43 @@ export default function AdminDashboardPage() {
                 Open Razorpay Dashboard &rarr;
               </a>
             </div>
-          </>
-        ) : (
-          /* TAB 2: MANAGE PRODUCTS (ADD / EDIT / DELETE) */
+          </div>
+        )}
+
+        {/* ==================== TAB 2: PRODUCTS MANAGER (ADD, QUICK EDIT, EDIT, DELETE) ==================== */}
+        {activeTab === 'products' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Store-style Top Controls Bar */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-950 flex items-center gap-2">
-                  <Package className="w-6 h-6 text-amber-600" />
-                  <span>Product Catalog Management</span>
+                <h2 className="text-xl font-black text-slate-950 flex items-center gap-2">
+                  <Package className="w-5 h-5 text-indigo-600" />
+                  <span>Products Catalog ({filteredProducts.length})</span>
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Add new paper tube boxes, edit unit prices, sizes, or photos, or remove products. Changes update the live storefront immediately.
+                <p className="text-xs text-slate-500">
+                  Add new packaging boxes, update India (+91) &amp; Export prices, change MOQ, or remove products live.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search catalog products..."
+                    value={productSearch}
+                    onChange={(e) => setProductSearch(e.target.value)}
+                    className="bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 w-48 sm:w-56 focus:outline-none focus:border-indigo-600"
+                  />
+                </div>
+
                 <button
                   onClick={() => {
-                    if (confirm('Restore all default Paper Tube Boxes catalog products?')) {
-                      resetDefaultProducts();
+                    if (window.confirm('Reset product catalog back to factory defaults?')) {
+                      resetProducts();
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset Defaults</span>
@@ -951,220 +930,296 @@ export default function AdminDashboardPage() {
 
                 <button
                   onClick={openAddProductModal}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider shadow-md cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-black text-white bg-indigo-600 hover:bg-indigo-700 shadow-md cursor-pointer transition-colors"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Add New Product</span>
+                  <span>+ Add Product</span>
                 </button>
               </div>
             </div>
 
-            {/* Search Products */}
-            <div className="relative max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search products by name, category, or size..."
-                value={productSearch}
-                onChange={(e) => setProductSearch(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
-              />
+            {/* Product Cards Grid (Clean Store Manager Style) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredProducts.map((prod) => {
+                const isQuickEditing = quickEditId === prod.id;
+
+                return (
+                  <div
+                    key={prod.id}
+                    className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* Image Header */}
+                      <div className="relative h-48 bg-slate-50 border-b border-slate-100">
+                        <Image src={prod.image} alt={prod.name} fill className="object-contain p-3" />
+                        <div className="absolute top-3 left-3 flex gap-1.5">
+                          {prod.badge && (
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-black">
+                              {prod.badge}
+                            </span>
+                          )}
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                              prod.inStock ? 'bg-blue-50 text-blue-700' : 'bg-red-50 text-red-700'
+                            }`}
+                          >
+                            {prod.inStock ? 'Active' : 'Hidden'}
+                          </span>
+                        </div>
+                        <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold">
+                          Min {prod.moq}
+                        </span>
+                      </div>
+
+                      {/* Details */}
+                      <div className="p-5 space-y-3">
+                        <div>
+                          <div className="text-[10px] font-bold uppercase text-amber-700">{prod.category}</div>
+                          <h4 className="font-black text-sm text-slate-950 line-clamp-1">{prod.name}</h4>
+                          <p className="text-[11px] text-slate-500">
+                            {prod.diameter} &times; {prod.height} &bull; {prod.lid}
+                          </p>
+                        </div>
+
+                        {/* Quick Price & MOQ Editor OR Display */}
+                        {isQuickEditing ? (
+                          <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2.5 text-xs">
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-700">India ₹/pc</label>
+                                <input
+                                  type="number"
+                                  value={quickForm.domesticPrice}
+                                  onChange={(e) =>
+                                    setQuickForm({ ...quickForm, domesticPrice: Number(e.target.value) })
+                                  }
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-700">Export ₹/pc</label>
+                                <input
+                                  type="number"
+                                  value={quickForm.exportPrice}
+                                  onChange={(e) =>
+                                    setQuickForm({ ...quickForm, exportPrice: Number(e.target.value) })
+                                  }
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-700">Compare ₹</label>
+                                <input
+                                  type="number"
+                                  value={quickForm.comparePrice}
+                                  onChange={(e) =>
+                                    setQuickForm({ ...quickForm, comparePrice: Number(e.target.value) })
+                                  }
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-700">Min Qty</label>
+                                <input
+                                  type="number"
+                                  min={500}
+                                  step={100}
+                                  value={quickForm.moq}
+                                  onChange={(e) =>
+                                    setQuickForm({ ...quickForm, moq: Math.max(500, Number(e.target.value)) })
+                                  }
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => {
+                                  updateProduct(prod.id, quickForm);
+                                  setQuickEditId(null);
+                                }}
+                                className="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                              >
+                                <Check className="w-3.5 h-3.5" /> Save
+                              </button>
+                              <button
+                                onClick={() => setQuickEditId(null)}
+                                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                            <div>
+                              <div className="text-[10px] text-slate-500 font-semibold">India Price (+91)</div>
+                              <div className="text-lg font-black text-slate-950">
+                                ₹{prod.domesticPrice}
+                                {prod.comparePrice && prod.comparePrice > prod.domesticPrice && (
+                                  <span className="text-[11px] text-slate-400 line-through ml-1.5">
+                                    ₹{prod.comparePrice}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-[10px] text-blue-700 font-semibold">Export Price</div>
+                              <div className="text-lg font-black text-blue-800">₹{prod.exportPrice}</div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Action Bar: Quick | Edit | Delete */}
+                    <div className="px-5 pb-5 grid grid-cols-3 gap-2">
+                      <button
+                        onClick={() => {
+                          setQuickEditId(prod.id);
+                          setQuickForm({
+                            domesticPrice: prod.domesticPrice,
+                            exportPrice: prod.exportPrice,
+                            comparePrice: prod.comparePrice || prod.domesticPrice,
+                            moq: prod.moq,
+                          });
+                        }}
+                        className="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Zap className="w-3.5 h-3.5" />
+                        <span>Quick</span>
+                      </button>
+                      <button
+                        onClick={() => openEditProductModal(prod)}
+                        className="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`Delete "${prod.name}" from your storefront?`)) {
+                            deleteProduct(prod.id);
+                          }
+                        }}
+                        className="py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB 3: CUSTOMERS DIRECTORY ==================== */}
+        {activeTab === 'customers' && (
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-slate-200 bg-slate-50/60">
+              <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
+                <Users className="w-5 h-5 text-amber-600" />
+                <span>Customer Directory ({customerDirectory.length})</span>
+              </h3>
+              <p className="text-xs text-slate-500">
+                Complete contact details, shipping addresses, and total spend for every customer who placed an order.
+              </p>
             </div>
 
-            {/* Products Table */}
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            {customerDirectory.length === 0 ? (
+              <div className="p-12 text-center text-xs text-slate-500">
+                No customers recorded yet. Customer profiles appear here automatically after orders are placed.
+              </div>
+            ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold">
                     <tr>
-                      <th className="py-3.5 px-4">Product</th>
-                      <th className="py-3.5 px-4">Category &amp; Size</th>
-                      <th className="py-3.5 px-4 text-right">Price / Piece</th>
-                      <th className="py-3.5 px-4 text-center">Status</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+                      <th className="py-3 px-4">Customer Name</th>
+                      <th className="py-3 px-4">Phone &amp; Email</th>
+                      <th className="py-3 px-4">Delivery Address</th>
+                      <th className="py-3 px-4">GSTIN</th>
+                      <th className="py-3 px-4 text-right">Orders</th>
+                      <th className="py-3 px-4 text-right">Total Spend (Incl. GST)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredProducts.map((prod) => (
-                      <tr key={prod.id} className="hover:bg-slate-50/70">
+                    {customerDirectory.map((c, idx) => (
+                      <tr key={idx} className="hover:bg-slate-50">
+                        <td className="py-3.5 px-4 font-bold text-slate-950">{c.name}</td>
                         <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-50 border border-slate-200 shrink-0">
-                              <Image src={prod.image} alt={prod.name} fill className="object-contain p-1" />
-                            </div>
-                            <div>
-                              <div className="font-black text-slate-900 text-xs">{prod.name}</div>
-                              <div className="text-[11px] text-slate-500 line-clamp-1 max-w-xs">{prod.tagline}</div>
-                              <div className="text-[10px] text-amber-800 font-semibold mt-0.5">{prod.lidType}</div>
-                            </div>
+                          <div className="font-mono font-bold text-slate-800">
+                            {c.countryCode} {c.phone}
                           </div>
+                          {c.email && <div className="text-slate-500">{c.email}</div>}
                         </td>
-                        <td className="py-3.5 px-4">
-                          <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">
-                            {prod.category}
-                          </span>
-                          <div className="text-[11px] text-slate-600 mt-1">{prod.size}</div>
-                          <div className="text-[10px] text-slate-400">Listed MOQ: {prod.moq} Pcs</div>
+                        <td className="py-3.5 px-4 text-slate-600">
+                          {c.address}, {c.city}, {c.state} - {c.pincode}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <span className="text-base font-black text-amber-800 font-mono">
-                            ₹{prod.unitPrice}
-                          </span>
-                          <span className="block text-[10px] text-slate-400">+ 18% GST</span>
+                        <td className="py-3.5 px-4 font-mono text-slate-700">
+                          {c.gstin || 'Unregistered'}
                         </td>
-                        <td className="py-3.5 px-4 text-center space-y-1">
-                          <button
-                            onClick={() => updateProduct(prod.id, { inStock: !prod.inStock })}
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
-                              prod.inStock
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                : 'bg-red-100 text-red-700 border border-red-200'
-                            }`}
-                          >
-                            {prod.inStock ? 'Visible (Active)' : 'Hidden'}
-                          </button>
+                        <td className="py-3.5 px-4 text-right font-bold">
+                          {c.orderCount} ({c.totalPieces.toLocaleString('en-IN')} pcs)
                         </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              onClick={() => openEditProductModal(prod)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] cursor-pointer"
-                            >
-                              <Pencil className="w-3 h-3" />
-                              <span>Edit</span>
-                            </button>
-                            <button
-                              onClick={() => {
-                                if (confirm(`Are you sure you want to delete "${prod.name}"?`)) {
-                                  deleteProduct(prod.id);
-                                }
-                              }}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-[11px] cursor-pointer"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Delete</span>
-                            </button>
-                          </div>
+                        <td className="py-3.5 px-4 text-right font-black font-mono text-emerald-800">
+                          ₹{c.totalSpent.toLocaleString('en-IN')}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </div>
+            )}
           </div>
         )}
       </div>
 
       {/* Add / Edit Product Modal */}
       {productModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase text-amber-700">
-                  {editingProductId ? 'Edit Existing Product' : 'Create Storefront Product'}
+                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700">
+                  Catalog Manager
                 </span>
-                <h3 className="text-xl font-black text-slate-900">
-                  {editingProductId ? 'Update Product Details & Price' : 'Add New Product'}
+                <h3 className="text-xl font-black text-slate-950">
+                  {editingProductId ? 'Edit Product Details' : 'Add New Packaging Product'}
                 </h3>
               </div>
               <button
                 onClick={() => setProductModalOpen(false)}
-                className="p-2 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+            <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Product Name *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Product Title *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 250g Dry Fruit Paper Tube Box"
+                    placeholder="e.g. 500gm Gold Lid Dry Fruit Box"
                     value={productForm.name}
                     onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600"
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Category *</label>
                   <input
                     type="text"
-                    list="category-presets"
                     required
+                    placeholder="e.g. Dry Fruit & Makhana Boxes"
                     value={productForm.category}
                     onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                  />
-                  <datalist id="category-presets">
-                    {PRODUCT_CATEGORY_PRESETS.map((c) => (
-                      <option key={c} value={c} />
-                    ))}
-                  </datalist>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Unit Price (₹ per piece) *</label>
-                  <input
-                    type="number"
-                    min="1"
-                    step="0.5"
-                    required
-                    value={productForm.unitPrice}
-                    onChange={(e) => setProductForm({ ...productForm, unitPrice: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Display MOQ (Min 500) *</label>
-                  <input
-                    type="number"
-                    min="500"
-                    step="100"
-                    required
-                    value={productForm.moq}
-                    onChange={(e) => setProductForm({ ...productForm, moq: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Dimensions / Size *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Ø 65 mm × 150 mm"
-                    value={productForm.size}
-                    onChange={(e) => setProductForm({ ...productForm, size: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Lid / Closure Type</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Easy Open (EoE) + PP Lid"
-                    value={productForm.lidType}
-                    onChange={(e) => setProductForm({ ...productForm, lidType: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Wall Thickness</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 2.0 mm Kraft Board"
-                    value={productForm.wallThickness}
-                    onChange={(e) => setProductForm({ ...productForm, wallThickness: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600"
                   />
                 </div>
               </div>
@@ -1173,10 +1228,10 @@ export default function AdminDashboardPage() {
                 <label className="block font-bold text-slate-700 mb-1">Short Tagline</label>
                 <input
                   type="text"
-                  placeholder="Short one-line highlight"
+                  placeholder="e.g. 83mm ID x 160mm H • Food Grade Foil Lined"
                   value={productForm.tagline}
                   onChange={(e) => setProductForm({ ...productForm, tagline: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600"
                 />
               </div>
 
@@ -1184,114 +1239,184 @@ export default function AdminDashboardPage() {
                 <label className="block font-bold text-slate-700 mb-1">Description</label>
                 <textarea
                   rows={2}
-                  placeholder="Describe material, ideal uses, and finishing..."
                   value={productForm.description}
                   onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 resize-none"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600"
                 />
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Key Features (One per line)</label>
-                <textarea
-                  rows={3}
-                  value={productForm.featuresText}
-                  onChange={(e) => setProductForm({ ...productForm, featuresText: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 resize-none"
-                />
-              </div>
-
-              {/* Image Picker & Upload */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="font-bold text-slate-800">Product Image (Upload Photo or Choose Preset)</div>
-                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-white border border-slate-300 shrink-0">
-                    {productForm.image && (
-                      <Image src={productForm.image} alt="Preview" fill className="object-contain p-1" />
-                    )}
-                  </div>
-                  <div className="flex-1 space-y-2 w-full">
-                    <div className="flex flex-wrap gap-2">
-                      <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Upload Photo</span>
-                        <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                      </label>
-
-                      <select
-                        value={BUILTIN_IMAGE_OPTIONS.some((b) => b.url === productForm.image) ? productForm.image : ''}
-                        onChange={(e) => {
-                          if (e.target.value) setProductForm({ ...productForm, image: e.target.value });
-                        }}
-                        className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 font-semibold cursor-pointer"
-                      >
-                        <option value="">-- Choose Factory Photo --</option>
-                        {BUILTIN_IMAGE_OPTIONS.map((opt) => (
-                          <option key={opt.url} value={opt.url}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <input
-                      type="text"
-                      placeholder="Or paste image URL (/images/...)"
-                      value={productForm.image}
-                      onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
-                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-[11px] text-slate-700"
-                    />
-                  </div>
+              {/* Dual Pricing + Compare Price + MOQ */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">India Price (₹) *</label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    step="0.5"
+                    value={productForm.domesticPrice}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, domesticPrice: Number(e.target.value) })
+                    }
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-black text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-blue-800 mb-1">Export Price (₹) *</label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    step="0.5"
+                    value={productForm.exportPrice}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, exportPrice: Number(e.target.value) })
+                    }
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-black text-blue-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">MRP / Compare ₹</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={productForm.comparePrice || 0}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, comparePrice: Number(e.target.value) })
+                    }
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-700"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Min Qty (500+)</label>
+                  <input
+                    type="number"
+                    required
+                    min={500}
+                    step={100}
+                    value={productForm.moq}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, moq: Math.max(500, Number(e.target.value)) })
+                    }
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900"
+                  />
                 </div>
               </div>
 
-              {/* Flags */}
-              <div className="flex flex-wrap gap-4 pt-1">
-                <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+              {/* Dimensions & Specs */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Diameter</label>
+                  <input
+                    type="text"
+                    value={productForm.diameter}
+                    onChange={(e) => setProductForm({ ...productForm, diameter: e.target.value })}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Height</label>
+                  <input
+                    type="text"
+                    value={productForm.height}
+                    onChange={(e) => setProductForm({ ...productForm, height: e.target.value })}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Closure Lid</label>
+                  <input
+                    type="text"
+                    value={productForm.lid}
+                    onChange={(e) => setProductForm({ ...productForm, lid: e.target.value })}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Badge (e.g. 20% OFF)</label>
+                  <input
+                    type="text"
+                    value={productForm.badge || ''}
+                    onChange={(e) => setProductForm({ ...productForm, badge: e.target.value })}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              {/* Image Selection / Upload */}
+              <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                <label className="block font-bold text-slate-700">Product Image (Preset, URL, or Upload)</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select
+                    value={
+                      PRESET_PRODUCT_IMAGES.some((p) => p.path === productForm.image)
+                        ? productForm.image
+                        : ''
+                    }
+                    onChange={(e) => {
+                      if (e.target.value) setProductForm({ ...productForm, image: e.target.value });
+                    }}
+                    className="bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold"
+                  >
+                    <option value="">Select Factory Blueprint Image...</option>
+                    {PRESET_PRODUCT_IMAGES.map((img) => (
+                      <option key={img.path} value={img.path}>
+                        {img.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <label className="flex items-center justify-center gap-1.5 bg-white border border-dashed border-indigo-400 rounded-xl px-3 py-2 text-indigo-700 font-bold cursor-pointer hover:bg-indigo-50">
+                    <Upload className="w-4 h-4" />
+                    <span>Upload Image from Device</span>
+                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  placeholder="/images/..."
+                  value={productForm.image}
+                  onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
+                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-mono text-[11px]"
+                />
+              </div>
+
+              {/* Checkboxes */}
+              <div className="flex flex-wrap gap-6 pt-1">
+                <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={productForm.foodGrade}
                     onChange={(e) => setProductForm({ ...productForm, foodGrade: e.target.checked })}
-                    className="w-4 h-4 rounded text-amber-600"
+                    className="w-4 h-4 accent-emerald-600"
                   />
-                  <span>Food-Grade Safe</span>
+                  <span>Food-Grade Certified</span>
                 </label>
 
-                <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+                <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={productForm.inStock}
                     onChange={(e) => setProductForm({ ...productForm, inStock: e.target.checked })}
-                    className="w-4 h-4 rounded text-amber-600"
+                    className="w-4 h-4 accent-indigo-600"
                   />
-                  <span>Visible on Storefront</span>
-                </label>
-
-                <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
-                  <input
-                    type="checkbox"
-                    checked={productForm.featured}
-                    onChange={(e) => setProductForm({ ...productForm, featured: e.target.checked })}
-                    className="w-4 h-4 rounded text-amber-600"
-                  />
-                  <span>Feature at Top Quick Store</span>
+                  <span>Visible on Storefront (In Stock)</span>
                 </label>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setProductModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black uppercase tracking-wider shadow-md flex items-center gap-1.5 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-wider shadow-md cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{editingProductId ? 'Save Changes' : 'Add Product to Store'}</span>
+                  {editingProductId ? 'Save Product Changes' : 'Publish Product to Store'}
                 </button>
               </div>
             </form>
@@ -1299,28 +1424,28 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Order Details & Bilty Modal */}
+      {/* Order Details & Bilty Update Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 print:hidden">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-amber-700">Customer &amp; Dispatch Details</span>
+                <span className="text-[10px] uppercase font-bold text-amber-700">Order &amp; Dispatch Dossier</span>
                 <h3 className="text-xl font-black text-slate-900">Order #{selectedOrder.id}</h3>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Customer Info First */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
-              <div className="text-[10px] font-bold uppercase text-amber-700">Customer Information</div>
               <div className="font-bold text-slate-900 text-sm">{selectedOrder.customerName}</div>
-              <div className="text-slate-600">Phone: {selectedOrder.phone}</div>
+              <div className="text-slate-600">
+                Phone: {selectedOrder.countryCode || '+91'} {selectedOrder.phone}
+              </div>
               {selectedOrder.email && <div className="text-slate-600">Email: {selectedOrder.email}</div>}
               <div className="text-slate-600">
                 Address: {selectedOrder.address}, {selectedOrder.city}, {selectedOrder.state} - {selectedOrder.pincode}
@@ -1330,10 +1455,9 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
-            {/* Items list */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold uppercase text-slate-700 tracking-wider">
-                Ordered Items:
+                Ordered Items ({selectedOrder.totalPieces} Pcs):
               </h4>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {selectedOrder.items.map((it, i) => (
@@ -1358,11 +1482,10 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            {/* Bilty & Dispatch Input */}
             <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-300 space-y-3">
               <h4 className="text-xs font-bold uppercase text-amber-900 tracking-wider flex items-center gap-1.5">
                 <Truck className="w-4 h-4 text-amber-700" />
-                <span>Transport &amp; Bilty / LR Update</span>
+                <span>Transportation &amp; Bilty / LR Update</span>
               </h4>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1399,18 +1522,17 @@ export default function AdminDashboardPage() {
                     const tInput = (document.getElementById('transporterInput') as HTMLInputElement)?.value;
                     updateBilty(selectedOrder.id, bInput, tInput);
                     setSelectedOrder({ ...selectedOrder, biltyNumber: bInput, transporterName: tInput });
-                    alert('Bilty details updated and order marked as Dispatched.');
+                    alert('Bilty details updated and order marked as Dispatched!');
                   }}
                   className="flex-1 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 cursor-pointer shadow-sm"
                 >
-                  Save Bilty &amp; Update Dispatch
+                  Save Bilty &amp; Mark Dispatched
                 </button>
                 <button
                   onClick={() => {
-                    setInvoiceOrder(selectedOrder);
-                    setSelectedOrder(null);
+                    setBillOrder(selectedOrder);
                   }}
-                  className="px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-slate-900 hover:bg-slate-800 cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-slate-900 hover:bg-slate-800 cursor-pointer flex items-center gap-1"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print Bill</span>
@@ -1421,8 +1543,8 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Official Printable GST Order Bill / Tax Invoice Modal */}
-      <OrderInvoiceModal order={invoiceOrder} onClose={() => setInvoiceOrder(null)} />
+      {/* Printable Tax Invoice Modal */}
+      <InvoiceBillModal order={billOrder} onClose={() => setBillOrder(null)} />
     </main>
   );
 }

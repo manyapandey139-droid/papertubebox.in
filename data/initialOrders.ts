@@ -12,6 +12,8 @@ export interface Order {
   createdAt: string; // YYYY-MM-DD HH:mm
   customerName: string;
   phone: string;
+  countryCode?: string;
+  pricingRegion?: 'india' | 'export';
   email?: string;
   address: string;
   city: string;
@@ -23,7 +25,7 @@ export interface Order {
   subtotalAmount: number;
   gstRate: number; // 18
   gstAmount: number;
-  totalAmount: number; // Grand Total = subtotalAmount + gstAmount
+  totalAmount: number; // Grand Total incl. 18% GST
   paymentMethod: 'Razorpay' | 'WhatsApp / Bank Transfer';
   paymentStatus: 'Paid' | 'Pending Verification';
   razorpayPaymentId?: string;
@@ -33,5 +35,5 @@ export interface Order {
   transporterName?: string;
 }
 
-// Initial empty orders list - real orders appear live as customers order on website
+// Initial empty orders list - real orders appear live as customers place orders on the website
 export const INITIAL_ORDERS: Order[] = [];

@@ -1,14 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import QuickOrderCatalog from '@/components/QuickOrderCatalog';
+import QuickStorefront from '@/components/QuickStorefront';
+import PricingTable from '@/components/PricingTable';
+import CategoryGrid from '@/components/CategoryGrid';
 import NewProductBanner from '@/components/NewProductBanner';
 import TubeCustomizer from '@/components/TubeCustomizer';
 import ColorSpecShowcase from '@/components/ColorSpecShowcase';
-import CategoryGrid from '@/components/CategoryGrid';
-import PricingTable from '@/components/PricingTable';
 import LidOptionsSection from '@/components/LidOptionsSection';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import GstTrustSection from '@/components/GstTrustSection';
@@ -19,32 +19,32 @@ import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import QuoteModal from '@/components/QuoteModal';
 
 export default function HomePage() {
-  const [quoteModalOpen, setQuoteModalOpen] = React.useState(false);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
 
   return (
     <main className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-amber-600 selection:text-white">
-      {/* Top Navbar with Wishlist & Cart drawers */}
+      {/* Top Navbar with Regional Login, Wishlist & Cart */}
       <Navbar onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Hero Section with Direct Shop & Quick Add */}
+      {/* Clean Storefront Hero */}
       <Hero onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Top Quick-Order Storefront (Immediate Add to Cart & Buy Now) */}
-      <QuickOrderCatalog />
+      {/* Direct Top E-Commerce Catalog (Immediate Add to Cart / Buy Now) */}
+      <QuickStorefront />
+
+      {/* Transparent Rate Matrix (India +91 Domestic & Complete International Export Rate Chart) */}
+      <PricingTable />
 
       {/* Flagship Product Showcase: Easy-Open (EoE) Canister + Reclosable PP Cap */}
       <NewProductBanner />
 
-      {/* Full Categories Showcase */}
+      {/* Master 12 Product Categories Hub */}
       <CategoryGrid onOpenQuoteModal={() => setQuoteModalOpen(true)} />
 
-      {/* Transparent Rate Matrix */}
-      <PricingTable />
-
-      {/* Custom Size & Price Calculator */}
+      {/* Custom Packaging Calculator (Min 500 Pcs) */}
       <TubeCustomizer />
 
-      {/* 10-Color Matte Finish Showcase */}
+      {/* 10-Color Specification Viewer */}
       <ColorSpecShowcase />
 
       {/* Lid & Closure Options */}
@@ -65,7 +65,7 @@ export default function HomePage() {
       {/* Footer */}
       <Footer />
 
-      {/* Floating WhatsApp to Kabir (7007832410) */}
+      {/* Floating WhatsApp to Kabir */}
       <FloatingWhatsApp />
 
       {/* Instant Quote Modal */}

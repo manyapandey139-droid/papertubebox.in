@@ -1,0 +1,321 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import {
+  ShoppingBag,
+  Zap,
+  Globe,
+  Search,
+  Check,
+  Heart,
+  Package,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { useProducts } from '@/contexts/ProductContext';
+import { useRegion } from '@/contexts/RegionContext';
+import { useCart, MIN_ORDER_QUANTITY } from '@/contexts/CartContext';
+import { useWishlist } from '@/contexts/WishlistContext';
+import { QUANTITY_OPTIONS } from '@/data/products';
+
+export default function QuickStorefront() {
+  const { products } = useProducts();
+  const { isExport, customer, setIsLoginModalOpen, getPrice } = useRegion();
+  const { addToCart, buyNow } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [qtyByProduct, setQtyByProduct] = useState<Record<string, number>>({});
+
+  const activeProducts = products.filter((p) => p.inStock !== false);
+  const categories = ['All', ...Array.from(new Set(activeProducts.map((p) => p.category)))];
+
+  const filtered = activeProducts.filter((p) => {
+    const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.tagline.toLowerCase().includes(q) ||
+      p.diameter.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q);
+    return matchesCat && matchesSearch;
+  });
+
+  const getProductQty = (id: string) => qtyByProduct[id] ?? 500;
+
+  return (
+    <section id="shop" className="py-10 lg:py-14 bg-slate-50 border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Friendly Storefront Header + Region Pricing Banner */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wider">
+                <Package className="w-3.5 h-3.5 text-amber-700" />
+                <span>Direct Factory Catalog ({filtered.length} Boxes)</span>
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                  isExport
+                    ? 'bg-blue-50 text-blue-800 border-blue-200'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                }`}
+              >
+                <Globe className="w-3 h-3" />
+                <span>
+                  {isExport
+                    ? `International Export Pricing (${customer.countryCode})`
+                    : 'India Domestic Pricing (+91)'}
+                </span>
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+              Shop Paper Tube Boxes
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Select box size &amp; quantity, add to cart or buy immediately. Minimum order: <strong>{MIN_ORDER_QUANTITY} pcs</strong> &bull; <strong>18% GST</strong> applied at checkout.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            {/* Search Box */}
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search 100g, 500g, 65mm, dhoop..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
+              />
+            </div>
+
+            {/* Region Phone Login CTA */}
+            <button
+              onClick={() => setIsLoginModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm cursor-pointer transition-colors shrink-0"
+            >
+              <Globe className="w-4 h-4 text-amber-400" />
+              <span>
+                {customer.isLoggedIn
+                  ? `${customer.countryCode} ${customer.phone} (Switch)`
+                  : 'Login (+91 / Global Rates)'}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 mr-1 shrink-0">
+            <SlidersHorizontal className="w-3.5 h-3.5" /> Filter:
+          </span>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                selectedCategory === cat
+                  ? 'bg-amber-600 text-white shadow-sm'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Clean User-Friendly E-Commerce Product Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((product) => {
+            const activePrice = getPrice(product.domesticPrice, product.exportPrice);
+            const qty = getProductQty(product.id);
+            const inWishlist = isInWishlist(product.id);
+            const lineEstimate = activePrice * qty;
+
+            return (
+              <div
+                key={product.id}
+                className="bg-white rounded-2xl border border-slate-200 hover:border-amber-500 shadow-sm hover:shadow-lg transition-all flex flex-col overflow-hidden group"
+              >
+                {/* Clean Image Area */}
+                <div className="relative w-full h-56 bg-slate-50 border-b border-slate-100">
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    className="object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+                  />
+
+                  {/* Top-left discount/tag badge */}
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                    {product.badge && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                        {product.badge}
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-md bg-white/95 text-slate-800 border border-slate-200 text-[10px] font-bold">
+                      Min {product.moq} Pcs
+                    </span>
+                  </div>
+
+                  {/* Wishlist Heart */}
+                  <button
+                    onClick={() =>
+                      toggleWishlist({
+                        id: product.id,
+                        name: product.name,
+                        tagline: product.tagline,
+                        priceRange: `₹${activePrice} / pc`,
+                        image: product.image,
+                        moq: `${product.moq} Pcs`,
+                      })
+                    }
+                    aria-label="Toggle wishlist"
+                    className="absolute top-3 right-3 p-2 rounded-full bg-white/95 hover:bg-white shadow-sm border border-slate-200 text-slate-500 hover:text-red-500 cursor-pointer"
+                  >
+                    <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
+                  </button>
+                </div>
+
+                {/* Card Details & Direct Actions */}
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                      {product.category}
+                    </div>
+                    <h3 className="text-base font-black text-slate-950 leading-snug">
+                      {product.name}
+                    </h3>
+                    <p className="text-xs text-slate-500">{product.tagline}</p>
+
+                    {/* Price Row (Dynamic +91 Domestic vs Export Price) */}
+                    <div className="pt-2 flex items-baseline justify-between">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-black text-slate-950">
+                          ₹{activePrice.toFixed(0)}
+                        </span>
+                        <span className="text-xs text-slate-500">/ pc</span>
+                        {!isExport && product.comparePrice && product.comparePrice > activePrice && (
+                          <span className="text-xs text-slate-400 line-through">
+                            ₹{product.comparePrice}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isExport
+                            ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                            : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        }`}
+                      >
+                        {isExport ? 'Export Rate' : 'India Rate (+91)'}
+                      </span>
+                    </div>
+
+                    {/* Show Export Finish Breakdown snippet when in Export mode */}
+                    {isExport && product.exportBreakdown && (
+                      <div className="mt-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 text-[10px] text-blue-950 space-y-0.5">
+                        <div className="font-bold">Export Finish Options ({product.diameter}):</div>
+                        <div className="flex justify-between">
+                          <span>Plain: ₹{product.exportBreakdown.plain}</span>
+                          <span>Printed: ₹{product.exportBreakdown.printed}</span>
+                          <span>Premium: ₹{product.exportBreakdown.premiumFull}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Specs summary pills */}
+                  <div className="flex flex-wrap gap-1.5 text-[10px] text-slate-600">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold">
+                      {product.diameter} &times; {product.height}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold">
+                      {product.lid}
+                    </span>
+                    {product.foodGrade && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold inline-flex items-center gap-0.5">
+                        <Check className="w-3 h-3" /> Food Safe
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Quantity Dropdown + Direct Add to Cart / Buy Now */}
+                  <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[11px] font-bold text-slate-700 shrink-0">
+                        Order Qty:
+                      </label>
+                      <select
+                        value={qty}
+                        onChange={(e) =>
+                          setQtyByProduct((prev) => ({
+                            ...prev,
+                            [product.id]: Number(e.target.value),
+                          }))
+                        }
+                        className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-600 cursor-pointer"
+                      >
+                        {QUANTITY_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.value.toLocaleString('en-IN')} Pcs
+                          </option>
+                        ))}
+                      </select>
+                      <span className="text-xs font-black text-amber-800 shrink-0">
+                        ₹{lineEstimate.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() =>
+                          addToCart({
+                            id: product.id,
+                            name: product.name,
+                            size: `${product.diameter} x ${product.height}`,
+                            quantity: qty,
+                            unitPrice: activePrice,
+                            image: product.image,
+                            finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                            lid: product.lid,
+                          })
+                        }
+                        className="py-2.5 px-3 rounded-xl font-bold text-xs text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>+ Add to Cart</span>
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          buyNow({
+                            id: product.id,
+                            name: product.name,
+                            size: `${product.diameter} x ${product.height}`,
+                            quantity: qty,
+                            unitPrice: activePrice,
+                            image: product.image,
+                            finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                            lid: product.lid,
+                          })
+                        }
+                        className="py-2.5 px-3 rounded-xl font-black text-xs text-white bg-amber-600 hover:bg-amber-700 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <Zap className="w-3.5 h-3.5" />
+                        <span>Buy Now</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

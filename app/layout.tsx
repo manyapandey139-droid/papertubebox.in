@@ -1,15 +1,17 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
+import { RegionProvider } from '@/contexts/RegionContext';
+import { ProductProvider } from '@/contexts/ProductContext';
 import { CartProvider } from '@/contexts/CartContext';
 import { WishlistProvider } from '@/contexts/WishlistContext';
 import { OrderProvider } from '@/contexts/OrderContext';
-import { ProductProvider } from '@/contexts/ProductContext';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
 import RazorpayModal from '@/components/RazorpayModal';
-import MoqAlertModal from '@/components/MoqAlertModal';
+import PhoneLoginModal from '@/components/PhoneLoginModal';
+import MinOrderPopup from '@/components/MinOrderPopup';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://papertubeboxes.in'),
   title: 'PaperTubeBoxes.in | Custom Paper Tube Boxes Manufacturer & Supplier Kanpur',
   description:
-    'India’s premier manufacturer of custom paper tube boxes, aluminium Easy-Open (EoE) canisters with PP caps, dhoopbatti boxes, and luxury packaging. Direct Kanpur plant rates with Pan-India dispatch.',
+    'India’s premier manufacturer of custom paper tube boxes, aluminium Easy-Open (EoE) canisters with PP caps, dhoopbatti boxes, and luxury packaging. Direct Kanpur plant rates with Pan-India & Export dispatch.',
   keywords: [
     'papertubeboxes.in',
     'Paper Tube Boxes',
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'PaperTubeBoxes.in | Premium Custom Paper Tube Packaging Solutions',
     description:
-      'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Shop online with instant GST invoice.',
+      'Sustainable, food-grade & luxury rigid paper tube boxes manufactured directly at Kanpur. Explore Easy-Open EoE canisters, instant ordering & global export wholesale rates.',
     url: 'https://papertubeboxes.in',
     siteName: 'PAPER TUBE BOXES',
     images: [
@@ -78,19 +80,22 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans selection:bg-amber-600 selection:text-white">
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        <ProductProvider>
-          <OrderProvider>
-            <CartProvider>
-              <WishlistProvider>
-                {children}
-                <CartDrawer />
-                <WishlistDrawer />
-                <RazorpayModal />
-                <MoqAlertModal />
-              </WishlistProvider>
-            </CartProvider>
-          </OrderProvider>
-        </ProductProvider>
+        <RegionProvider>
+          <ProductProvider>
+            <OrderProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  {children}
+                  <CartDrawer />
+                  <WishlistDrawer />
+                  <RazorpayModal />
+                  <PhoneLoginModal />
+                  <MinOrderPopup />
+                </WishlistProvider>
+              </CartProvider>
+            </OrderProvider>
+          </ProductProvider>
+        </RegionProvider>
       </body>
     </html>
   );

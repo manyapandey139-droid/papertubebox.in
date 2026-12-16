@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Order, INITIAL_ORDERS } from '@/data/initialOrders';
@@ -8,19 +8,15 @@ interface MonthlyIncomeSummary {
   monthLabel: string; // e.g. "December 2026"
   orderCount: number;
   totalIncome: number;
-  totalGst: number;
 }
 
 interface OrderContextType {
   orders: Order[];
   addOrder: (order: Omit<Order, 'id' | 'createdAt'>) => Order;
   updateOrderStatus: (id: string, status: Order['orderStatus']) => void;
-  updatePaymentStatus: (id: string, status: Order['paymentStatus']) => void;
   updateBilty: (id: string, biltyNumber: string, transporterName: string) => void;
-  deleteOrder: (id: string) => void;
   clearAllOrders: () => void;
   totalRevenue: number;
-  totalGstRevenue: number;
   totalOrdersCount: number;
   totalPiecesCount: number;
   currentMonthRevenue: number;
@@ -40,23 +36,7 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
 
       const saved = localStorage.getItem('ptb_orders_live');
       if (saved) {
-        const parsed: Order[] = JSON.parse(saved);
-        // Normalize any legacy orders lacking subtotalAmount/gstAmount
-        const normalized = parsed.map((o) => {
-          if (typeof o.subtotalAmount === 'number' && typeof o.gstAmount === 'number') {
-            return o;
-          }
-          const sub = o.items.reduce((s, it) => s + it.unitPrice * it.quantity, 0);
-          const gst = Number((sub * 0.18).toFixed(2));
-          return {
-            ...o,
-            subtotalAmount: sub,
-            gstRate: 18,
-            gstAmount: gst,
-            totalAmount: o.totalAmount || Number((sub + gst).toFixed(2)),
-          };
-        });
-        setOrders(normalized);
+        setOrders(JSON.parse(saved));
       } else {
         localStorage.removeItem('ptb_orders');
         setOrders(INITIAL_ORDERS);
@@ -100,11 +80,6 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     saveOrders(updated);
   };
 
-  const updatePaymentStatus = (id: string, status: Order['paymentStatus']) => {
-    const updated = orders.map((o) => (o.id === id ? { ...o, paymentStatus: status } : o));
-    saveOrders(updated);
-  };
-
   const updateBilty = (id: string, biltyNumber: string, transporterName: string) => {
     const updated = orders.map((o) =>
       o.id === id
@@ -119,17 +94,11 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     saveOrders(updated);
   };
 
-  const deleteOrder = (id: string) => {
-    const updated = orders.filter((o) => o.id !== id);
-    saveOrders(updated);
-  };
-
   const clearAllOrders = () => {
     saveOrders([]);
   };
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.totalAmount, 0);
-  const totalGstRevenue = orders.reduce((sum, o) => sum + (o.gstAmount || 0), 0);
   const totalOrdersCount = orders.length;
   const totalPiecesCount = orders.reduce((sum, o) => sum + o.totalPieces, 0);
 
@@ -137,30 +106,19 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     .filter((o) => (o.createdAt || '').startsWith(currentMonthKey))
     .reduce((sum, o) => sum + o.totalAmount, 0);
 
-  const monthMap = new Map<string, { count: number; income: number; gst: number }>();
+  const monthMap = new Map<string, { count: number; income: number }>();
   orders.forEach((o) => {
     const dStr = o.createdAt || '';
     const key = dStr.slice(0, 7) || currentMonthKey;
-    const existing = monthMap.get(key) || { count: 0, income: 0, gst: 0 };
+    const existing = monthMap.get(key) || { count: 0, income: 0 };
     existing.count += 1;
     existing.income += o.totalAmount;
-    existing.gst += o.gstAmount || 0;
     monthMap.set(key, existing);
   });
 
   const MONTH_NAMES = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
   ];
 
   const monthlyBreakdown: MonthlyIncomeSummary[] = Array.from(monthMap.entries())
@@ -174,7 +132,6 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
         monthLabel,
         orderCount: data.count,
         totalIncome: data.income,
-        totalGst: data.gst,
       };
     });
 
@@ -184,12 +141,9 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
         orders,
         addOrder,
         updateOrderStatus,
-        updatePaymentStatus,
         updateBilty,
-        deleteOrder,
         clearAllOrders,
         totalRevenue,
-        totalGstRevenue,
         totalOrdersCount,
         totalPiecesCount,
         currentMonthRevenue,

@@ -5,10 +5,13 @@ import Image from 'next/image';
 import { Sparkles, ShieldCheck, Check, ShoppingBag, MessageSquare, ChevronLeft, ChevronRight } from 'lucide-react';
 import { NEW_FLAGSHIP_PRODUCT, COMPANY_INFO } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
+import { useRegion } from '@/contexts/RegionContext';
 
 export default function NewProductBanner() {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const { addToCart } = useCart();
+  const { isExport, getPrice } = useRegion();
+  const flagshipRate = getPrice(15, 28);
 
   return (
     <section className="py-14 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-slate-200">
@@ -101,8 +104,10 @@ export default function NewProductBanner() {
               {/* Pricing & MOQ Badges */}
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Starting Price</div>
-                  <div className="text-lg font-black text-amber-700">{NEW_FLAGSHIP_PRODUCT.priceStarting}</div>
+                  <div className="text-[10px] uppercase font-bold text-slate-500">
+                    Starting Price ({isExport ? 'Export' : '+91 India'})
+                  </div>
+                  <div className="text-lg font-black text-amber-700">₹{flagshipRate} / pc</div>
                 </div>
                 <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="text-[10px] uppercase font-bold text-slate-500">Standard MOQ</div>
@@ -123,7 +128,7 @@ export default function NewProductBanner() {
                       name: 'Easy Open (EoE) Canister with PP Cap',
                       size: '76mm Dia x 150mm H',
                       quantity: 500,
-                      unitPrice: 15,
+                      unitPrice: flagshipRate,
                       image: '/images/product-dual-canisters.jpg',
                       finish: 'Full CMYK Custom Print + Foil',
                       lid: 'EoE Pull Tab + PP Plastic Cap',
@@ -132,7 +137,7 @@ export default function NewProductBanner() {
                   className="flex-1 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Add 500 Pcs to Cart (₹7,500)</span>
+                  <span>Add 500 Pcs to Cart (₹{(flagshipRate * 500).toLocaleString('en-IN')})</span>
                 </button>
 
                 <a

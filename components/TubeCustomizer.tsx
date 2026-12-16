@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useMemo } from 'react';
 import {
@@ -12,14 +12,15 @@ import {
   Zap,
 } from 'lucide-react';
 import { COMPANY_INFO, QUANTITY_OPTIONS } from '@/data/products';
-import { useCart, MIN_ORDER_QUANTITY } from '@/contexts/CartContext';
+import { useCart, MIN_ORDER_QUANTITY, GST_RATE_PERCENT } from '@/contexts/CartContext';
+import { useRegion } from '@/contexts/RegionContext';
 
 const DIAMETER_OPTIONS = [
-  { mm: 60, label: '60 mm', subtitle: 'Standard Dhoop & Agarbatti', basePrice: 10 },
-  { mm: 65, label: '65 mm', subtitle: 'Spices, Teas & 250g Nuts', basePrice: 12 },
-  { mm: 76, label: '76 mm', subtitle: 'Makhanas & 500g Dry Fruits', basePrice: 15 },
-  { mm: 83, label: '83 mm', subtitle: 'Khazoor, Cookies & Chips', basePrice: 20 },
-  { mm: 100, label: '100 mm', subtitle: 'Jumbo Hampers & 1kg Nuts', basePrice: 28 },
+  { mm: 60, label: '60 mm', subtitle: 'Standard Dhoop & Agarbatti', basePrice: 10, exportBasePrice: 14 },
+  { mm: 65, label: '65 mm', subtitle: 'Spices, Teas & 250g Nuts', basePrice: 12, exportBasePrice: 17 },
+  { mm: 76, label: '76 mm', subtitle: 'Makhanas & 500g Dry Fruits', basePrice: 15, exportBasePrice: 24 },
+  { mm: 83, label: '83 mm', subtitle: 'Dates, Cookies & Chips', basePrice: 20, exportBasePrice: 31 },
+  { mm: 100, label: '100 mm', subtitle: 'Jumbo Hampers & 1kg Nuts', basePrice: 28, exportBasePrice: 38 },
 ];
 
 const FINISH_OPTIONS = [
@@ -54,13 +55,13 @@ export default function TubeCustomizer() {
   const [selectedQtyIdx, setSelectedQtyIdx] = useState(4); // Default to 500 Pcs
   const [customBrandName, setCustomBrandName] = useState('');
 
-  const { addToCart, items, setIsCartOpen, setIsCheckoutOpen, triggerMoqAlert } = useCart();
+  const { addToCart, buyNow, triggerMinOrderAlert } = useCart();
+  const { isExport } = useRegion();
   const quantity = QUANTITY_OPTIONS[selectedQtyIdx].value;
-  const currentCartTotal = items.reduce((s, i) => s + i.quantity, 0);
 
   const calculation = useMemo(() => {
-    const base = selectedDia.basePrice;
-    const heightFactor = Math.max(0, (heightInch - 5) * 1.5);
+    const base = isExport ? selectedDia.exportBasePrice : selectedDia.basePrice;
+    const heightFactor = Math.max(0, (heightInch - 5) * (isExport ? 2.5 : 1.5));
     const finishCost = selectedFinish.extra;
     const lidCost = selectedLid.extra;
     const liningCost = selectedLining.extra;
@@ -74,20 +75,44 @@ export default function TubeCustomizer() {
     else if (quantity >= 1000) discountPct = 0.10;
     else if (quantity >= 500) discountPct = 0.05;
 
-    const discountedPiecePrice = Math.max(10.0, rawPiecePrice * (1 - discountPct));
+    const discountedPiecePrice = Math.max(isExport ? 14.0 : 10.0, rawPiecePrice * (1 - discountPct));
     const finalPiecePrice = Math.round(discountedPiecePrice * 2) / 2;
-    const totalOrderValue = Math.round(finalPiecePrice * quantity);
+    const subtotalValue = Math.round(finalPiecePrice * quantity);
+    const gstAmount = Math.round(subtotalValue * (GST_RATE_PERCENT / 100));
+    const totalOrderValue = subtotalValue + gstAmount;
 
     return {
       finalPiecePrice: finalPiecePrice.toFixed(2),
+      subtotalFormatted: subtotalValue.toLocaleString('en-IN'),
+      gstFormatted: gstAmount.toLocaleString('en-IN'),
       totalOrderValue: totalOrderValue.toLocaleString('en-IN'),
+      rawSubtotal: subtotalValue,
       rawTotal: totalOrderValue,
       discountPct: (discountPct * 100).toFixed(0),
     };
-  }, [selectedDia, heightInch, selectedFinish, selectedLid, selectedLining, quantity]);
+  }, [selectedDia, heightInch, selectedFinish, selectedLid, selectedLining, quantity, isExport]);
 
   const handleAddToCart = () => {
     addToCart({
+      id: `custom-tube-${Date.now()}`,
+      name: customBrandName.trim()
+        ? `${customBrandName} Custom Tube`
+        : `Custom ${selectedDia.label} Tube (${heightInch}")`,
+      size: `${selectedDia.label} Dia x ${heightInch}" Height`,
+      quantity: quantity,
+      unitPrice: parseFloat(calculation.finalPiecePrice),
+      image: '/images/product-dual-canisters.jpg',
+      finish: selectedFinish.name,
+      lid: selectedLid.name,
+    });
+  };
+
+  const handleBuyNowCustom = () => {
+    if (quantity < MIN_ORDER_QUANTITY) {
+      triggerMinOrderAlert(quantity);
+      return;
+    }
+    buyNow({
       id: `custom-tube-${Date.now()}`,
       name: customBrandName.trim()
         ? `${customBrandName} Custom Tube`
@@ -108,18 +133,21 @@ I configured a custom tube packaging order on your website:
 
 📋 *Specification:*
 - ${brandText}
+- Pricing Tier: ${isExport ? 'Export Wholesale' : 'India Domestic (+91)'}
 - Diameter: ${selectedDia.label} (${selectedDia.mm} mm I.D.)
 - Height: ${heightInch} Inches (~${Math.round(heightInch * 25.4)} mm)
 - Outer Finish: ${selectedFinish.name}
 - Closure Lid: ${selectedLid.name}
 - Inner Liner: ${selectedLining.name}
 - Quantity: ${quantity} Pieces
-- Estimated Rate: ₹${calculation.finalPiecePrice} / pc
-- Total Estimate: ₹${calculation.totalOrderValue}
+- Rate: ₹${calculation.finalPiecePrice} / pc
+- Subtotal: ₹${calculation.subtotalFormatted}
+- GST (18%): ₹${calculation.gstFormatted}
+- Grand Total: ₹${calculation.totalOrderValue}
 
-Please confirm sample kit dispatch & proforma invoice.`;
+Please confirm proforma invoice & dispatch schedule.`;
     return `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`;
-  }, [customBrandName, selectedDia, heightInch, selectedFinish, selectedLid, selectedLining, quantity, calculation]);
+  }, [customBrandName, selectedDia, heightInch, selectedFinish, selectedLid, selectedLining, quantity, calculation, isExport]);
 
   return (
     <section id="customizer" className="py-16 lg:py-24 bg-white text-slate-900 relative border-b border-slate-200">
@@ -128,13 +156,13 @@ Please confirm sample kit dispatch & proforma invoice.`;
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider border border-amber-300">
             <Calculator className="w-3.5 h-3.5 text-amber-700" />
-            <span>Custom Size &amp; Price Calculator</span>
+            <span>Interactive 3D Packaging Simulator</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950">
-            Customize Your Tube &amp; <span className="gold-gradient-text">Check Instant Price</span>
+            Design Your Tube &amp; <span className="gold-gradient-text">Calculate Cost Live</span>
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
-            Pick your size, lid closure, and quantity to get live factory rates. Minimum order quantity: 500 pieces (18% GST applies at checkout).
+            Choose diameter, height, lid closure (Easy Open EoE with PP cap), and inner foil. Standard MOQ 500 Pcs with direct add to cart &amp; Razorpay checkout.
           </p>
         </div>
 
@@ -411,9 +439,11 @@ Please confirm sample kit dispatch & proforma invoice.`;
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[11px] text-slate-500 uppercase font-bold">Lot Total ({quantity} Pcs)</div>
+                  <div className="text-[11px] text-slate-500 uppercase font-bold">Total Incl. 18% GST</div>
                   <div className="text-2xl font-black text-amber-700">₹{calculation.totalOrderValue}</div>
-                  <div className="text-[10px] text-emerald-700 font-bold">Taxes &amp; bilty extra</div>
+                  <div className="text-[10px] text-emerald-700 font-bold">
+                    Subtotal: ₹{calculation.subtotalFormatted} + GST: ₹{calculation.gstFormatted}
+                  </div>
                 </div>
               </div>
 
@@ -436,51 +466,33 @@ Please confirm sample kit dispatch & proforma invoice.`;
                 </div>
               </div>
 
-              {/* Action Buttons: Add to Cart & WhatsApp */}
+              {/* Action Buttons: Buy Now, Add to Cart & WhatsApp */}
               <div className="space-y-2.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={handleAddToCart}
-                    className="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+                    className="py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add {quantity} Pcs to Cart</span>
+                    <span>Add to Cart</span>
                   </button>
-
                   <button
-                    onClick={() => {
-                      const projected = currentCartTotal + quantity;
-                      if (projected < MIN_ORDER_QUANTITY) {
-                        triggerMoqAlert(projected);
-                        return;
-                      }
-                      addToCart(
-                        {
-                          id: `custom-tube-${Date.now()}`,
-                          name: customBrandName.trim()
-                            ? `${customBrandName} Custom Tube`
-                            : `Custom ${selectedDia.label} Tube (${heightInch}")`,
-                          size: `${selectedDia.label} Dia x ${heightInch}" Height`,
-                          quantity,
-                          unitPrice: parseFloat(calculation.finalPiecePrice),
-                          image: '/images/product-dual-canisters.jpg',
-                          finish: selectedFinish.name,
-                          lid: selectedLid.name,
-                        },
-                        false
-                      );
-                      setIsCartOpen(false);
-                      setIsCheckoutOpen(true);
-                    }}
-                    className="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-slate-900 hover:bg-slate-800 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+                    onClick={handleBuyNowCustom}
+                    className="py-3.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                   >
-                    <Zap className="w-4 h-4 text-amber-400" />
-                    <span>Buy Now (Incl. GST)</span>
+                    <Zap className="w-4 h-4" />
+                    <span>Buy Now (₹{calculation.totalOrderValue})</span>
                   </button>
                 </div>
 
                 <a
                   href={whatsappInquiryUrl}
+                  onClick={(e) => {
+                    if (quantity < MIN_ORDER_QUANTITY) {
+                      e.preventDefault();
+                      triggerMinOrderAlert(quantity);
+                    }
+                  }}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-xs text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-colors"
