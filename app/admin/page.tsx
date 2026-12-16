@@ -790,8 +790,8 @@ export default function AdminDashboardPage() {
                               </div>
                               {typeof order.gstAmount === 'number' && (
                                 <div className="text-[10px] text-slate-500">
-                                  Sub: ₹{order.subtotalAmount.toLocaleString('en-IN')} + GST: ₹
-                                  {order.gstAmount.toLocaleString('en-IN')}
+                                  Sub: ₹{Number(order.subtotalAmount || 0).toLocaleString('en-IN')} + GST: ₹
+                                  {Number(order.gstAmount || 0).toLocaleString('en-IN')}
                                 </div>
                               )}
                               <div className="text-[10px] text-slate-500 font-semibold">

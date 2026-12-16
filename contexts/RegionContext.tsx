@@ -113,8 +113,11 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
 
   const isExport = customer.region === 'export';
 
-  const getPrice = (domesticPrice: number, exportPrice: number) =>
-    isExport ? exportPrice : domesticPrice;
+  const getPrice = (domesticPrice: number, exportPrice: number) => {
+    const val = isExport ? exportPrice : domesticPrice;
+    const num = Number(val ?? domesticPrice ?? exportPrice ?? 0);
+    return Number.isFinite(num) ? num : 0;
+  };
 
   return (
     <RegionContext.Provider

@@ -165,10 +165,10 @@ export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalPro
                       </div>
                     </td>
                     <td className="py-3 px-3 text-center font-mono text-slate-600">4819</td>
-                    <td className="py-3 px-3 text-right font-bold">{item.quantity.toLocaleString('en-IN')}</td>
-                    <td className="py-3 px-3 text-right font-mono">₹{item.unitPrice.toFixed(2)}</td>
+                    <td className="py-3 px-3 text-right font-bold">{Number(item.quantity || 0).toLocaleString('en-IN')}</td>
+                    <td className="py-3 px-3 text-right font-mono">₹{Number(item.unitPrice || 0).toFixed(2)}</td>
                     <td className="py-3 px-3 text-right font-black font-mono text-slate-950">
-                      ₹{(item.quantity * item.unitPrice).toLocaleString('en-IN')}
+                      ₹{(Number(item.quantity || 0) * Number(item.unitPrice || 0)).toLocaleString('en-IN')}
                     </td>
                   </tr>
                 ))}

@@ -130,7 +130,7 @@ export default function QuickStorefront() {
         {/* Clean User-Friendly E-Commerce Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((product) => {
-            const activePrice = getPrice(product.domesticPrice, product.exportPrice);
+            const activePrice = Number(getPrice(product.domesticPrice, product.exportPrice) || 0);
             const qty = getProductQty(product.id);
             const inWishlist = isInWishlist(product.id);
             const lineEstimate = activePrice * qty;
