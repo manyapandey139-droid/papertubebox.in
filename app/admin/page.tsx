@@ -108,6 +108,47 @@ export default function AdminDashboardPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [billOrder, setBillOrder] = useState<Order | null>(null);
 
+  // Dispatch & Shipping Partner form state
+  const [dispatchForm, setDispatchForm] = useState({
+    shippingPartner: '',
+    biltyNumber: '',
+    trackingUrl: '',
+    dispatchAttachment: '',
+    dispatchAttachmentName: '',
+  });
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setDispatchForm({
+        shippingPartner: selectedOrder.shippingPartner || selectedOrder.transporterName || '',
+        biltyNumber: selectedOrder.biltyNumber || '',
+        trackingUrl: selectedOrder.trackingUrl || '',
+        dispatchAttachment: selectedOrder.dispatchAttachment || '',
+        dispatchAttachmentName: selectedOrder.dispatchAttachmentName || '',
+      });
+    }
+  }, [selectedOrder]);
+
+  const handleDispatchAttachment = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Please attach an image or PDF file under 2 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setDispatchForm((prev) => ({
+          ...prev,
+          dispatchAttachment: reader.result as string,
+          dispatchAttachmentName: file.name,
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Flexible MOQ Settings state
   const [moqDraft, setMoqDraft] = useState<number>(500);
   const [moqSavedMsg, setMoqSavedMsg] = useState(false);
@@ -941,14 +982,24 @@ export default function AdminDashboardPage() {
                                 <option value="Delivered">Delivered</option>
                               </select>
 
+                              {(order.shippingPartner || order.transporterName) && (
+                                <div className="mt-1 text-[10px] font-bold text-slate-700">
+                                  {order.shippingPartner || order.transporterName}
+                                </div>
+                              )}
                               {order.biltyNumber && (
-                                <div className="mt-1 text-[10px] font-mono text-amber-800 font-bold">
+                                <div className="mt-0.5 text-[10px] font-mono text-amber-800 font-bold">
                                   LR: {order.biltyNumber}
+                                </div>
+                              )}
+                              {order.dispatchAttachment && (
+                                <div className="mt-0.5 text-[10px] font-bold text-emerald-700">
+                                  Receipt Attached
                                 </div>
                               )}
                             </td>
 
-                            {/* 6. Actions: Print Bill + Bilty */}
+                            {/* 6. Actions: Print Bill + Shipping */}
                             <td className="py-4 px-4 align-top text-center space-y-1.5">
                               <button
                                 onClick={() => setBillOrder(order)}
@@ -961,7 +1012,7 @@ export default function AdminDashboardPage() {
                                 onClick={() => setSelectedOrder(order)}
                                 className="w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer"
                               >
-                                Bilty / Details
+                                Shipping &amp; Bilty
                               </button>
                             </td>
                           </tr>
@@ -1601,7 +1652,7 @@ export default function AdminDashboardPage() {
       {/* Order Details & Bilty Update Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <span className="text-[10px] uppercase font-bold text-amber-700">Order &amp; Dispatch Dossier</span>
@@ -1659,48 +1710,165 @@ export default function AdminDashboardPage() {
             <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-300 space-y-3">
               <h4 className="text-xs font-bold uppercase text-amber-900 tracking-wider flex items-center gap-1.5">
                 <Truck className="w-4 h-4 text-amber-700" />
-                <span>Transportation &amp; Bilty / LR Update</span>
+                <span>Shipping Partner, Bilty &amp; Attachment</span>
               </h4>
 
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="block text-[10px] uppercase font-bold text-slate-600 mb-1">
-                    Bilty / LR Number:
+                    Select / Enter Shipping Partner:
                   </label>
+                  <select
+                    value={
+                      ['Delhivery', 'VRL Logistics', 'TCI Freight', 'BlueDart', 'DTDC', 'Safexpress', 'Trackon', 'Porter'].includes(
+                        dispatchForm.shippingPartner
+                      )
+                        ? dispatchForm.shippingPartner
+                        : 'CUSTOM'
+                    }
+                    onChange={(e) => {
+                      if (e.target.value !== 'CUSTOM') {
+                        setDispatchForm((prev) => ({ ...prev, shippingPartner: e.target.value }));
+                      }
+                    }}
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 mb-1.5"
+                  >
+                    <option value="CUSTOM">Custom / Other Partner</option>
+                    <option value="Delhivery">Delhivery</option>
+                    <option value="VRL Logistics">VRL Logistics</option>
+                    <option value="TCI Freight">TCI Freight</option>
+                    <option value="BlueDart">BlueDart</option>
+                    <option value="DTDC">DTDC</option>
+                    <option value="Safexpress">Safexpress</option>
+                    <option value="Trackon">Trackon</option>
+                    <option value="Porter">Porter</option>
+                  </select>
                   <input
                     type="text"
-                    placeholder="e.g. KAN-94821"
-                    defaultValue={selectedOrder.biltyNumber || ''}
-                    id="biltyInput"
+                    placeholder="e.g. VRL Logistics / Custom Transport"
+                    value={dispatchForm.shippingPartner}
+                    onChange={(e) =>
+                      setDispatchForm((prev) => ({ ...prev, shippingPartner: e.target.value }))
+                    }
                     className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900"
                   />
                 </div>
-                <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-600 mb-1">
-                    Transport Company:
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. VRL / TCI Freight"
-                    defaultValue={selectedOrder.transporterName || ''}
-                    id="transporterInput"
-                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900"
-                  />
+
+                <div className="space-y-2">
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-slate-600 mb-1">
+                      Bilty / LR / AWB Tracking Number:
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. KAN-94821"
+                      value={dispatchForm.biltyNumber}
+                      onChange={(e) =>
+                        setDispatchForm((prev) => ({ ...prev, biltyNumber: e.target.value }))
+                      }
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-slate-600 mb-1">
+                      Tracking URL (Optional):
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      value={dispatchForm.trackingUrl}
+                      onChange={(e) =>
+                        setDispatchForm((prev) => ({ ...prev, trackingUrl: e.target.value }))
+                      }
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900"
+                    />
+                  </div>
                 </div>
+              </div>
+
+              {/* Attach Bilty / Shipping Receipt File */}
+              <div className="bg-white rounded-xl border border-amber-200 p-3 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-slate-700">
+                    Attach Shipping Receipt / Bilty Slip / Label (Image or PDF):
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{dispatchForm.dispatchAttachment ? 'Replace File' : 'Attach File'}</span>
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={handleDispatchAttachment}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {dispatchForm.dispatchAttachment && (
+                  <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 text-[11px]">
+                    <span className="font-bold text-emerald-800 truncate">
+                      Attached: {dispatchForm.dispatchAttachmentName || 'dispatch-receipt'}
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={dispatchForm.dispatchAttachment}
+                        download={dispatchForm.dispatchAttachmentName || `bilty-${selectedOrder.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-blue-700 underline"
+                      >
+                        View
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDispatchForm((prev) => ({
+                            ...prev,
+                            dispatchAttachment: '',
+                            dispatchAttachmentName: '',
+                          }))
+                        }
+                        className="font-bold text-red-600 hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex gap-2">
                 <button
                   onClick={() => {
-                    const bInput = (document.getElementById('biltyInput') as HTMLInputElement)?.value;
-                    const tInput = (document.getElementById('transporterInput') as HTMLInputElement)?.value;
-                    updateBilty(selectedOrder.id, bInput, tInput);
-                    setSelectedOrder({ ...selectedOrder, biltyNumber: bInput, transporterName: tInput });
-                    alert('Bilty details updated and order marked as Dispatched!');
+                    updateBilty(
+                      selectedOrder.id,
+                      dispatchForm.biltyNumber,
+                      dispatchForm.shippingPartner,
+                      {
+                        shippingPartner: dispatchForm.shippingPartner,
+                        trackingUrl: dispatchForm.trackingUrl,
+                        dispatchAttachment: dispatchForm.dispatchAttachment,
+                        dispatchAttachmentName: dispatchForm.dispatchAttachmentName,
+                      }
+                    );
+                    setSelectedOrder({
+                      ...selectedOrder,
+                      biltyNumber: dispatchForm.biltyNumber,
+                      transporterName: dispatchForm.shippingPartner,
+                      shippingPartner: dispatchForm.shippingPartner,
+                      trackingUrl: dispatchForm.trackingUrl,
+                      dispatchAttachment: dispatchForm.dispatchAttachment,
+                      dispatchAttachmentName: dispatchForm.dispatchAttachmentName,
+                      orderStatus:
+                        dispatchForm.biltyNumber || dispatchForm.shippingPartner || dispatchForm.dispatchAttachment
+                          ? 'Dispatched (Bilty)'
+                          : selectedOrder.orderStatus,
+                    });
+                    alert('Shipping partner, Bilty & attachment saved!');
                   }}
                   className="flex-1 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 cursor-pointer shadow-sm"
                 >
-                  Save Bilty &amp; Mark Dispatched
+                  Save Shipping &amp; Mark Dispatched
                 </button>
                 <button
                   onClick={() => {

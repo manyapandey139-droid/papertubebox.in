@@ -212,14 +212,45 @@ export default function TrackOrderPage() {
                         <div className="text-slate-600">
                           {order.address}, {order.city}, {order.state} - {order.pincode}
                         </div>
-                        {order.biltyNumber ? (
-                          <div className="pt-1 font-bold text-emerald-800">
-                            Bilty / LR Number: <span className="font-mono">{order.biltyNumber}</span> (
-                            {order.transporterName || 'Transporter'})
+                        {(order.biltyNumber || order.shippingPartner || order.transporterName || order.dispatchAttachment) ? (
+                          <div className="pt-2 border-t border-slate-200 space-y-1.5">
+                            {(order.shippingPartner || order.transporterName) && (
+                              <div className="text-slate-800 font-bold">
+                                Shipping Partner: <span className="text-amber-800">{order.shippingPartner || order.transporterName}</span>
+                              </div>
+                            )}
+                            {order.biltyNumber && (
+                              <div className="font-bold text-emerald-800">
+                                Bilty / Tracking No: <span className="font-mono">{order.biltyNumber}</span>
+                              </div>
+                            )}
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {order.trackingUrl && (
+                                <a
+                                  href={order.trackingUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px]"
+                                >
+                                  Track Live Shipment &rarr;
+                                </a>
+                              )}
+                              {order.dispatchAttachment && (
+                                <a
+                                  href={order.dispatchAttachment}
+                                  download={order.dispatchAttachmentName || `shipping-receipt-${order.id}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]"
+                                >
+                                  Download Attached Receipt / Bilty
+                                </a>
+                              )}
+                            </div>
                           </div>
                         ) : (
                           <div className="pt-1 text-slate-500">
-                            Bilty / LR number will be updated once dispatched from our Kanpur plant.
+                            Shipping partner &amp; Bilty / LR details will appear once dispatched from our Kanpur plant.
                           </div>
                         )}
                       </div>

@@ -33,6 +33,10 @@ export interface Order {
   orderStatus: 'New Order' | 'In Production' | 'Dispatched (Bilty)' | 'Delivered';
   biltyNumber?: string;
   transporterName?: string;
+  shippingPartner?: string;
+  trackingUrl?: string;
+  dispatchAttachment?: string;
+  dispatchAttachmentName?: string;
 }
 
 // Initial empty orders list - real orders appear live as customers place orders on the website

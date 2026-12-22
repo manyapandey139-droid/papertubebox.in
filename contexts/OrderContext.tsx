@@ -18,7 +18,17 @@ interface OrderContextType {
   refreshOrders: (includeAll?: boolean) => Promise<void>;
   addOrder: (order: Omit<Order, 'id' | 'createdAt'> & { id?: string }) => Order;
   updateOrderStatus: (id: string, status: Order['orderStatus']) => void;
-  updateBilty: (id: string, biltyNumber: string, transporterName: string) => void;
+  updateBilty: (
+    id: string,
+    biltyNumber: string,
+    transporterName: string,
+    extra?: {
+      shippingPartner?: string;
+      trackingUrl?: string;
+      dispatchAttachment?: string;
+      dispatchAttachmentName?: string;
+    }
+  ) => void;
   clearAllOrders: () => void;
   totalRevenue: number;
   totalOrdersCount: number;
@@ -160,19 +170,34 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     }).catch(() => {});
   };
 
-  const updateBilty = (id: string, biltyNumber: string, transporterName: string) => {
+  const updateBilty = (
+    id: string,
+    biltyNumber: string,
+    transporterName: string,
+    extra?: {
+      shippingPartner?: string;
+      trackingUrl?: string;
+      dispatchAttachment?: string;
+      dispatchAttachmentName?: string;
+    }
+  ) => {
     const target = orders.find((o) => o.id === id);
-    const nextStatus = (biltyNumber ? 'Dispatched (Bilty)' : target?.orderStatus || 'New Order') as Order['orderStatus'];
-    const updated = orders.map((o) =>
-      o.id === id
-        ? {
-            ...o,
-            biltyNumber,
-            transporterName,
-            orderStatus: nextStatus,
-          }
-        : o
+    const hasDispatchInfo = Boolean(
+      biltyNumber || extra?.shippingPartner || transporterName || extra?.dispatchAttachment
     );
+    const nextStatus = (
+      hasDispatchInfo ? 'Dispatched (Bilty)' : target?.orderStatus || 'New Order'
+    ) as Order['orderStatus'];
+    const patchFields = {
+      biltyNumber,
+      transporterName: extra?.shippingPartner || transporterName,
+      shippingPartner: extra?.shippingPartner || transporterName,
+      trackingUrl: extra?.trackingUrl,
+      dispatchAttachment: extra?.dispatchAttachment,
+      dispatchAttachmentName: extra?.dispatchAttachmentName,
+      orderStatus: nextStatus,
+    };
+    const updated = orders.map((o) => (o.id === id ? { ...o, ...patchFields } : o));
     saveLocalOrders(updated);
 
     fetch('/api/orders', {
@@ -180,7 +205,7 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         id,
-        updates: { biltyNumber, transporterName, orderStatus: nextStatus, fullOrder: target },
+        updates: { ...patchFields, fullOrder: target },
       }),
     }).catch(() => {});
   };
