@@ -11,27 +11,27 @@ import {
   Heart,
   Package,
   SlidersHorizontal,
+  Ban,
 } from 'lucide-react';
 import { useProducts } from '@/contexts/ProductContext';
 import { useRegion } from '@/contexts/RegionContext';
-import { useCart, MIN_ORDER_QUANTITY } from '@/contexts/CartContext';
+import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { QUANTITY_OPTIONS } from '@/data/products';
 
 export default function QuickStorefront() {
   const { products } = useProducts();
   const { isExport, customer, setIsLoginModalOpen, getPrice } = useRegion();
-  const { addToCart, buyNow } = useCart();
+  const { addToCart, buyNow, minOrderQty } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [qtyByProduct, setQtyByProduct] = useState<Record<string, number>>({});
 
-  const activeProducts = products.filter((p) => p.inStock !== false);
-  const categories = ['All', ...Array.from(new Set(activeProducts.map((p) => p.category)))];
+  const categories = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
 
-  const filtered = activeProducts.filter((p) => {
+  const filtered = products.filter((p) => {
     const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -43,7 +43,8 @@ export default function QuickStorefront() {
     return matchesCat && matchesSearch;
   });
 
-  const getProductQty = (id: string) => qtyByProduct[id] ?? 500;
+  const getProductQty = (id: string, defaultMoq: number) =>
+    qtyByProduct[id] ?? Math.max(1, defaultMoq || minOrderQty);
 
   return (
     <section id="shop" className="py-10 lg:py-14 bg-slate-50 border-b border-slate-200">
@@ -75,7 +76,7 @@ export default function QuickStorefront() {
               Shop Paper Tube Boxes
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
-              Select box size &amp; quantity, add to cart or buy immediately. Minimum order: <strong>{MIN_ORDER_QUANTITY} pcs</strong> &bull; <strong>18% GST</strong> applied at checkout.
+              Select box size &amp; quantity, add to cart or buy immediately. Minimum order: <strong>{minOrderQty} pcs</strong> &bull; <strong>18% GST</strong> applied at checkout.
             </p>
           </div>
 
@@ -131,14 +132,23 @@ export default function QuickStorefront() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((product) => {
             const activePrice = Number(getPrice(product.domesticPrice, product.exportPrice) || 0);
-            const qty = getProductQty(product.id);
+            const qty = getProductQty(product.id, product.moq);
             const inWishlist = isInWishlist(product.id);
             const lineEstimate = activePrice * qty;
+            const isOutOfStock = product.inStock === false;
+
+            const qtyValues = Array.from(
+              new Set([product.moq, ...QUANTITY_OPTIONS.map((o) => o.value)])
+            ).sort((a, b) => a - b);
 
             return (
               <div
                 key={product.id}
-                className="bg-white rounded-2xl border border-slate-200 hover:border-amber-500 shadow-sm hover:shadow-lg transition-all flex flex-col overflow-hidden group"
+                className={`bg-white rounded-2xl border shadow-sm transition-all flex flex-col overflow-hidden group ${
+                  isOutOfStock
+                    ? 'border-red-200 opacity-90'
+                    : 'border-slate-200 hover:border-amber-500 hover:shadow-lg'
+                }`}
               >
                 {/* Clean Image Area */}
                 <div className="relative w-full h-56 bg-slate-50 border-b border-slate-100">
@@ -146,15 +156,23 @@ export default function QuickStorefront() {
                     src={product.image}
                     alt={product.name}
                     fill
-                    className="object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+                    className={`object-contain p-3 transition-transform duration-300 ${
+                      isOutOfStock ? 'grayscale opacity-70' : 'group-hover:scale-105'
+                    }`}
                   />
 
-                  {/* Top-left discount/tag badge */}
+                  {/* Top-left discount/stock badge */}
                   <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    {product.badge && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
-                        {product.badge}
+                    {isOutOfStock ? (
+                      <span className="px-2.5 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                        OUT OF STOCK
                       </span>
+                    ) : (
+                      product.badge && (
+                        <span className="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                          {product.badge}
+                        </span>
+                      )
                     )}
                     <span className="px-2 py-0.5 rounded-md bg-white/95 text-slate-800 border border-slate-200 text-[10px] font-bold">
                       Min {product.moq} Pcs
@@ -183,8 +201,21 @@ export default function QuickStorefront() {
                 {/* Card Details & Direct Actions */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
-                      {product.category}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                        {product.category}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold ${
+                          isOutOfStock ? 'text-red-600' : 'text-emerald-700'
+                        }`}
+                      >
+                        {isOutOfStock
+                          ? 'Currently Out of Stock'
+                          : product.stockCount !== undefined
+                          ? `${product.stockCount.toLocaleString('en-IN')} pcs in stock`
+                          : 'In Stock'}
+                      </span>
                     </div>
                     <h3 className="text-base font-black text-slate-950 leading-snug">
                       {product.name}
@@ -215,7 +246,6 @@ export default function QuickStorefront() {
                       </span>
                     </div>
 
-                    {/* Show Export Finish Breakdown snippet when in Export mode */}
                     {isExport && product.exportBreakdown && (
                       <div className="mt-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 text-[10px] text-blue-950 space-y-0.5">
                         <div className="font-bold">Export Finish Options ({product.diameter}):</div>
@@ -250,6 +280,7 @@ export default function QuickStorefront() {
                         Order Qty:
                       </label>
                       <select
+                        disabled={isOutOfStock}
                         value={qty}
                         onChange={(e) =>
                           setQtyByProduct((prev) => ({
@@ -257,11 +288,11 @@ export default function QuickStorefront() {
                             [product.id]: Number(e.target.value),
                           }))
                         }
-                        className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-600 cursor-pointer"
+                        className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-600 cursor-pointer disabled:opacity-50"
                       >
-                        {QUANTITY_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.value.toLocaleString('en-IN')} Pcs
+                        {qtyValues.map((val) => (
+                          <option key={val} value={val}>
+                            {val.toLocaleString('en-IN')} Pcs
                           </option>
                         ))}
                       </select>
@@ -270,45 +301,52 @@ export default function QuickStorefront() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        onClick={() =>
-                          addToCart({
-                            id: product.id,
-                            name: product.name,
-                            size: `${product.diameter} x ${product.height}`,
-                            quantity: qty,
-                            unitPrice: activePrice,
-                            image: product.image,
-                            finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
-                            lid: product.lid,
-                          })
-                        }
-                        className="py-2.5 px-3 rounded-xl font-bold text-xs text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                      >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>+ Add to Cart</span>
-                      </button>
+                    {isOutOfStock ? (
+                      <div className="w-full py-2.5 px-3 rounded-xl font-bold text-xs text-red-700 bg-red-50 border border-red-200 flex items-center justify-center gap-1.5">
+                        <Ban className="w-3.5 h-3.5" />
+                        <span>Out of Stock — Check Back Soon</span>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          onClick={() =>
+                            addToCart({
+                              id: product.id,
+                              name: product.name,
+                              size: `${product.diameter} x ${product.height}`,
+                              quantity: qty,
+                              unitPrice: activePrice,
+                              image: product.image,
+                              finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                              lid: product.lid,
+                            })
+                          }
+                          className="py-2.5 px-3 rounded-xl font-bold text-xs text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <span>+ Add to Cart</span>
+                        </button>
 
-                      <button
-                        onClick={() =>
-                          buyNow({
-                            id: product.id,
-                            name: product.name,
-                            size: `${product.diameter} x ${product.height}`,
-                            quantity: qty,
-                            unitPrice: activePrice,
-                            image: product.image,
-                            finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
-                            lid: product.lid,
-                          })
-                        }
-                        className="py-2.5 px-3 rounded-xl font-black text-xs text-white bg-amber-600 hover:bg-amber-700 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                      >
-                        <Zap className="w-3.5 h-3.5" />
-                        <span>Buy Now</span>
-                      </button>
-                    </div>
+                        <button
+                          onClick={() =>
+                            buyNow({
+                              id: product.id,
+                              name: product.name,
+                              size: `${product.diameter} x ${product.height}`,
+                              quantity: qty,
+                              unitPrice: activePrice,
+                              image: product.image,
+                              finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                              lid: product.lid,
+                            })
+                          }
+                          className="py-2.5 px-3 rounded-xl font-black text-xs text-white bg-amber-600 hover:bg-amber-700 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <Zap className="w-3.5 h-3.5" />
+                          <span>Buy Now</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

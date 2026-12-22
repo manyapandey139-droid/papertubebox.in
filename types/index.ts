@@ -35,6 +35,7 @@ export interface ShopProduct {
   lid: string;
   foodGrade: boolean;
   inStock: boolean;
+  stockCount?: number;
   badge?: string;
   exportBreakdown?: {
     plain: number;

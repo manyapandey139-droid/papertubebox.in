@@ -33,7 +33,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoriesDropdownOpen, setCategoriesDropdownOpen] = useState(false);
 
-  const { items, itemCount, setIsCartOpen } = useCart();
+  const { items, itemCount, setIsCartOpen, minOrderQty } = useCart();
   const { wishlistCount, setIsWishlistOpen } = useWishlist();
   const { customer, isExport, setIsLoginModalOpen } = useRegion();
 
@@ -58,7 +58,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
             </span>
             <span className="hidden md:inline-flex items-center gap-1 text-slate-300 text-xs">
               <MapPin className="w-3 h-3 text-amber-400" />
-              Kanpur Direct Plant &bull; Min Order: 500 Pcs &bull; +18% GST
+              Kanpur Direct Plant &bull; Min Order: {minOrderQty} Pcs &bull; +18% GST
             </span>
           </div>
 
@@ -227,6 +227,13 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               >
                 Contact
               </Link>
+
+              <Link
+                href="/track-order"
+                className="px-3 py-2 rounded-xl hover:text-amber-700 hover:bg-slate-100 transition-colors font-bold text-emerald-700"
+              >
+                Track Order
+              </Link>
             </div>
 
             {/* Desktop Action Buttons: Wishlist, Cart, Quick Quote */}
@@ -316,6 +323,9 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               </Link>
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100">
                 Contact &amp; Logistics
+              </Link>
+              <Link href="/track-order" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100 text-emerald-700 font-bold">
+                Track Order Status &amp; Bill
               </Link>
               <Link href="/terms" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-slate-100 text-amber-800 font-bold">
                 Terms &amp; Conditions

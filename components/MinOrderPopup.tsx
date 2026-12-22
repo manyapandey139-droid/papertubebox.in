@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { AlertTriangle, X, Package, ShoppingBag } from 'lucide-react';
-import { useCart, MIN_ORDER_QUANTITY } from '@/contexts/CartContext';
+import { useCart } from '@/contexts/CartContext';
 
 export default function MinOrderPopup() {
-  const { minOrderAlert, closeMinOrderAlert, setIsCartOpen } = useCart();
+  const { minOrderAlert, closeMinOrderAlert, setIsCartOpen, minOrderQty } = useCart();
 
   if (!minOrderAlert.open) return null;
 
@@ -29,11 +29,11 @@ export default function MinOrderPopup() {
             Order Quantity Restriction
           </span>
           <h3 className="text-xl font-black text-slate-950">
-            Minimum Order Quantity: {MIN_ORDER_QUANTITY} Pcs
+            Minimum Order Quantity: {minOrderQty} Pcs
           </h3>
           <p className="text-sm text-slate-600 leading-relaxed">
             {minOrderAlert.message ||
-              `Orders below ${MIN_ORDER_QUANTITY} pieces cannot be placed. Please select at least ${MIN_ORDER_QUANTITY} pieces to proceed with your order.`}
+              `Orders below ${minOrderQty} pieces cannot be placed. Please select at least ${minOrderQty} pieces to proceed with your order.`}
           </p>
         </div>
 
@@ -43,7 +43,7 @@ export default function MinOrderPopup() {
             Current Selected Quantity:
           </span>
           <span className="font-black text-red-600 text-sm">
-            {minOrderAlert.currentPieces} / {MIN_ORDER_QUANTITY} Pcs Min
+            {minOrderAlert.currentPieces} / {minOrderQty} Pcs Min
           </span>
         </div>
 

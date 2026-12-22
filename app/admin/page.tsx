@@ -31,9 +31,11 @@ import {
   Users,
   Upload,
   Zap,
+  RefreshCw,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
+import { useCart } from '@/contexts/CartContext';
 import { Order } from '@/data/initialOrders';
 import { ShopProduct } from '@/types';
 import InvoiceBillModal from '@/components/InvoiceBillModal';
@@ -84,6 +86,10 @@ export default function AdminDashboardPage() {
 
   const {
     orders,
+    isSyncing,
+    includeAllRazorpay,
+    setIncludeAllRazorpay,
+    refreshOrders,
     totalRevenue,
     totalOrdersCount,
     totalPiecesCount,
@@ -94,6 +100,7 @@ export default function AdminDashboardPage() {
   } = useOrders();
 
   const { products, addProduct, updateProduct, deleteProduct, resetProducts } = useProducts();
+  const { minOrderQty, updateMinOrderQty } = useCart();
 
   // Order filters & modals
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
@@ -101,13 +108,28 @@ export default function AdminDashboardPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [billOrder, setBillOrder] = useState<Order | null>(null);
 
+  // Flexible MOQ Settings state
+  const [moqDraft, setMoqDraft] = useState<number>(500);
+  const [moqSavedMsg, setMoqSavedMsg] = useState(false);
+
   // Product Manager state
   const [productSearch, setProductSearch] = useState('');
   const [quickEditId, setQuickEditId] = useState<string | null>(null);
-  const [quickForm, setQuickForm] = useState({ domesticPrice: 0, exportPrice: 0, comparePrice: 0, moq: 500 });
+  const [quickForm, setQuickForm] = useState({
+    domesticPrice: 0,
+    exportPrice: 0,
+    comparePrice: 0,
+    moq: 500,
+    inStock: true,
+    stockCount: 0,
+  });
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [productForm, setProductForm] = useState<Omit<ShopProduct, 'id' | 'slug'>>(EMPTY_PRODUCT_FORM);
+
+  useEffect(() => {
+    setMoqDraft(minOrderQty);
+  }, [minOrderQty]);
 
   useEffect(() => {
     try {
@@ -316,6 +338,7 @@ export default function AdminDashboardPage() {
       lid: prod.lid,
       foodGrade: prod.foodGrade,
       inStock: prod.inStock,
+      stockCount: prod.stockCount,
       badge: prod.badge || '',
       exportBreakdown: prod.exportBreakdown,
     });
@@ -328,10 +351,14 @@ export default function AdminDashboardPage() {
 
     const cleanForm = {
       ...productForm,
-      moq: Math.max(500, Number(productForm.moq) || 500),
+      moq: Math.max(1, Number(productForm.moq) || 1),
       domesticPrice: Number(productForm.domesticPrice) || 10,
       exportPrice: Number(productForm.exportPrice) || 14,
       comparePrice: Number(productForm.comparePrice) || Number(productForm.domesticPrice),
+      stockCount:
+        productForm.stockCount !== undefined && String(productForm.stockCount) !== ''
+          ? Math.max(0, Number(productForm.stockCount))
+          : undefined,
       gallery: productForm.image ? [productForm.image] : ['/images/spec-100g-powder-box.jpg'],
     };
 
@@ -477,6 +504,27 @@ export default function AdminDashboardPage() {
 
           <div className="flex items-center gap-2">
             <button
+              onClick={() => {
+                setActiveTab('products');
+                openAddProductModal();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Product</span>
+            </button>
+
+            <button
+              onClick={() => refreshOrders()}
+              disabled={isSyncing}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer disabled:opacity-60"
+              title="Sync live orders from Razorpay & server"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+              <span className="hidden md:inline">{isSyncing ? 'Syncing...' : 'Sync Orders'}</span>
+            </button>
+
+            <button
               onClick={handleExportCSV}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
             >
@@ -569,6 +617,66 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
+        {/* Flexible Storewide MOQ Control Bar */}
+        <div className="bg-white rounded-2xl border border-amber-300 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+                Flexible MOQ Control
+              </span>
+              <span className="text-xs font-bold text-slate-900">
+                Active Checkout Minimum Order: <strong className="text-amber-700">{minOrderQty} Pcs</strong>
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Adjust the minimum pieces required for online checkout anytime (orders below this quantity show the restriction popup).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {[1, 100, 250, 500, 1000, 2500].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  setMoqDraft(preset);
+                  updateMinOrderQty(preset);
+                  setMoqSavedMsg(true);
+                  setTimeout(() => setMoqSavedMsg(false), 2000);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                  minOrderQty === preset
+                    ? 'bg-amber-600 text-white border-amber-600'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-400'
+                }`}
+              >
+                {preset} Pcs
+              </button>
+            ))}
+
+            <div className="flex items-center gap-1.5 ml-1">
+              <input
+                type="number"
+                min={1}
+                value={moqDraft}
+                onChange={(e) => setMoqDraft(Math.max(1, Number(e.target.value) || 1))}
+                className="w-20 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-900"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  updateMinOrderQty(moqDraft);
+                  setMoqSavedMsg(true);
+                  setTimeout(() => setMoqSavedMsg(false), 2000);
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+              >
+                {moqSavedMsg ? 'Saved!' : 'Set MOQ'}
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* ==================== TAB 1: ORDERS & CUSTOMER INFO FIRST ==================== */}
         {activeTab === 'orders' && (
           <div className="space-y-6">
@@ -626,6 +734,16 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                  <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-300 text-[11px] font-bold text-slate-700 cursor-pointer hover:border-amber-500">
+                    <input
+                      type="checkbox"
+                      checked={includeAllRazorpay}
+                      onChange={(e) => setIncludeAllRazorpay(e.target.checked)}
+                      className="w-3.5 h-3.5 accent-amber-600"
+                    />
+                    <span>Show All Razorpay Payments</span>
+                  </label>
+
                   <div className="relative">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -834,10 +952,10 @@ export default function AdminDashboardPage() {
                             <td className="py-4 px-4 align-top text-center space-y-1.5">
                               <button
                                 onClick={() => setBillOrder(order)}
-                                className="w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1 cursor-pointer"
+                                className="w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1 cursor-pointer shadow-sm"
                               >
                                 <Printer className="w-3 h-3" />
-                                <span>Tax Bill</span>
+                                <span>Print Bill</span>
                               </button>
                               <button
                                 onClick={() => setSelectedOrder(order)}
@@ -958,13 +1076,18 @@ export default function AdminDashboardPage() {
                               {prod.badge}
                             </span>
                           )}
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                              prod.inStock ? 'bg-blue-50 text-blue-700' : 'bg-red-50 text-red-700'
+                          <button
+                            type="button"
+                            onClick={() => updateProduct(prod.id, { inStock: !prod.inStock })}
+                            className={`px-2.5 py-0.5 rounded-md text-[10px] font-black cursor-pointer border transition-colors ${
+                              prod.inStock
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                                : 'bg-red-600 text-white border-red-700 hover:bg-red-700'
                             }`}
+                            title="Click to toggle In Stock / Out of Stock"
                           >
-                            {prod.inStock ? 'Active' : 'Hidden'}
-                          </span>
+                            {prod.inStock ? 'In Stock (Toggle)' : 'Out of Stock (Toggle)'}
+                          </button>
                         </div>
                         <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold">
                           Min {prod.moq}
@@ -1019,14 +1142,38 @@ export default function AdminDashboardPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold text-slate-700">Min Qty</label>
+                                <label className="block text-[10px] font-bold text-slate-700">Min Qty (Flexible)</label>
                                 <input
                                   type="number"
-                                  min={500}
-                                  step={100}
+                                  min={1}
                                   value={quickForm.moq}
                                   onChange={(e) =>
-                                    setQuickForm({ ...quickForm, moq: Math.max(500, Number(e.target.value)) })
+                                    setQuickForm({ ...quickForm, moq: Math.max(1, Number(e.target.value) || 1) })
+                                  }
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-700">Stock Status</label>
+                                <select
+                                  value={quickForm.inStock ? 'in' : 'out'}
+                                  onChange={(e) =>
+                                    setQuickForm({ ...quickForm, inStock: e.target.value === 'in' })
+                                  }
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
+                                >
+                                  <option value="in">In Stock</option>
+                                  <option value="out">Out of Stock</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-700">Stock Units</label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={quickForm.stockCount}
+                                  onChange={(e) =>
+                                    setQuickForm({ ...quickForm, stockCount: Math.max(0, Number(e.target.value) || 0) })
                                   }
                                   className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold"
                                 />
@@ -1035,7 +1182,14 @@ export default function AdminDashboardPage() {
                             <div className="flex gap-2">
                               <button
                                 onClick={() => {
-                                  updateProduct(prod.id, quickForm);
+                                  updateProduct(prod.id, {
+                                    domesticPrice: quickForm.domesticPrice,
+                                    exportPrice: quickForm.exportPrice,
+                                    comparePrice: quickForm.comparePrice,
+                                    moq: quickForm.moq,
+                                    inStock: quickForm.inStock,
+                                    stockCount: quickForm.stockCount > 0 ? quickForm.stockCount : undefined,
+                                  });
                                   setQuickEditId(null);
                                 }}
                                 className="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
@@ -1082,6 +1236,8 @@ export default function AdminDashboardPage() {
                             exportPrice: prod.exportPrice,
                             comparePrice: prod.comparePrice || prod.domesticPrice,
                             moq: prod.moq,
+                            inStock: prod.inStock,
+                            stockCount: prod.stockCount || 0,
                           });
                         }}
                         className="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
@@ -1288,15 +1444,14 @@ export default function AdminDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Min Qty (500+)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Min Qty (MOQ)</label>
                   <input
                     type="number"
                     required
-                    min={500}
-                    step={100}
+                    min={1}
                     value={productForm.moq}
                     onChange={(e) =>
-                      setProductForm({ ...productForm, moq: Math.max(500, Number(e.target.value)) })
+                      setProductForm({ ...productForm, moq: Math.max(1, Number(e.target.value) || 1) })
                     }
                     className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900"
                   />
@@ -1381,8 +1536,8 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              {/* Checkboxes */}
-              <div className="flex flex-wrap gap-6 pt-1">
+              {/* Checkboxes & Stock Options */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 items-center">
                 <label className="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1398,10 +1553,29 @@ export default function AdminDashboardPage() {
                     type="checkbox"
                     checked={productForm.inStock}
                     onChange={(e) => setProductForm({ ...productForm, inStock: e.target.checked })}
-                    className="w-4 h-4 accent-indigo-600"
+                    className="w-4 h-4 accent-emerald-600"
                   />
-                  <span>Visible on Storefront (In Stock)</span>
+                  <span>In Stock (Available to Order)</span>
                 </label>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                    Stock Count (Optional Pcs)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="e.g. 50000"
+                    value={productForm.stockCount ?? ''}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        stockCount: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value)),
+                      })
+                    }
+                    className="w-full border border-slate-300 rounded-xl px-3 py-1.5 font-bold"
+                  />
+                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">

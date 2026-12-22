@@ -24,6 +24,8 @@ interface MinOrderAlertState {
 
 interface CartContextType {
   items: CartItem[];
+  minOrderQty: number;
+  updateMinOrderQty: (qty: number) => void;
   addToCart: (item: CartItem, openDrawer?: boolean) => void;
   buyNow: (item: CartItem) => void;
   removeFromCart: (id: string) => void;
@@ -45,8 +47,11 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const SETTINGS_KEY = 'ptb_store_settings_v1';
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [minOrderQty, setMinOrderQty] = useState<number>(MIN_ORDER_QUANTITY);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [minOrderAlert, setMinOrderAlert] = useState<MinOrderAlertState>({
@@ -59,6 +64,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem('ptb_cart');
       if (saved) setItems(JSON.parse(saved));
+
+      const savedSettings = localStorage.getItem(SETTINGS_KEY);
+      if (savedSettings) {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed?.minOrderQuantity >= 1) {
+          setMinOrderQty(Number(parsed.minOrderQuantity));
+        }
+      }
+
+      fetch('/api/settings', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data.minOrderQuantity === 'number' && data.minOrderQuantity >= 1) {
+            setMinOrderQty(data.minOrderQuantity);
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ minOrderQuantity: data.minOrderQuantity }));
+          }
+        })
+        .catch(() => {});
     } catch {
       // ignore
     }
@@ -72,13 +95,28 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items]);
 
+  const updateMinOrderQty = (qty: number) => {
+    const cleanQty = Math.max(1, Math.round(Number(qty) || 1));
+    setMinOrderQty(cleanQty);
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ minOrderQuantity: cleanQty }));
+    } catch {
+      // ignore
+    }
+    fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minOrderQuantity: cleanQty }),
+    }).catch(() => {});
+  };
+
   const triggerMinOrderAlert = (pieces: number, customMsg?: string) => {
     setMinOrderAlert({
       open: true,
       currentPieces: pieces,
       message:
         customMsg ||
-        `Minimum order quantity is ${MIN_ORDER_QUANTITY} pieces. Orders below ${MIN_ORDER_QUANTITY} pieces cannot be placed (you currently selected ${pieces} pcs).`,
+        `Minimum order quantity is ${minOrderQty} pieces. Orders below ${minOrderQty} pieces cannot be placed (you currently selected ${pieces} pcs).`,
     });
   };
 
@@ -104,7 +142,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const buyNow = (newItem: CartItem) => {
-    if (newItem.quantity < MIN_ORDER_QUANTITY) {
+    if (newItem.quantity < minOrderQty) {
       triggerMinOrderAlert(newItem.quantity);
       return;
     }
@@ -113,7 +151,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         return prev.map((i) =>
           i.id === newItem.id
-            ? { ...i, quantity: Math.max(MIN_ORDER_QUANTITY, newItem.quantity), unitPrice: newItem.unitPrice }
+            ? { ...i, quantity: Math.max(minOrderQty, newItem.quantity), unitPrice: newItem.unitPrice }
             : i
         );
       }
@@ -143,7 +181,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
   const attemptCheckout = (): boolean => {
-    if (itemCount < MIN_ORDER_QUANTITY) {
+    if (itemCount < minOrderQty) {
       triggerMinOrderAlert(itemCount);
       return false;
     }
@@ -156,6 +194,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        minOrderQty,
+        updateMinOrderQty,
         addToCart,
         buyNow,
         removeFromCart,

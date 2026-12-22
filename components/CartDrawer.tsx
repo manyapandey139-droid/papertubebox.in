@@ -12,12 +12,13 @@ import {
   CreditCard,
   AlertTriangle,
 } from 'lucide-react';
-import { useCart, MIN_ORDER_QUANTITY, GST_RATE_PERCENT } from '@/contexts/CartContext';
+import { useCart, GST_RATE_PERCENT } from '@/contexts/CartContext';
 import { COMPANY_INFO } from '@/data/products';
 
 export default function CartDrawer() {
   const {
     items,
+    minOrderQty,
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
@@ -32,7 +33,7 @@ export default function CartDrawer() {
   if (!isCartOpen) return null;
 
   const totalPieces = items.reduce((sum, i) => sum + i.quantity, 0);
-  const belowMinOrder = totalPieces < MIN_ORDER_QUANTITY;
+  const belowMinOrder = totalPieces < minOrderQty;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -69,7 +70,7 @@ export default function CartDrawer() {
                 <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto" />
                 <h4 className="font-bold text-base text-slate-800">Your cart is empty</h4>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                  Add paper tube boxes from our catalog (Min {MIN_ORDER_QUANTITY} pcs per order) to view instant pricing with 18% GST and place your order online.
+                  Add paper tube boxes from our catalog (Min {minOrderQty} pcs per order) to view instant pricing with 18% GST and place your order online.
                 </p>
                 <button
                   onClick={() => setIsCartOpen(false)}
@@ -152,7 +153,7 @@ export default function CartDrawer() {
                 <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] flex items-center gap-2 font-semibold">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>
-                    Minimum order is {MIN_ORDER_QUANTITY} pcs. Add {(MIN_ORDER_QUANTITY - totalPieces).toLocaleString('en-IN')} more pcs to place order.
+                    Minimum order is {minOrderQty} pcs. Add {(minOrderQty - totalPieces).toLocaleString('en-IN')} more pcs to place order.
                   </span>
                 </div>
               )}

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { COMPANY_INFO } from '@/data/products';
-import { useCart, MIN_ORDER_QUANTITY, GST_RATE_PERCENT } from '@/contexts/CartContext';
+import { useCart, GST_RATE_PERCENT } from '@/contexts/CartContext';
 import { useOrders } from '@/contexts/OrderContext';
 import { useRegion, COUNTRY_CODES } from '@/contexts/RegionContext';
 import { Order } from '@/data/initialOrders';
@@ -44,6 +44,7 @@ const loadRazorpaySDK = (): Promise<boolean> => {
 export default function RazorpayModal() {
   const {
     items,
+    minOrderQty,
     subtotal,
     gstAmount,
     grandTotal,
@@ -102,7 +103,7 @@ export default function RazorpayModal() {
     e.preventDefault();
     setErrorMessage('');
 
-    if (totalPieces < MIN_ORDER_QUANTITY) {
+    if (totalPieces < minOrderQty) {
       triggerMinOrderAlert(totalPieces);
       return;
     }
@@ -165,19 +166,34 @@ Please confirm dispatch schedule.`;
         const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_live_TniNbd9ZrWTk6u';
 
         let serverOrderId: string | undefined;
-        const tempRef = `PTB-${Math.floor(1000 + Math.random() * 9000)}`;
+        const generatedOrderId = `PTB-${Math.floor(1000 + Math.random() * 9000)}`;
+        const compactItems = items
+          .map((it) => `${it.name.slice(0, 40)} (${it.quantity} pcs)`)
+          .join(', ')
+          .slice(0, 240);
+
         try {
           const apiRes = await fetch('/api/razorpay/create-order', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               amount: grandTotal,
-              receipt: `rcpt_${tempRef}`,
+              receipt: `rcpt_${generatedOrderId}`,
               notes: {
-                customer: formData.name,
-                phone: `${formData.countryCode} ${formData.phone}`,
+                orderId: generatedOrderId,
                 company: 'Paper Tube Boxes',
-                gstAmount: String(gstAmount),
+                customer: formData.name.slice(0, 120),
+                phone: `${formData.countryCode} ${formData.phone}`.slice(0, 40),
+                email: (formData.email || '').slice(0, 120),
+                address: formData.address.slice(0, 200),
+                city: formData.city.slice(0, 60),
+                state: formData.state.slice(0, 60),
+                pincode: formData.pincode.slice(0, 20),
+                gstin: (formData.gstin || '').slice(0, 30),
+                itemsSummary: compactItems,
+                subtotal: String(subtotal),
+                gst: String(gstAmount),
+                pieces: String(totalPieces),
               },
             }),
           });
@@ -195,11 +211,12 @@ Please confirm dispatch schedule.`;
           amount: Math.round(grandTotal * 100),
           currency: 'INR',
           name: 'Paper Tube Boxes',
-          description: `Packaging Order (Incl. 18% GST)`,
+          description: `Packaging Order #${generatedOrderId} (Incl. 18% GST)`,
           image: '/images/logo-ptb.jpg',
           order_id: serverOrderId,
           handler: function (response: any) {
             const createdOrder = addOrder({
+              id: generatedOrderId,
               customerName: formData.name,
               countryCode: formData.countryCode,
               phone: formData.phone,
@@ -354,7 +371,7 @@ Please confirm dispatch schedule.`;
                     <span className="text-amber-700 text-xl">₹{grandTotal.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    * Official Tax Invoice / Bill is generated immediately after order confirmation. Minimum order quantity: {MIN_ORDER_QUANTITY} pcs.
+                    * Official Tax Invoice / Bill is generated immediately after order confirmation. Minimum order quantity: {minOrderQty} pcs.
                   </div>
                 </div>
 
@@ -618,6 +635,16 @@ Please confirm dispatch schedule.`;
                     <Printer className="w-4 h-4" />
                     <span>View &amp; Print Full GST Bill</span>
                   </button>
+                  <Link
+                    href="/track-order"
+                    onClick={() => {
+                      setIsCheckoutOpen(false);
+                      setPlacedOrder(null);
+                    }}
+                    className="py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center"
+                  >
+                    Track Order Status
+                  </Link>
                   <button
                     onClick={() => {
                       setIsCheckoutOpen(false);

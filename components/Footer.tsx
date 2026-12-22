@@ -138,6 +138,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/track-order" className="hover:text-amber-400 transition-colors font-semibold text-emerald-400">
+                  Track Order Status &amp; Bill
+                </Link>
+              </li>
+              <li>
                 <Link href="/terms" className="hover:text-amber-400 transition-colors font-medium text-amber-300">
                   Terms &amp; Conditions (11 Rules)
                 </Link>

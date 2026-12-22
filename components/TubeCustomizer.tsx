@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { COMPANY_INFO, QUANTITY_OPTIONS } from '@/data/products';
-import { useCart, MIN_ORDER_QUANTITY, GST_RATE_PERCENT } from '@/contexts/CartContext';
+import { useCart, GST_RATE_PERCENT } from '@/contexts/CartContext';
 import { useRegion } from '@/contexts/RegionContext';
 
 const DIAMETER_OPTIONS = [
@@ -55,7 +55,7 @@ export default function TubeCustomizer() {
   const [selectedQtyIdx, setSelectedQtyIdx] = useState(4); // Default to 500 Pcs
   const [customBrandName, setCustomBrandName] = useState('');
 
-  const { addToCart, buyNow, triggerMinOrderAlert } = useCart();
+  const { addToCart, buyNow, triggerMinOrderAlert, minOrderQty } = useCart();
   const { isExport } = useRegion();
   const quantity = QUANTITY_OPTIONS[selectedQtyIdx].value;
 
@@ -108,7 +108,7 @@ export default function TubeCustomizer() {
   };
 
   const handleBuyNowCustom = () => {
-    if (quantity < MIN_ORDER_QUANTITY) {
+    if (quantity < minOrderQty) {
       triggerMinOrderAlert(quantity);
       return;
     }
@@ -488,7 +488,7 @@ Please confirm proforma invoice & dispatch schedule.`;
                 <a
                   href={whatsappInquiryUrl}
                   onClick={(e) => {
-                    if (quantity < MIN_ORDER_QUANTITY) {
+                    if (quantity < minOrderQty) {
                       e.preventDefault();
                       triggerMinOrderAlert(quantity);
                     }

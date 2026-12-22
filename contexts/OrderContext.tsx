@@ -1,18 +1,22 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Order, INITIAL_ORDERS } from '@/data/initialOrders';
 
 interface MonthlyIncomeSummary {
-  monthKey: string; // e.g. "2026-12"
-  monthLabel: string; // e.g. "December 2026"
+  monthKey: string;
+  monthLabel: string;
   orderCount: number;
   totalIncome: number;
 }
 
 interface OrderContextType {
   orders: Order[];
-  addOrder: (order: Omit<Order, 'id' | 'createdAt'>) => Order;
+  isSyncing: boolean;
+  includeAllRazorpay: boolean;
+  setIncludeAllRazorpay: (val: boolean) => void;
+  refreshOrders: (includeAll?: boolean) => Promise<void>;
+  addOrder: (order: Omit<Order, 'id' | 'createdAt'> & { id?: string }) => Order;
   updateOrderStatus: (id: string, status: Order['orderStatus']) => void;
   updateBilty: (id: string, biltyNumber: string, transporterName: string) => void;
   clearAllOrders: () => void;
@@ -25,29 +29,47 @@ interface OrderContextType {
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
 
+function mergeUniqueOrders(primary: Order[], secondary: Order[]): Order[] {
+  const result = [...primary];
+  for (const item of secondary) {
+    const exists = result.some(
+      (existing) =>
+        existing.id === item.id ||
+        (item.razorpayPaymentId && existing.razorpayPaymentId === item.razorpayPaymentId)
+    );
+    if (!exists) {
+      result.push(item);
+    }
+  }
+  return result.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+}
+
+function readLegacyLocalOrders(): Order[] {
+  const keys = ['ptb_orders_live', 'shamshad_orders_live', 'shamshad_orders'];
+  let combined: Order[] = [];
+  for (const k of keys) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          combined = mergeUniqueOrders(combined, parsed);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return combined;
+}
+
 export function OrderProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [currentMonthKey, setCurrentMonthKey] = useState('2026-12');
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [includeAllRazorpay, setIncludeAllRazorpay] = useState(false);
 
-  useEffect(() => {
-    try {
-      const now = new Date();
-      setCurrentMonthKey(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
-
-      const saved = localStorage.getItem('ptb_orders_live');
-      if (saved) {
-        setOrders(JSON.parse(saved));
-      } else {
-        localStorage.removeItem('ptb_orders');
-        setOrders(INITIAL_ORDERS);
-        localStorage.setItem('ptb_orders_live', JSON.stringify(INITIAL_ORDERS));
-      }
-    } catch {
-      setOrders(INITIAL_ORDERS);
-    }
-  }, []);
-
-  const saveOrders = (updated: Order[]) => {
+  const saveLocalOrders = (updated: Order[]) => {
     setOrders(updated);
     try {
       localStorage.setItem('ptb_orders_live', JSON.stringify(updated));
@@ -56,9 +78,49 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const addOrder = (orderData: Omit<Order, 'id' | 'createdAt'>): Order => {
+  const refreshOrders = useCallback(async (overrideIncludeAll?: boolean) => {
+    setIsSyncing(true);
+    try {
+      const useAll = overrideIncludeAll !== undefined ? overrideIncludeAll : includeAllRazorpay;
+      const localExisting = readLegacyLocalOrders();
+
+      const res = await fetch(`/api/orders?includeAll=${useAll ? '1' : '0'}`, {
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const serverOrders: Order[] = Array.isArray(data.orders) ? data.orders : [];
+        // Combine local orders + server/Razorpay orders
+        const merged = mergeUniqueOrders(localExisting, serverOrders);
+        saveLocalOrders(merged);
+      } else {
+        saveLocalOrders(localExisting);
+      }
+    } catch {
+      const localExisting = readLegacyLocalOrders();
+      saveLocalOrders(localExisting.length > 0 ? localExisting : INITIAL_ORDERS);
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [includeAllRazorpay]);
+
+  useEffect(() => {
+    try {
+      const now = new Date();
+      setCurrentMonthKey(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+      const initialLocal = readLegacyLocalOrders();
+      if (initialLocal.length > 0) {
+        setOrders(initialLocal);
+      }
+    } catch {
+      // ignore
+    }
+    refreshOrders(includeAllRazorpay);
+  }, [includeAllRazorpay, refreshOrders]);
+
+  const addOrder = (orderData: Omit<Order, 'id' | 'createdAt'> & { id?: string }): Order => {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const newId = `PTB-${randomNum}`;
+    const newId = orderData.id || `PTB-${randomNum}`;
     const now = new Date();
     const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
       now.getDate()
@@ -70,41 +132,70 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
       createdAt: formattedDate,
     };
 
-    const updated = [newOrder, ...orders];
-    saveOrders(updated);
+    const updated = mergeUniqueOrders([newOrder], orders);
+    saveLocalOrders(updated);
+
+    // Persist to server API asynchronously
+    fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newOrder),
+    }).catch(() => {});
+
     return newOrder;
   };
 
   const updateOrderStatus = (id: string, status: Order['orderStatus']) => {
+    const target = orders.find((o) => o.id === id);
     const updated = orders.map((o) => (o.id === id ? { ...o, orderStatus: status } : o));
-    saveOrders(updated);
+    saveLocalOrders(updated);
+
+    fetch('/api/orders', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id,
+        updates: { orderStatus: status, fullOrder: target },
+      }),
+    }).catch(() => {});
   };
 
   const updateBilty = (id: string, biltyNumber: string, transporterName: string) => {
+    const target = orders.find((o) => o.id === id);
+    const nextStatus = (biltyNumber ? 'Dispatched (Bilty)' : target?.orderStatus || 'New Order') as Order['orderStatus'];
     const updated = orders.map((o) =>
       o.id === id
         ? {
             ...o,
             biltyNumber,
             transporterName,
-            orderStatus: (biltyNumber ? 'Dispatched (Bilty)' : o.orderStatus) as Order['orderStatus'],
+            orderStatus: nextStatus,
           }
         : o
     );
-    saveOrders(updated);
+    saveLocalOrders(updated);
+
+    fetch('/api/orders', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id,
+        updates: { biltyNumber, transporterName, orderStatus: nextStatus, fullOrder: target },
+      }),
+    }).catch(() => {});
   };
 
   const clearAllOrders = () => {
-    saveOrders([]);
+    saveLocalOrders([]);
   };
 
-  const totalRevenue = orders.reduce((sum, o) => sum + o.totalAmount, 0);
+  const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
   const totalOrdersCount = orders.length;
-  const totalPiecesCount = orders.reduce((sum, o) => sum + o.totalPieces, 0);
+  const totalPiecesCount = orders.reduce((sum, o) => sum + Number(o.totalPieces || 0), 0);
 
   const currentMonthRevenue = orders
     .filter((o) => (o.createdAt || '').startsWith(currentMonthKey))
-    .reduce((sum, o) => sum + o.totalAmount, 0);
+    .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
 
   const monthMap = new Map<string, { count: number; income: number }>();
   orders.forEach((o) => {
@@ -112,7 +203,7 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     const key = dStr.slice(0, 7) || currentMonthKey;
     const existing = monthMap.get(key) || { count: 0, income: 0 };
     existing.count += 1;
-    existing.income += o.totalAmount;
+    existing.income += Number(o.totalAmount || 0);
     monthMap.set(key, existing);
   });
 
@@ -139,6 +230,10 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     <OrderContext.Provider
       value={{
         orders,
+        isSyncing,
+        includeAllRazorpay,
+        setIncludeAllRazorpay,
+        refreshOrders,
         addOrder,
         updateOrderStatus,
         updateBilty,

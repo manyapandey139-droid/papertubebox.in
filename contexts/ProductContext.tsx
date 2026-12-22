@@ -14,11 +14,11 @@ interface ProductContextType {
 
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'ptb_products_catalog_v2';
+const STORAGE_KEY = 'ptb_products_catalog_v3';
 
 function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx: number): ShopProduct {
   const domestic = Number(p.domesticPrice ?? p.price ?? p.rate ?? 15) || 15;
-  const exportVal = Number(p.exportPrice ?? p.exportRate ?? domestic * 1.5) || domestic;
+  const exportVal = Number(p.exportPrice ?? p.exportRate ?? Math.round(domestic * 1.5)) || domestic;
   return {
     id: String(p.id || `prod-${Date.now()}-${idx}`),
     slug: String(p.slug || `box-${idx}`),
@@ -27,17 +27,21 @@ function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx
     tagline: String(p.tagline || ''),
     description: String(p.description || ''),
     image: String(p.image || '/images/spec-100g-powder-box.jpg'),
-    gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : [String(p.image || '/images/spec-100g-powder-box.jpg')],
+    gallery:
+      Array.isArray(p.gallery) && p.gallery.length > 0
+        ? p.gallery
+        : [String(p.image || '/images/spec-100g-powder-box.jpg')],
     domesticPrice: domestic,
     exportPrice: exportVal,
     comparePrice: p.comparePrice !== undefined ? Number(p.comparePrice) : undefined,
-    moq: Math.max(500, Number(p.moq ?? 500) || 500),
+    moq: Math.max(1, Number(p.moq ?? 500) || 500),
     diameter: String(p.diameter || '65 mm'),
     height: String(p.height || '120 mm'),
     wallThickness: String(p.wallThickness || '1.5 - 2.0 mm'),
     lid: String(p.lid || 'Metal (Tin) Lid & Base'),
     foodGrade: Boolean(p.foodGrade ?? true),
     inStock: p.inStock !== false,
+    stockCount: p.stockCount !== undefined ? Number(p.stockCount) : undefined,
     badge: p.badge ? String(p.badge) : undefined,
     exportBreakdown: p.exportBreakdown,
   };
@@ -49,6 +53,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       localStorage.removeItem('ptb_products_catalog_v1');
+      localStorage.removeItem('ptb_products_catalog_v2');
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -57,7 +62,21 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
           return;
         }
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SHOP_PRODUCTS));
+      // Also check server store if running locally
+      fetch('/api/products', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.products) && data.products.length > 0) {
+            const norm = data.products.map((item: any, idx: number) => normalizeProduct(item, idx));
+            setProducts(norm);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(norm));
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SHOP_PRODUCTS));
+          }
+        })
+        .catch(() => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SHOP_PRODUCTS));
+        });
     } catch {
       setProducts(INITIAL_SHOP_PRODUCTS);
     }
@@ -70,6 +89,11 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    fetch('/api/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: next }),
+    }).catch(() => {});
   };
 
   const addProduct = (data: Omit<ShopProduct, 'id' | 'slug'>): ShopProduct => {
