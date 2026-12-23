@@ -6,12 +6,15 @@ import { Sparkles, ShieldCheck, Check, ShoppingBag, MessageSquare, ChevronLeft, 
 import { NEW_FLAGSHIP_PRODUCT, COMPANY_INFO } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
 import { useRegion } from '@/contexts/RegionContext';
+import { useProducts } from '@/contexts/ProductContext';
 
 export default function NewProductBanner() {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const { addToCart } = useCart();
   const { isExport, getPrice } = useRegion();
+  const { getBoxMoq } = useProducts();
   const flagshipRate = getPrice(15, 28);
+  const flagshipMoq = getBoxMoq('eoe-pp-flagship', 500);
 
   return (
     <section className="py-14 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-slate-200">
@@ -110,8 +113,8 @@ export default function NewProductBanner() {
                   <div className="text-lg font-black text-amber-700">₹{flagshipRate} / pc</div>
                 </div>
                 <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Standard MOQ</div>
-                  <div className="text-lg font-black text-slate-900">{NEW_FLAGSHIP_PRODUCT.moq}</div>
+                  <div className="text-[10px] uppercase font-bold text-slate-500">Box MOQ</div>
+                  <div className="text-lg font-black text-slate-900">{flagshipMoq.toLocaleString('en-IN')} Pcs</div>
                 </div>
                 <div className="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -127,7 +130,8 @@ export default function NewProductBanner() {
                       id: 'eoe-pp-flagship',
                       name: 'Easy Open (EoE) Canister with PP Cap',
                       size: '76mm Dia x 150mm H',
-                      quantity: 500,
+                      quantity: flagshipMoq,
+                      minMoq: flagshipMoq,
                       unitPrice: flagshipRate,
                       image: '/images/product-dual-canisters.jpg',
                       finish: 'Full CMYK Custom Print + Foil',
@@ -137,7 +141,7 @@ export default function NewProductBanner() {
                   className="flex-1 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Add 500 Pcs to Cart (₹{(flagshipRate * 500).toLocaleString('en-IN')})</span>
+                  <span>Add {flagshipMoq} Pcs to Cart (₹{(flagshipRate * flagshipMoq).toLocaleString('en-IN')})</span>
                 </button>
 
                 <a

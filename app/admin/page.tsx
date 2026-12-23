@@ -85,7 +85,7 @@ export default function AdminDashboardPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'customers' | 'videocalls'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'moq' | 'customers' | 'videocalls'>('orders');
 
   const {
     orders,
@@ -102,7 +102,7 @@ export default function AdminDashboardPage() {
     updateBilty,
   } = useOrders();
 
-  const { products, addProduct, updateProduct, deleteProduct, resetProducts } = useProducts();
+  const { products, addProduct, updateProduct, deleteProduct, resetProducts, batchUpdateMoqs } = useProducts();
   const { minOrderQty, updateMinOrderQty } = useCart();
   const { bookings, updateBookingStatus, refreshVideoCalls } = useVideoCalls();
 
@@ -158,6 +158,11 @@ export default function AdminDashboardPage() {
   const [moqSavedMsg, setMoqSavedMsg] = useState(false);
   const [boxMoqDrafts, setBoxMoqDrafts] = useState<Record<string, string>>({});
   const [savedBoxMoqId, setSavedBoxMoqId] = useState<string | null>(null);
+  const [batchMoqSaved, setBatchMoqSaved] = useState(false);
+  const [moqSearch, setMoqSearch] = useState('');
+  const [quickBoxId, setQuickBoxId] = useState<string>('');
+  const [quickBoxMoqInput, setQuickBoxMoqInput] = useState<number>(500);
+  const [quickBoxSaved, setQuickBoxSaved] = useState(false);
 
   // Product Manager state
   const [productSearch, setProductSearch] = useState('');
@@ -540,6 +545,15 @@ export default function AdminDashboardPage() {
               Products ({products.length})
             </button>
             <button
+              onClick={() => setActiveTab('moq')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                activeTab === 'moq' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Package className="w-3.5 h-3.5 text-amber-600" />
+              <span>Box-Wise MOQ ({products.length})</span>
+            </button>
+            <button
               onClick={() => setActiveTab('customers')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'customers' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
@@ -676,63 +690,77 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Flexible Storewide MOQ Control Bar */}
-        <div className="bg-white rounded-2xl border border-amber-300 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">
-                Flexible MOQ Control
+        {/* Per-Box MOQ Quick Control Banner */}
+        <div className="bg-white rounded-2xl border border-amber-300 p-4 sm:p-5 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+                Per-Box MOQ Control
               </span>
               <span className="text-xs font-bold text-slate-900">
-                Active Checkout Minimum Order: <strong className="text-amber-700">{minOrderQty} Pcs</strong>
+                Set Different MOQ for Each Box Size &amp; Type ({products.length} Boxes)
               </span>
             </div>
             <p className="text-[11px] text-slate-500">
-              Adjust the minimum pieces required for online checkout anytime (orders below this quantity show the restriction popup).
+              Every box type has its own independent MOQ (saved permanently across page refreshes). Select a box below or open the full Box-Wise MOQ table.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {[1, 100, 250, 500, 1000, 2500].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => {
-                  setMoqDraft(preset);
-                  updateMinOrderQty(preset);
-                  setMoqSavedMsg(true);
-                  setTimeout(() => setMoqSavedMsg(false), 2000);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                  minOrderQty === preset
-                    ? 'bg-amber-600 text-white border-amber-600'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-400'
-                }`}
-              >
-                {preset} Pcs
-              </button>
-            ))}
-
-            <div className="flex items-center gap-1.5 ml-1">
-              <input
-                type="number"
-                min={1}
-                value={moqDraft}
-                onChange={(e) => setMoqDraft(Math.max(1, Number(e.target.value) || 1))}
-                className="w-20 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-900"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  updateMinOrderQty(moqDraft);
-                  setMoqSavedMsg(true);
-                  setTimeout(() => setMoqSavedMsg(false), 2000);
-                }}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
-              >
-                {moqSavedMsg ? 'Saved!' : 'Set MOQ'}
-              </button>
-            </div>
+            {(() => {
+              const activeQuickBox = products.find((p) => p.id === quickBoxId) ?? products[0];
+              if (!activeQuickBox) return null;
+              return (
+                <>
+                  <select
+                    value={activeQuickBox.id}
+                    onChange={(e) => {
+                      const chosen = products.find((p) => p.id === e.target.value);
+                      setQuickBoxId(e.target.value);
+                      if (chosen) setQuickBoxMoqInput(chosen.moq);
+                    }}
+                    className="max-w-[230px] bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900"
+                  >
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} (MOQ: {p.moq})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    min={1}
+                    value={quickBoxId ? quickBoxMoqInput : activeQuickBox.moq}
+                    onChange={(e) => {
+                      if (!quickBoxId) setQuickBoxId(activeQuickBox.id);
+                      setQuickBoxMoqInput(Math.max(1, Number(e.target.value) || 1));
+                    }}
+                    className="w-20 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-900 text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = activeQuickBox.id;
+                      const nextVal = Math.max(1, quickBoxId ? quickBoxMoqInput : activeQuickBox.moq);
+                      updateProduct(targetId, { moq: nextVal });
+                      setBoxMoqDrafts((prev) => ({ ...prev, [targetId]: String(nextVal) }));
+                      setQuickBoxSaved(true);
+                      setTimeout(() => setQuickBoxSaved(false), 1800);
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+                  >
+                    {quickBoxSaved ? 'Saved!' : 'Save This Box MOQ'}
+                  </button>
+                </>
+              );
+            })()}
+            <button
+              type="button"
+              onClick={() => setActiveTab('moq')}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer transition-colors"
+            >
+              Manage All Box MOQs &rarr;
+            </button>
           </div>
         </div>
 
@@ -1439,6 +1467,198 @@ export default function AdminDashboardPage() {
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* ==================== TAB: BOX-WISE MOQ MANAGER ==================== */}
+        {activeTab === 'moq' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
+                    <Package className="w-5 h-5 text-amber-600" />
+                    <span>Per-Box MOQ Manager ({products.length} Box Types)</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Configure an independent Minimum Order Quantity (MOQ) for every box type and size. Changes save permanently and update the storefront, pricing tables, and cart validation immediately.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Filter box name, size, category..."
+                      value={moqSearch}
+                      onChange={(e) => setMoqSearch(e.target.value)}
+                      className="pl-9 pr-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium text-slate-900 focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updates: Record<string, number> = {};
+                      for (const p of products) {
+                        const raw = boxMoqDrafts[p.id];
+                        const parsed = raw !== undefined ? Math.max(1, Number(raw) || 1) : p.moq;
+                        updates[p.id] = parsed;
+                      }
+                      batchUpdateMoqs(updates);
+                      setBatchMoqSaved(true);
+                      setTimeout(() => setBatchMoqSaved(false), 2500);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>{batchMoqSaved ? 'All Box MOQs Saved!' : 'Save All Box MOQs'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
+                {products
+                  .filter((p) => {
+                    const q = moqSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      p.name.toLowerCase().includes(q) ||
+                      p.category.toLowerCase().includes(q) ||
+                      p.diameter.toLowerCase().includes(q) ||
+                      p.height.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((prod) => {
+                    const draftStr = boxMoqDrafts[prod.id] ?? String(prod.moq);
+                    const draftNum = Math.max(1, Number(draftStr) || 1);
+                    const isDirty = draftNum !== prod.moq;
+                    return (
+                      <div
+                        key={prod.id}
+                        className="p-4 bg-white hover:bg-slate-50/70 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                            <Image
+                              src={prod.image}
+                              alt={prod.name}
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                                {prod.category}
+                              </span>
+                              <span className="text-[10px] font-bold text-slate-500">
+                                {prod.diameter} &times; {prod.height} &bull; India ₹{prod.domesticPrice} / Export ₹{prod.exportPrice}
+                              </span>
+                            </div>
+                            <h4 className="font-black text-sm text-slate-950 truncate mt-1">
+                              {prod.name}
+                            </h4>
+                            <p className="text-[11px] text-slate-500">
+                              Active Saved MOQ: <strong className="text-slate-900">{prod.moq} Pcs</strong>
+                              {!prod.inStock && (
+                                <span className="ml-2 text-red-600 font-bold">(Currently Out of Stock)</span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          {[1, 100, 250, 500, 1000, 2000, 2500, 3000].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => {
+                                setBoxMoqDrafts((prev) => ({ ...prev, [prod.id]: String(preset) }));
+                                updateProduct(prod.id, { moq: preset });
+                                setSavedBoxMoqId(prod.id);
+                                setTimeout(() => setSavedBoxMoqId(null), 1500);
+                              }}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-colors ${
+                                prod.moq === preset
+                                  ? 'bg-amber-600 text-white border-amber-600'
+                                  : 'bg-white text-slate-700 border-slate-200 hover:border-amber-400'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+
+                          <div className="flex items-center gap-1.5 ml-1">
+                            <input
+                              type="number"
+                              min={1}
+                              value={draftStr}
+                              onChange={(e) =>
+                                setBoxMoqDrafts((prev) => ({ ...prev, [prod.id]: e.target.value }))
+                              }
+                              className={`w-20 bg-white border rounded-lg px-2 py-1 text-xs font-black text-center ${
+                                isDirty ? 'border-amber-500 ring-1 ring-amber-300' : 'border-slate-300'
+                              }`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateProduct(prod.id, { moq: draftNum });
+                                setBoxMoqDrafts((prev) => ({ ...prev, [prod.id]: String(draftNum) }));
+                                setSavedBoxMoqId(prod.id);
+                                setTimeout(() => setSavedBoxMoqId(null), 1500);
+                              }}
+                              className={`px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer transition-colors ${
+                                savedBoxMoqId === prod.id
+                                  ? 'bg-emerald-600 text-white'
+                                  : isDirty
+                                  ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+                              }`}
+                            >
+                              {savedBoxMoqId === prod.id ? 'Saved!' : 'Save'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+
+            {/* Fallback MOQ for Custom 3D Configurator Orders */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 className="text-sm font-black text-slate-950">
+                  Fallback MOQ for Unmatched 3D Custom Box Orders
+                </h4>
+                <p className="text-xs text-slate-500">
+                  Used only when a customer creates a brand-new custom dimension in the 3D Configurator that does not match an existing catalog box. Active fallback: <strong>{minOrderQty} Pcs</strong>.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <input
+                  type="number"
+                  min={1}
+                  value={moqDraft}
+                  onChange={(e) => setMoqDraft(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-24 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-black text-slate-900 text-center"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateMinOrderQty(moqDraft);
+                    setMoqSavedMsg(true);
+                    setTimeout(() => setMoqSavedMsg(false), 2000);
+                  }}
+                  className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+                >
+                  {moqSavedMsg ? 'Saved!' : 'Save Fallback'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

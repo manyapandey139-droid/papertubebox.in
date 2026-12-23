@@ -8,6 +8,8 @@ interface ProductContextType {
   products: ShopProduct[];
   addProduct: (product: Omit<ShopProduct, 'id' | 'slug'>) => ShopProduct;
   updateProduct: (id: string, updates: Partial<ShopProduct>) => void;
+  batchUpdateMoqs: (moqMap: Record<string, number>) => void;
+  getBoxMoq: (idOrSlug: string, fallback?: number) => number;
   deleteProduct: (id: string) => void;
   resetProducts: () => void;
 }
@@ -139,6 +141,45 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
     persist(next);
   };
 
+  const batchUpdateMoqs = (moqMap: Record<string, number>) => {
+    const next = products.map((p) =>
+      moqMap[p.id] !== undefined
+        ? { ...p, moq: Math.max(1, Math.round(Number(moqMap[p.id]) || 1)) }
+        : p
+    );
+    persist(next);
+  };
+
+  const ALIAS_MAP: Record<string, string> = {
+    'spec-100g-powder': 'prod-100g-powder',
+    '100 Gram': 'prod-100g-powder',
+    'spec-250g-powder': 'prod-250g-powder',
+    '250 Gram': 'prod-250g-powder',
+    'spec-500g-powder-dryfruit': 'prod-500g-dryfruit',
+    '500 Gram': 'prod-500g-dryfruit',
+    'dry-fruit-boxes': 'prod-500g-dryfruit',
+    'spec-1kg-powder-dryfruit': 'prod-1kg-dryfruit',
+    '1,000 Gram (1 Kg)': 'prod-1kg-dryfruit',
+    'spec-dhoop-65mm': 'prod-dhoop-65mm',
+    'dhoopbatti-boxes': 'prod-dhoop-65mm',
+    'spec-dhoop-87mm': 'prod-dhoop-87mm',
+    'eoe-canisters': 'prod-eoe-pp-canister',
+    'eoe-pp-flagship': 'prod-eoe-pp-canister',
+    'spec-silver-lid-tube': 'prod-silver-lid-4inch',
+  };
+
+  const getBoxMoq = (idOrSlug: string, fallback = 500): number => {
+    const mappedId = ALIAS_MAP[idOrSlug] || idOrSlug;
+    const found = products.find(
+      (p) =>
+        p.id === mappedId ||
+        p.slug === mappedId ||
+        p.id === idOrSlug ||
+        p.slug === idOrSlug
+    );
+    return found ? Math.max(1, Number(found.moq) || fallback) : fallback;
+  };
+
   const deleteProduct = (id: string) => {
     const next = products.filter((p) => p.id !== id);
     persist(next);
@@ -154,6 +195,8 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         products,
         addProduct,
         updateProduct,
+        batchUpdateMoqs,
+        getBoxMoq,
         deleteProduct,
         resetProducts,
       }}

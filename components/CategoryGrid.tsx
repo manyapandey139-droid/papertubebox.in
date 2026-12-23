@@ -19,6 +19,7 @@ import { PRODUCT_CATEGORIES, COMPANY_INFO } from '@/data/products';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useCart } from '@/contexts/CartContext';
 import { useRegion } from '@/contexts/RegionContext';
+import { useProducts } from '@/contexts/ProductContext';
 
 interface CategoryGridProps {
   onOpenQuoteModal?: () => void;
@@ -40,6 +41,7 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const { isExport, getPrice } = useRegion();
+  const { getBoxMoq } = useProducts();
 
   const handleSlideChange = (catId: string, total: number, dir: 'next' | 'prev', e: React.MouseEvent) => {
     e.preventDefault();
@@ -99,6 +101,7 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
             const currentSlide = activeSlideMap[category.id] || 0;
             const currentImg = category.gallery?.[currentSlide] || category.image;
             const inWishlist = isInWishlist(category.id);
+            const liveMoq = getBoxMoq(category.id, 500);
 
             return (
               <div
@@ -170,7 +173,7 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
                       </span>
                     )}
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-amber-800 border border-amber-300 shadow-sm">
-                      MOQ: 500 Pcs
+                      MOQ: {liveMoq.toLocaleString('en-IN')} Pcs
                     </span>
                   </div>
 
@@ -212,7 +215,8 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
                             id: category.id,
                             name: category.name,
                             size: category.diameterOptions[0] + ' Dia Standard',
-                            quantity: 500,
+                            quantity: liveMoq,
+                            minMoq: liveMoq,
                             unitPrice: getPrice(
                               category.id.includes('food') || category.id.includes('eoe') ? 15 : 10,
                               category.id.includes('food') || category.id.includes('eoe') ? 28 : 17
@@ -225,7 +229,7 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
                         className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Add 500 Pcs to Cart</span>
+                        <span>Add {liveMoq} Pcs to Cart</span>
                       </button>
 
                       <Link

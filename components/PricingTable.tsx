@@ -28,6 +28,7 @@ import {
 } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
 import { useRegion } from '@/contexts/RegionContext';
+import { useProducts } from '@/contexts/ProductContext';
 import { BlueprintSpec } from '@/types';
 
 type FinishKey =
@@ -61,6 +62,7 @@ export default function PricingTable() {
   const [selectedBlueprint, setSelectedBlueprint] = useState<BlueprintSpec | null>(null);
   const [selectedExportFinish, setSelectedExportFinish] = useState<FinishKey>('plain');
   const { addToCart } = useCart();
+  const { getBoxMoq } = useProducts();
 
   // Automatically highlight Export Wholesale Price List when user logs in from outside India
   useEffect(() => {
@@ -349,6 +351,7 @@ export default function PricingTable() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {BLUEPRINT_SPECS.map((spec) => {
                 const displayRate = getPrice(spec.rate, spec.exportRate);
+                const liveMoq = getBoxMoq(spec.id, parseInt(spec.moq.replace(/[^0-9]/g, ''), 10) || 500);
                 return (
                   <div
                     key={spec.id}
@@ -409,9 +412,9 @@ export default function PricingTable() {
                             <span className="font-semibold text-slate-800">{spec.lid}</span>
                           </div>
                           <div className="flex justify-between pt-1 border-t border-slate-200">
-                            <span className="text-slate-500">Batch Reference:</span>
+                            <span className="text-slate-500">Box MOQ:</span>
                             <span className="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                              {spec.moq}
+                              {liveMoq.toLocaleString('en-IN')} Pcs
                             </span>
                           </div>
                         </div>
@@ -420,12 +423,12 @@ export default function PricingTable() {
                       <div className="pt-2 flex items-center gap-2">
                         <button
                           onClick={() => {
-                            const moqNum = Math.max(500, parseInt(spec.moq.replace(/[^0-9]/g, ''), 10) || 1000);
                             addToCart({
                               id: spec.id,
                               name: spec.name,
                               size: `${spec.diameter} x ${spec.height}`,
-                              quantity: moqNum,
+                              quantity: liveMoq,
+                              minMoq: liveMoq,
                               unitPrice: displayRate,
                               image: spec.image,
                               finish: isExport ? 'Export Wholesale' : 'Paperboard (Kraft) 1.5–2.0mm',
@@ -471,6 +474,7 @@ export default function PricingTable() {
               <div className="space-y-3">
                 {PLAIN_PRICING_TIERS.map((tier, idx) => {
                   const rate = getPrice(tier.plainPrice, tier.exportPlainPrice);
+                  const liveMoq = getBoxMoq(tier.capacity, parseInt(tier.plainMoq.replace(/[^0-9]/g, ''), 10) || 500);
                   return (
                     <div
                       key={idx}
@@ -479,7 +483,7 @@ export default function PricingTable() {
                       <div>
                         <div className="text-base font-bold text-slate-900">{tier.capacity}</div>
                         <div className="text-xs text-slate-500 font-semibold">
-                          {tier.sizeNote} &bull; {tier.plainMoq}
+                          {tier.sizeNote} &bull; {liveMoq.toLocaleString('en-IN')} Pcs MOQ
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
@@ -489,12 +493,12 @@ export default function PricingTable() {
                         </div>
                         <button
                           onClick={() => {
-                            const moqNum = parseInt(tier.plainMoq.replace(/[^0-9]/g, ''), 10) || 1000;
                             addToCart({
                               id: `plain-${tier.capacity}`,
                               name: `Plain Tube (${tier.capacity})`,
                               size: `${tier.capacity} (${tier.sizeNote})`,
-                              quantity: moqNum,
+                              quantity: liveMoq,
+                              minMoq: liveMoq,
                               unitPrice: rate,
                               image:
                                 idx === 0
@@ -537,6 +541,7 @@ export default function PricingTable() {
               <div className="space-y-3">
                 {PLAIN_PRICING_TIERS.map((tier, idx) => {
                   const rate = getPrice(tier.printedPrice, tier.exportPrintedPrice);
+                  const liveMoq = getBoxMoq(tier.capacity, parseInt(tier.printedMoq.replace(/[^0-9]/g, ''), 10) || 500);
                   return (
                     <div
                       key={idx}
@@ -545,7 +550,7 @@ export default function PricingTable() {
                       <div>
                         <div className="text-base font-bold text-slate-900">{tier.capacity}</div>
                         <div className="text-xs text-amber-800 font-bold">
-                          {tier.sizeNote} &bull; {tier.printedMoq}
+                          {tier.sizeNote} &bull; {liveMoq.toLocaleString('en-IN')} Pcs MOQ
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
@@ -555,12 +560,12 @@ export default function PricingTable() {
                         </div>
                         <button
                           onClick={() => {
-                            const moqNum = parseInt(tier.printedMoq.replace(/[^0-9]/g, ''), 10) || 1000;
                             addToCart({
                               id: `custom-${tier.capacity}`,
                               name: `Custom Printed Tube (${tier.capacity})`,
                               size: `${tier.capacity} (${tier.sizeNote})`,
-                              quantity: moqNum,
+                              quantity: liveMoq,
+                              minMoq: liveMoq,
                               unitPrice: rate,
                               image:
                                 idx === 0
@@ -594,6 +599,10 @@ export default function PricingTable() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {DHOOPBATTI_PRICING.map((item, idx) => {
                 const rate = getPrice(item.rate, item.exportRate);
+                const liveMoq = getBoxMoq(
+                  idx === 2 ? 'spec-dhoop-87mm' : 'spec-dhoop-65mm',
+                  parseInt(item.moq.replace(/[^0-9]/g, ''), 10) || 500
+                );
                 return (
                   <div
                     key={idx}
@@ -638,9 +647,9 @@ export default function PricingTable() {
                             <span className="font-bold text-amber-900">{item.cartonDetail}</span>
                           </div>
                           <div className="flex justify-between pt-1 border-t border-slate-200">
-                            <span className="text-slate-500">Lot Size:</span>
+                            <span className="text-slate-500">Box MOQ:</span>
                             <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                              {item.moq}
+                              {liveMoq.toLocaleString('en-IN')} Pieces
                             </span>
                           </div>
                         </div>
@@ -648,12 +657,12 @@ export default function PricingTable() {
 
                       <button
                         onClick={() => {
-                          const moqNum = parseInt(item.moq.replace(/[^0-9]/g, ''), 10) || 1000;
                           addToCart({
                             id: `dhoop-${idx}`,
                             name: item.title,
                             size: `${item.diameter} x ${item.height}`,
-                            quantity: moqNum,
+                            quantity: liveMoq,
+                            minMoq: liveMoq,
                             unitPrice: rate,
                             image: item.image,
                             finish: 'Kraft Paperboard + Metal Tin Top & Base',
@@ -662,7 +671,7 @@ export default function PricingTable() {
                         className="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Add {item.moq} (₹{rate}/pc)</span>
+                        <span>Add {liveMoq.toLocaleString('en-IN')} Pcs (₹{rate}/pc)</span>
                       </button>
                     </div>
                   </div>
