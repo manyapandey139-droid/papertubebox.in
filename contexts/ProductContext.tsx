@@ -54,28 +54,50 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem('ptb_products_catalog_v1');
       localStorage.removeItem('ptb_products_catalog_v2');
+
+      let localUpdatedAt = 0;
+      let hasLocal = false;
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setProducts(parsed.map((item, idx) => normalizeProduct(item, idx)));
-          return;
+          localUpdatedAt = 1;
+          hasLocal = true;
+        } else if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+          setProducts(parsed.products.map((item: any, idx: number) => normalizeProduct(item, idx)));
+          localUpdatedAt = Number(parsed.updatedAt || 1);
+          hasLocal = true;
         }
       }
-      // Also check server store if running locally
+
       fetch('/api/products', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (data && Array.isArray(data.products) && data.products.length > 0) {
-            const norm = data.products.map((item: any, idx: number) => normalizeProduct(item, idx));
-            setProducts(norm);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(norm));
-          } else {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SHOP_PRODUCTS));
+          if (data && data.hasPersisted === true && Array.isArray(data.products) && data.products.length > 0) {
+            const serverUpdatedAt = Number(data.updatedAt || 0);
+            if (!hasLocal || serverUpdatedAt > localUpdatedAt) {
+              const norm = data.products.map((item: any, idx: number) => normalizeProduct(item, idx));
+              setProducts(norm);
+              localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({ products: norm, updatedAt: serverUpdatedAt || Date.now() })
+              );
+            }
+          } else if (!hasLocal) {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ products: INITIAL_SHOP_PRODUCTS, updatedAt: 0 })
+            );
           }
         })
         .catch(() => {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SHOP_PRODUCTS));
+          if (!hasLocal) {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ products: INITIAL_SHOP_PRODUCTS, updatedAt: 0 })
+            );
+          }
         });
     } catch {
       setProducts(INITIAL_SHOP_PRODUCTS);
@@ -83,16 +105,17 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const persist = (next: ShopProduct[]) => {
+    const nowTs = Date.now();
     setProducts(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ products: next, updatedAt: nowTs }));
     } catch {
       // ignore
     }
     fetch('/api/products', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ products: next }),
+      body: JSON.stringify({ products: next, updatedAt: nowTs }),
     }).catch(() => {});
   };
 

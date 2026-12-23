@@ -156,6 +156,8 @@ export default function AdminDashboardPage() {
   // Flexible MOQ Settings state
   const [moqDraft, setMoqDraft] = useState<number>(500);
   const [moqSavedMsg, setMoqSavedMsg] = useState(false);
+  const [boxMoqDrafts, setBoxMoqDrafts] = useState<Record<string, string>>({});
+  const [savedBoxMoqId, setSavedBoxMoqId] = useState<string | null>(null);
 
   // Product Manager state
   const [productSearch, setProductSearch] = useState('');
@@ -1293,20 +1295,40 @@ export default function AdminDashboardPage() {
 
                             {/* Per-Box Independent MOQ Inline Editor */}
                             <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
-                              <span className="text-[11px] font-bold text-amber-950">Box MOQ (Pcs):</span>
+                              <span className="text-[11px] font-bold text-amber-950">Box MOQ:</span>
                               <div className="flex items-center gap-1.5">
                                 <input
                                   type="number"
                                   min={1}
-                                  value={prod.moq}
+                                  value={boxMoqDrafts[prod.id] ?? String(prod.moq)}
                                   onChange={(e) =>
-                                    updateProduct(prod.id, {
-                                      moq: Math.max(1, Number(e.target.value) || 1),
-                                    })
+                                    setBoxMoqDrafts((prev) => ({ ...prev, [prod.id]: e.target.value }))
                                   }
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      const nextMoq = Math.max(1, Number(boxMoqDrafts[prod.id] ?? prod.moq) || 1);
+                                      updateProduct(prod.id, { moq: nextMoq });
+                                      setBoxMoqDrafts((prev) => ({ ...prev, [prod.id]: String(nextMoq) }));
+                                      setSavedBoxMoqId(prod.id);
+                                      setTimeout(() => setSavedBoxMoqId(null), 1500);
+                                    }
+                                  }}
                                   className="w-20 bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs font-black text-slate-900 text-center"
                                 />
-                                <span className="text-[10px] font-bold text-slate-600">pcs</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextMoq = Math.max(1, Number(boxMoqDrafts[prod.id] ?? prod.moq) || 1);
+                                    updateProduct(prod.id, { moq: nextMoq });
+                                    setBoxMoqDrafts((prev) => ({ ...prev, [prod.id]: String(nextMoq) }));
+                                    setSavedBoxMoqId(prod.id);
+                                    setTimeout(() => setSavedBoxMoqId(null), 1500);
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] cursor-pointer"
+                                >
+                                  {savedBoxMoqId === prod.id ? 'Saved!' : 'Set'}
+                                </button>
                               </div>
                             </div>
                           </div>

@@ -66,20 +66,38 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem('ptb_cart');
       if (saved) setItems(JSON.parse(saved));
 
+      let localUpdatedAt = 0;
+      let hasLocalSetting = false;
       const savedSettings = localStorage.getItem(SETTINGS_KEY);
       if (savedSettings) {
         const parsed = JSON.parse(savedSettings);
         if (parsed?.minOrderQuantity >= 1) {
           setMinOrderQty(Number(parsed.minOrderQuantity));
+          localUpdatedAt = Number(parsed.updatedAt || 1);
+          hasLocalSetting = true;
         }
       }
 
       fetch('/api/settings', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (data && typeof data.minOrderQuantity === 'number' && data.minOrderQuantity >= 1) {
-            setMinOrderQty(data.minOrderQuantity);
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({ minOrderQuantity: data.minOrderQuantity }));
+          if (
+            data &&
+            data.hasPersisted === true &&
+            typeof data.minOrderQuantity === 'number' &&
+            data.minOrderQuantity >= 1
+          ) {
+            const serverUpdatedAt = Number(data.updatedAt || 0);
+            if (!hasLocalSetting || serverUpdatedAt > localUpdatedAt) {
+              setMinOrderQty(data.minOrderQuantity);
+              localStorage.setItem(
+                SETTINGS_KEY,
+                JSON.stringify({
+                  minOrderQuantity: data.minOrderQuantity,
+                  updatedAt: serverUpdatedAt || Date.now(),
+                })
+              );
+            }
           }
         })
         .catch(() => {});
@@ -98,16 +116,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const updateMinOrderQty = (qty: number) => {
     const cleanQty = Math.max(1, Math.round(Number(qty) || 1));
+    const nowTs = Date.now();
     setMinOrderQty(cleanQty);
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ minOrderQuantity: cleanQty }));
+      localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({ minOrderQuantity: cleanQty, updatedAt: nowTs })
+      );
     } catch {
       // ignore
     }
     fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ minOrderQuantity: cleanQty }),
+      body: JSON.stringify({ minOrderQuantity: cleanQty, updatedAt: nowTs }),
     }).catch(() => {});
   };
 
