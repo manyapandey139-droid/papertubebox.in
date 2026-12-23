@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { X, Printer, CheckCircle2 } from 'lucide-react';
+import { X, Printer, CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { Order } from '@/data/initialOrders';
 import { COMPANY_INFO } from '@/data/products';
+import { downloadInvoicePdf } from '@/lib/generateInvoicePdf';
 
 interface InvoiceBillModalProps {
   order: Order | null;
@@ -13,6 +14,7 @@ interface InvoiceBillModalProps {
 
 export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalProps) {
   const [billFormat, setBillFormat] = useState<'3x5' | 'a4'>('3x5');
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   if (!order) return null;
 
@@ -28,6 +30,16 @@ export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalPro
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDownloadPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      await downloadInvoicePdf(order, billFormat);
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   return (
@@ -69,11 +81,26 @@ export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalPro
             </div>
 
             <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={isDownloadingPdf}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs cursor-pointer shadow-sm transition-colors"
+            >
+              {isDownloadingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>{isDownloadingPdf ? 'Generating...' : 'Download PDF'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handlePrint}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shadow-sm"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print 3×5 Bill</span>
+              <span>Print {billFormat === '3x5' ? '3×5' : 'A4'}</span>
             </button>
             <button
               onClick={onClose}

@@ -1052,7 +1052,7 @@ export default function AdminDashboardPage() {
                                 className="w-full px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1 cursor-pointer shadow-sm"
                               >
                                 <Printer className="w-3 h-3" />
-                                <span>Print Bill</span>
+                                <span>Bill / PDF</span>
                               </button>
                               <button
                                 onClick={() => setSelectedOrder(order)}
@@ -2253,7 +2253,7 @@ export default function AdminDashboardPage() {
                   className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-slate-900 hover:bg-slate-800 cursor-pointer flex items-center gap-1"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>Print Bill</span>
+                  <span>Bill / PDF</span>
                 </button>
               </div>
             </div>

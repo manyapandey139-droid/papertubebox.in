@@ -642,7 +642,7 @@ Please confirm dispatch schedule.`;
                     className="flex-1 py-3 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
-                    <span>View &amp; Print Full GST Bill</span>
+                    <span>View &amp; Download PDF Bill</span>
                   </button>
                   <Link
                     href="/track-order"

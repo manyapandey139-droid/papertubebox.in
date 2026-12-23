@@ -161,7 +161,7 @@ export default function TrackOrderPage() {
                       className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider shadow cursor-pointer"
                     >
                       <Printer className="w-4 h-4" />
-                      <span>View &amp; Print GST Bill</span>
+                      <span>View &amp; Download PDF Bill</span>
                     </button>
                   </div>
 
