@@ -15,9 +15,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Globe,
+  Video,
 } from 'lucide-react';
 import { COMPANY_INFO } from '@/data/products';
 import { useRegion } from '@/contexts/RegionContext';
+import { useVideoCalls } from '@/contexts/VideoCallContext';
 
 interface HeroProps {
   onOpenQuoteModal?: () => void;
@@ -53,6 +55,7 @@ const HERO_SLIDES = [
 export default function Hero({ onOpenQuoteModal }: HeroProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const { isExport, setIsLoginModalOpen } = useRegion();
+  const { openVideoCallModal } = useVideoCalls();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -100,6 +103,14 @@ export default function Hero({ onOpenQuoteModal }: HeroProps) {
               >
                 <Globe className="w-4 h-4 text-amber-700" />
                 <span>{isExport ? 'Export Rates Active' : 'Switch Country (+91 / Global)'}</span>
+              </button>
+
+              <button
+                onClick={() => openVideoCallModal()}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-xs text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all cursor-pointer"
+              >
+                <Video className="w-4 h-4 text-indigo-600" />
+                <span>Book Video Call</span>
               </button>
 
               <a

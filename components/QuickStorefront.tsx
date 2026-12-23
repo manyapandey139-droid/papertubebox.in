@@ -12,11 +12,13 @@ import {
   Package,
   SlidersHorizontal,
   Ban,
+  Video,
 } from 'lucide-react';
 import { useProducts } from '@/contexts/ProductContext';
 import { useRegion } from '@/contexts/RegionContext';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
+import { useVideoCalls } from '@/contexts/VideoCallContext';
 import { QUANTITY_OPTIONS } from '@/data/products';
 
 export default function QuickStorefront() {
@@ -24,6 +26,7 @@ export default function QuickStorefront() {
   const { isExport, customer, setIsLoginModalOpen, getPrice } = useRegion();
   const { addToCart, buyNow, minOrderQty } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { openVideoCallModal } = useVideoCalls();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -92,6 +95,15 @@ export default function QuickStorefront() {
                 className="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
               />
             </div>
+
+            {/* Book Video Call CTA */}
+            <button
+              onClick={() => openVideoCallModal()}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer transition-colors shrink-0"
+            >
+              <Video className="w-4 h-4" />
+              <span>Book Video Call</span>
+            </button>
 
             {/* Region Phone Login CTA */}
             <button
@@ -316,6 +328,7 @@ export default function QuickStorefront() {
                               size: `${product.diameter} x ${product.height}`,
                               quantity: qty,
                               unitPrice: activePrice,
+                              minMoq: product.moq,
                               image: product.image,
                               finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
                               lid: product.lid,
@@ -335,6 +348,7 @@ export default function QuickStorefront() {
                               size: `${product.diameter} x ${product.height}`,
                               quantity: qty,
                               unitPrice: activePrice,
+                              minMoq: product.moq,
                               image: product.image,
                               finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
                               lid: product.lid,
@@ -347,6 +361,15 @@ export default function QuickStorefront() {
                         </button>
                       </div>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => openVideoCallModal(product.name)}
+                      className="w-full py-2 px-3 rounded-xl font-bold text-[11px] text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Video className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>Book Video Call to View Product</span>
+                    </button>
                   </div>
                 </div>
               </div>

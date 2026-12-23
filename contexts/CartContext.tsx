@@ -11,6 +11,7 @@ export interface CartItem {
   size: string;
   quantity: number;
   unitPrice: number;
+  minMoq?: number;
   image: string;
   finish?: string;
   lid?: string;
@@ -130,7 +131,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         return prev.map((i) =>
           i.id === newItem.id
-            ? { ...i, quantity: i.quantity + newItem.quantity, unitPrice: newItem.unitPrice }
+            ? {
+                ...i,
+                quantity: i.quantity + newItem.quantity,
+                unitPrice: newItem.unitPrice,
+                minMoq: newItem.minMoq ?? i.minMoq,
+              }
             : i
         );
       }
@@ -142,8 +148,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const buyNow = (newItem: CartItem) => {
-    if (newItem.quantity < minOrderQty) {
-      triggerMinOrderAlert(newItem.quantity);
+    const requiredMoq = newItem.minMoq ?? minOrderQty;
+    if (newItem.quantity < requiredMoq) {
+      triggerMinOrderAlert(
+        newItem.quantity,
+        `Minimum order quantity for "${newItem.name}" is ${requiredMoq} pieces. Orders below ${requiredMoq} pieces cannot be placed.`
+      );
       return;
     }
     setItems((prev) => {
@@ -151,7 +161,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         return prev.map((i) =>
           i.id === newItem.id
-            ? { ...i, quantity: Math.max(minOrderQty, newItem.quantity), unitPrice: newItem.unitPrice }
+            ? {
+                ...i,
+                quantity: Math.max(requiredMoq, newItem.quantity),
+                unitPrice: newItem.unitPrice,
+                minMoq: newItem.minMoq ?? i.minMoq,
+              }
             : i
         );
       }
@@ -181,7 +196,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
   const attemptCheckout = (): boolean => {
-    if (itemCount < minOrderQty) {
+    const invalidItem = items.find((it) => it.quantity < (it.minMoq ?? minOrderQty));
+    if (invalidItem) {
+      const requiredMoq = invalidItem.minMoq ?? minOrderQty;
+      triggerMinOrderAlert(
+        invalidItem.quantity,
+        `Minimum order quantity for "${invalidItem.name}" is ${requiredMoq} pieces. Please increase its quantity to at least ${requiredMoq} pcs to checkout.`
+      );
+      return false;
+    }
+    if (items.every((it) => it.minMoq === undefined) && itemCount < minOrderQty) {
       triggerMinOrderAlert(itemCount);
       return false;
     }

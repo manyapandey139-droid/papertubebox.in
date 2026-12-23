@@ -103,7 +103,16 @@ export default function RazorpayModal() {
     e.preventDefault();
     setErrorMessage('');
 
-    if (totalPieces < minOrderQty) {
+    const invalidMoqItem = items.find((it) => it.quantity < (it.minMoq ?? minOrderQty));
+    if (invalidMoqItem) {
+      const req = invalidMoqItem.minMoq ?? minOrderQty;
+      triggerMinOrderAlert(
+        invalidMoqItem.quantity,
+        `Minimum order quantity for "${invalidMoqItem.name}" is ${req} pieces.`
+      );
+      return;
+    }
+    if (items.every((it) => it.minMoq === undefined) && totalPieces < minOrderQty) {
       triggerMinOrderAlert(totalPieces);
       return;
     }

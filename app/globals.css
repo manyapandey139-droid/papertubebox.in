@@ -111,8 +111,12 @@ body {
   background: #94a3b8;
 }
 
-/* Clean Tax Invoice Printing */
+/* Clean 3x5 Inch Tax Invoice Printing */
 @media print {
+  @page {
+    size: 3in 5in;
+    margin: 0.08in;
+  }
   body * {
     visibility: hidden !important;
   }
@@ -126,7 +130,9 @@ body {
     top: 0 !important;
     width: 100% !important;
     background: #ffffff !important;
-    padding: 20px !important;
+    padding: 6px !important;
     z-index: 9999 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 }

@@ -7,11 +7,13 @@ import { ProductProvider } from '@/contexts/ProductContext';
 import { CartProvider } from '@/contexts/CartContext';
 import { WishlistProvider } from '@/contexts/WishlistContext';
 import { OrderProvider } from '@/contexts/OrderContext';
+import { VideoCallProvider } from '@/contexts/VideoCallContext';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
 import RazorpayModal from '@/components/RazorpayModal';
 import PhoneLoginModal from '@/components/PhoneLoginModal';
 import MinOrderPopup from '@/components/MinOrderPopup';
+import VideoCallModal from '@/components/VideoCallModal';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -82,18 +84,21 @@ export default function RootLayout({
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         <RegionProvider>
           <ProductProvider>
-            <OrderProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  {children}
-                  <CartDrawer />
-                  <WishlistDrawer />
-                  <RazorpayModal />
-                  <PhoneLoginModal />
-                  <MinOrderPopup />
-                </WishlistProvider>
-              </CartProvider>
-            </OrderProvider>
+            <VideoCallProvider>
+              <OrderProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    {children}
+                    <CartDrawer />
+                    <WishlistDrawer />
+                    <RazorpayModal />
+                    <PhoneLoginModal />
+                    <MinOrderPopup />
+                    <VideoCallModal />
+                  </WishlistProvider>
+                </CartProvider>
+              </OrderProvider>
+            </VideoCallProvider>
           </ProductProvider>
         </RegionProvider>
       </body>

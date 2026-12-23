@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
-import { X, Printer, CheckCircle2, ShieldCheck, Building2 } from 'lucide-react';
+import { X, Printer, CheckCircle2 } from 'lucide-react';
 import { Order } from '@/data/initialOrders';
 import { COMPANY_INFO } from '@/data/products';
 
@@ -12,6 +12,8 @@ interface InvoiceBillModalProps {
 }
 
 export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalProps) {
+  const [billFormat, setBillFormat] = useState<'3x5' | 'a4'>('3x5');
+
   if (!order) return null;
 
   const subtotal =
@@ -30,27 +32,53 @@ export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalPro
 
   return (
     <div className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto print:bg-white print:p-0 print:static">
-      <div className="relative max-w-3xl w-full bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[94vh] print:max-h-none print:shadow-none print:border-0 print:rounded-none">
+      <div
+        className={`relative w-full bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[94vh] print:max-h-none print:shadow-none print:border-0 print:rounded-none ${
+          billFormat === '3x5' ? 'max-w-md' : 'max-w-3xl'
+        }`}
+      >
         {/* Top Action Bar (Hidden when printing) */}
-        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between print:hidden">
+        <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 print:hidden">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            <span className="font-black text-sm text-slate-900">
-              Official Tax Invoice / Order Bill — #{order.id}
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span className="font-black text-xs text-slate-900">
+              Bill #{order.id} ({billFormat === '3x5' ? '3 × 5 Inch' : 'A4'})
             </span>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex rounded-lg bg-slate-200 p-0.5 text-[10px] font-bold">
+              <button
+                type="button"
+                onClick={() => setBillFormat('3x5')}
+                className={`px-2 py-1 rounded-md cursor-pointer ${
+                  billFormat === '3x5' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                }`}
+              >
+                3×5&quot; Bill
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillFormat('a4')}
+                className={`px-2 py-1 rounded-md cursor-pointer ${
+                  billFormat === 'a4' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                }`}
+              >
+                A4 View
+              </button>
+            </div>
+
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer shadow-sm"
             >
-              <Printer className="w-4 h-4" />
-              <span>Print / Save PDF Bill</span>
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print 3×5 Bill</span>
             </button>
             <button
               onClick={onClose}
               aria-label="Close invoice"
-              className="p-2 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer"
+              className="p-1.5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -58,160 +86,232 @@ export default function InvoiceBillModal({ order, onClose }: InvoiceBillModalPro
         </div>
 
         {/* Printable Invoice Content */}
-        <div id="printable-tax-invoice" className="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-900 bg-white">
-          {/* Seller Header */}
-          <div className="flex flex-col sm:flex-row justify-between gap-4 border-b-2 border-slate-900 pb-5">
-            <div className="flex items-start gap-3.5">
-              <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0">
-                <Image src="/images/logo-ptb.jpg" alt="Paper Tube Boxes Logo" fill className="object-contain" />
-              </div>
-              <div className="space-y-0.5">
-                <h2 className="text-xl font-black tracking-tight text-slate-950 uppercase">
-                  PAPER TUBE BOXES
-                </h2>
-                <p className="text-[11px] font-bold text-amber-800">
-                  papertubeboxes.in &bull; Direct Packaging Manufacturer
-                </p>
-                <p className="text-[11px] text-slate-600">
-                  {COMPANY_INFO.address.line1}, {COMPANY_INFO.address.locality}, {COMPANY_INFO.address.city},{' '}
-                  {COMPANY_INFO.address.state} - {COMPANY_INFO.address.pincode}
-                </p>
-                <p className="text-[11px] font-bold text-slate-800">
-                  Seller GSTIN: <span className="font-mono">{COMPANY_INFO.gstin}</span> &bull; Support: {COMPANY_INFO.phonePrimary}
-                </p>
-              </div>
-            </div>
-
-            <div className="sm:text-right space-y-1 shrink-0">
-              <div className="inline-block px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-black uppercase tracking-wider">
-                TAX INVOICE
-              </div>
-              <div className="text-xs font-bold text-slate-900 pt-1">
-                Invoice / Order No: <span className="font-mono text-amber-800">#{order.id}</span>
-              </div>
-              <div className="text-[11px] text-slate-500">Date: {order.createdAt}</div>
-              <div className="text-[11px] font-bold text-emerald-700">
-                Status: {order.paymentStatus} ({order.paymentMethod})
-              </div>
-              {order.razorpayPaymentId && (
-                <div className="text-[10px] font-mono text-slate-500">
-                  Txn ID: {order.razorpayPaymentId}
+        <div className="overflow-y-auto p-4 bg-slate-100/70 flex justify-center print:p-0 print:bg-white">
+          {billFormat === '3x5' ? (
+            /* ==================== 3 x 5 INCH COMPACT THERMAL / SHIPPING BILL ==================== */
+            <div
+              id="printable-tax-invoice"
+              style={{ width: '3in', minHeight: '5in' }}
+              className="bg-white border border-slate-300 shadow-md p-3 text-slate-950 flex flex-col justify-between text-[10px] leading-tight font-sans print:shadow-none print:border-0"
+            >
+              <div className="space-y-2">
+                {/* Brand Header */}
+                <div className="flex items-center gap-2 border-b-2 border-slate-900 pb-2">
+                  <div className="relative w-8 h-8 rounded-md overflow-hidden border border-slate-200 shrink-0">
+                    <Image src="/images/logo-ptb.jpg" alt="Logo" fill className="object-contain" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-black text-[11px] tracking-tight uppercase truncate">
+                      PAPER TUBE BOXES
+                    </div>
+                    <div className="text-[8px] font-bold text-slate-600">
+                      papertubeboxes.in &bull; Kanpur, UP
+                    </div>
+                    <div className="text-[8px] font-mono font-bold text-slate-800">
+                      GSTIN: {COMPANY_INFO.gstin}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="inline-block px-1.5 py-0.5 bg-slate-900 text-white font-black text-[8px] uppercase rounded">
+                      TAX BILL
+                    </span>
+                    <div className="text-[8px] font-bold text-slate-700 mt-0.5">3&quot;×5&quot;</div>
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Customer Billing & Shipping Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
-            <div className="space-y-1">
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                <Building2 className="w-3.5 h-3.5 text-amber-700" />
-                <span>Billed &amp; Shipped To:</span>
-              </div>
-              <div className="text-sm font-black text-slate-950">{order.customerName}</div>
-              <div className="text-slate-700 font-semibold">
-                Phone: {order.countryCode ? `${order.countryCode} ` : ''}{order.phone}
-              </div>
-              {order.email && <div className="text-slate-600">Email: {order.email}</div>}
-              <div className="text-slate-700 leading-relaxed">
-                {order.address}, {order.city}, {order.state} - {order.pincode}
-              </div>
-              <div className="text-slate-800 font-bold pt-0.5">
-                Buyer GSTIN: <span className="font-mono">{order.gstin || 'Unregistered / B2C'}</span>
-              </div>
-            </div>
-
-            <div className="space-y-1 sm:text-right">
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                Dispatch &amp; Pricing Tier
-              </div>
-              <div className="font-bold text-slate-900">
-                {order.pricingRegion === 'export' ? 'International Export Pricing' : 'India Domestic (+91) Pricing'}
-              </div>
-              <div className="text-slate-600">Place of Supply: {order.state || 'Uttar Pradesh'}</div>
-              <div className="text-slate-600">Order Status: {order.orderStatus}</div>
-              <div className="text-slate-600">Total Pieces: {order.totalPieces.toLocaleString('en-IN')} Pcs</div>
-              {order.biltyNumber && (
-                <div className="text-amber-800 font-bold">
-                  LR/Bilty: {order.biltyNumber} ({order.transporterName || 'Transporter'})
+                {/* Invoice Meta */}
+                <div className="flex justify-between text-[9px] border-b border-dashed border-slate-300 pb-1.5">
+                  <div>
+                    <div>
+                      <strong>Bill No:</strong> <span className="font-mono font-bold">#{order.id}</span>
+                    </div>
+                    <div>
+                      <strong>Date:</strong> {order.createdAt}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold">
+                      {order.paymentStatus} ({order.paymentMethod === 'Razorpay' ? 'Online' : 'Bank'})
+                    </div>
+                    <div>Status: {order.orderStatus}</div>
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Line Items Table */}
-          <div className="overflow-x-auto border border-slate-200 rounded-2xl">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-900 text-white uppercase text-[10px] font-bold">
-                <tr>
-                  <th className="py-2.5 px-3">#</th>
-                  <th className="py-2.5 px-3">Item Description &amp; Specs</th>
-                  <th className="py-2.5 px-3 text-center">HSN</th>
-                  <th className="py-2.5 px-3 text-right">Qty (Pcs)</th>
-                  <th className="py-2.5 px-3 text-right">Rate (₹)</th>
-                  <th className="py-2.5 px-3 text-right">Taxable Value (₹)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {order.items.map((item, idx) => (
-                  <tr key={idx}>
-                    <td className="py-3 px-3 font-mono text-slate-500">{idx + 1}</td>
-                    <td className="py-3 px-3">
-                      <div className="font-bold text-slate-950">{item.name}</div>
-                      <div className="text-[11px] text-slate-500">
-                        Size: {item.size}
-                        {item.finish ? ` • ${item.finish}` : ''}
-                        {item.lid ? ` • ${item.lid}` : ''}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-center font-mono text-slate-600">4819</td>
-                    <td className="py-3 px-3 text-right font-bold">{Number(item.quantity || 0).toLocaleString('en-IN')}</td>
-                    <td className="py-3 px-3 text-right font-mono">₹{Number(item.unitPrice || 0).toFixed(2)}</td>
-                    <td className="py-3 px-3 text-right font-black font-mono text-slate-950">
-                      ₹{(Number(item.quantity || 0) * Number(item.unitPrice || 0)).toLocaleString('en-IN')}
-                    </td>
+                {/* Customer Info */}
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-1.5 space-y-0.5 text-[9px]">
+                  <div className="font-black text-[8px] uppercase text-slate-500">Customer / Ship To:</div>
+                  <div className="font-black text-[10px]">{order.customerName}</div>
+                  <div className="font-mono font-bold">
+                    Ph: {order.countryCode ? `${order.countryCode} ` : ''}
+                    {order.phone}
+                  </div>
+                  <div className="text-slate-700 break-words">
+                    {order.address}, {order.city}, {order.state} - {order.pincode}
+                  </div>
+                  {order.gstin && (
+                    <div className="font-mono font-bold text-[8px]">Buyer GSTIN: {order.gstin}</div>
+                  )}
+                  {(order.shippingPartner || order.biltyNumber) && (
+                    <div className="font-bold text-[8px] pt-0.5 border-t border-slate-200">
+                      Ship: {order.shippingPartner || order.transporterName || 'Courier'}{' '}
+                      {order.biltyNumber ? `| LR: ${order.biltyNumber}` : ''}
+                    </div>
+                  )}
+                </div>
+
+                {/* Compact Items Table */}
+                <table className="w-full text-left border-collapse text-[8.5px]">
+                  <thead>
+                    <tr className="border-y border-slate-900 font-black uppercase">
+                      <th className="py-1 pr-1">Item</th>
+                      <th className="py-1 px-1 text-right">Qty</th>
+                      <th className="py-1 px-1 text-right">Rate</th>
+                      <th className="py-1 pl-1 text-right">Amt</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {order.items.map((item, idx) => (
+                      <tr key={idx}>
+                        <td className="py-1 pr-1 align-top">
+                          <div className="font-bold leading-tight">{item.name}</div>
+                          <div className="text-[7.5px] text-slate-500">{item.size}</div>
+                        </td>
+                        <td className="py-1 px-1 text-right font-bold align-top">
+                          {Number(item.quantity || 0)}
+                        </td>
+                        <td className="py-1 px-1 text-right font-mono align-top">
+                          ₹{Number(item.unitPrice || 0).toFixed(0)}
+                        </td>
+                        <td className="py-1 pl-1 text-right font-mono font-bold align-top">
+                          ₹{(Number(item.quantity || 0) * Number(item.unitPrice || 0)).toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Bottom Totals & Footer */}
+              <div className="pt-2 border-t-2 border-slate-900 space-y-1 mt-2">
+                <div className="flex justify-between text-[9px]">
+                  <span>Total Pcs: {order.totalPieces.toLocaleString('en-IN')}</span>
+                  <span>Subtotal: ₹{subtotal.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between text-[9px]">
+                  <span>HSN: 4819</span>
+                  <span>GST ({gstRate}%): + ₹{gstAmount.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between text-xs font-black border-t border-slate-300 pt-1">
+                  <span>GRAND TOTAL:</span>
+                  <span className="font-mono">₹{grandTotal.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="text-[7.5px] text-center text-slate-500 pt-1 border-t border-dashed border-slate-300">
+                  100% Advance Confirmed &bull; Kanpur Jurisdiction &bull; Ph: +91 7007832410
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* ==================== FULL A4 VIEW ==================== */
+            <div
+              id="printable-tax-invoice"
+              className="w-full p-6 bg-white rounded-2xl border border-slate-200 space-y-5 text-slate-900 print:p-2 print:border-0"
+            >
+              <div className="flex flex-col sm:flex-row justify-between gap-4 border-b-2 border-slate-900 pb-4">
+                <div className="flex items-start gap-3">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0">
+                    <Image src="/images/logo-ptb.jpg" alt="Logo" fill className="object-contain" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <h2 className="text-lg font-black uppercase">PAPER TUBE BOXES</h2>
+                    <p className="text-[11px] font-bold text-amber-800">papertubeboxes.in</p>
+                    <p className="text-[11px] text-slate-600">
+                      {COMPANY_INFO.address.line1}, {COMPANY_INFO.address.city}, {COMPANY_INFO.address.state} -{' '}
+                      {COMPANY_INFO.address.pincode}
+                    </p>
+                    <p className="text-[11px] font-bold">Seller GSTIN: {COMPANY_INFO.gstin}</p>
+                  </div>
+                </div>
+                <div className="sm:text-right text-xs space-y-0.5">
+                  <div className="inline-block px-2.5 py-0.5 rounded bg-slate-900 text-white font-black uppercase">
+                    TAX INVOICE
+                  </div>
+                  <div className="font-bold pt-1">Invoice: #{order.id}</div>
+                  <div className="text-slate-500">Date: {order.createdAt}</div>
+                  <div className="text-emerald-700 font-bold">
+                    {order.paymentStatus} ({order.paymentMethod})
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+                <div>
+                  <div className="text-[10px] font-bold uppercase text-slate-500">Billed To:</div>
+                  <div className="font-black text-sm">{order.customerName}</div>
+                  <div>
+                    Phone: {order.countryCode || '+91'} {order.phone}
+                  </div>
+                  <div>
+                    {order.address}, {order.city}, {order.state} - {order.pincode}
+                  </div>
+                  <div className="font-bold">GSTIN: {order.gstin || 'Unregistered'}</div>
+                </div>
+                <div className="sm:text-right">
+                  <div>Status: {order.orderStatus}</div>
+                  <div>Total Pieces: {order.totalPieces.toLocaleString('en-IN')}</div>
+                  {order.biltyNumber && (
+                    <div className="font-bold text-amber-800">
+                      {order.shippingPartner || order.transporterName} | LR: {order.biltyNumber}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <table className="w-full text-left text-xs border border-slate-200">
+                <thead className="bg-slate-900 text-white uppercase text-[10px]">
+                  <tr>
+                    <th className="py-2 px-3">#</th>
+                    <th className="py-2 px-3">Item</th>
+                    <th className="py-2 px-3 text-right">Qty</th>
+                    <th className="py-2 px-3 text-right">Rate</th>
+                    <th className="py-2 px-3 text-right">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {order.items.map((item, idx) => (
+                    <tr key={idx}>
+                      <td className="py-2 px-3">{idx + 1}</td>
+                      <td className="py-2 px-3">
+                        <div className="font-bold">{item.name}</div>
+                        <div className="text-[10px] text-slate-500">{item.size}</div>
+                      </td>
+                      <td className="py-2 px-3 text-right font-bold">{item.quantity}</td>
+                      <td className="py-2 px-3 text-right font-mono">₹{Number(item.unitPrice || 0).toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right font-black font-mono">
+                        ₹{(Number(item.quantity || 0) * Number(item.unitPrice || 0)).toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-          {/* GST Totals Summary */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 pt-2">
-            <div className="text-[11px] text-slate-500 space-y-1 max-w-sm">
-              <div className="font-bold text-slate-800 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Terms &amp; Declaration:</span>
+              <div className="flex justify-end">
+                <div className="w-64 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs">
+                  <div className="flex justify-between">
+                    <span>Subtotal:</span>
+                    <span className="font-mono font-bold">₹{subtotal.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>GST ({gstRate}%):</span>
+                    <span className="font-mono font-bold">+ ₹{gstAmount.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between text-sm font-black border-t border-slate-300 pt-1">
+                    <span>Grand Total:</span>
+                    <span className="font-mono text-amber-800">₹{grandTotal.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
               </div>
-              <p>1. 100% advance confirmed. Standard manufacturing lead time: 10–15 working days.</p>
-              <p>2. Transportation / Bilty freight charges apply ex-factory Kanpur.</p>
-              <p>3. Subject to Kanpur, Uttar Pradesh jurisdiction only.</p>
             </div>
-
-            <div className="w-full sm:w-72 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
-              <div className="flex justify-between text-slate-600">
-                <span>Subtotal (Taxable):</span>
-                <span className="font-mono font-bold text-slate-900">
-                  ₹{subtotal.toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-700">
-                <span>GST ({gstRate}%):</span>
-                <span className="font-mono font-bold text-slate-900">
-                  + ₹{gstAmount.toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="flex justify-between text-base font-black text-slate-950 pt-2 border-t border-slate-300">
-                <span>Grand Total (INR):</span>
-                <span className="font-mono text-amber-800">₹{grandTotal.toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Computer Generated Note */}
-          <div className="pt-4 border-t border-slate-200 text-center text-[10px] text-slate-400">
-            This is a computer-generated GST Tax Invoice issued by Paper Tube Boxes (papertubeboxes.in), Kanpur, India.
-          </div>
+          )}
         </div>
       </div>
     </div>

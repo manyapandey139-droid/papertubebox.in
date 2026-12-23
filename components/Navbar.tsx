@@ -18,11 +18,13 @@ import {
   Heart,
   Globe,
   UserCheck,
+  Video,
 } from 'lucide-react';
 import { COMPANY_INFO, PRODUCT_CATEGORIES } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useRegion } from '@/contexts/RegionContext';
+import { useVideoCalls } from '@/contexts/VideoCallContext';
 
 interface NavbarProps {
   onOpenQuoteModal?: () => void;
@@ -36,6 +38,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
   const { items, itemCount, setIsCartOpen, minOrderQty } = useCart();
   const { wishlistCount, setIsWishlistOpen } = useWishlist();
   const { customer, isExport, setIsLoginModalOpen } = useRegion();
+  const { openVideoCallModal } = useVideoCalls();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -261,6 +264,15 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               </button>
 
               <button
+                onClick={() => openVideoCallModal()}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl font-bold text-xs text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
+                title="Schedule Video Call to View Products"
+              >
+                <Video className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Video Call</span>
+              </button>
+
+              <button
                 onClick={onOpenQuoteModal}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition-all cursor-pointer"
               >
@@ -343,6 +355,17 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 {customer.isLoggedIn
                   ? `Signed in: ${customer.countryCode} ${customer.phone}`
                   : 'Login with Phone (+91 India / International Export)'}
+              </button>
+
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openVideoCallModal();
+                }}
+                className="w-full py-2.5 rounded-xl font-bold text-xs text-indigo-900 bg-indigo-50 border border-indigo-200 flex items-center justify-center gap-1.5"
+              >
+                <Video className="w-4 h-4 text-indigo-600" />
+                <span>Book Video Call to View Products</span>
               </button>
 
               <button

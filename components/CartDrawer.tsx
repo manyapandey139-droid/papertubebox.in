@@ -33,7 +33,8 @@ export default function CartDrawer() {
   if (!isCartOpen) return null;
 
   const totalPieces = items.reduce((sum, i) => sum + i.quantity, 0);
-  const belowMinOrder = totalPieces < minOrderQty;
+  const invalidMoqItem = items.find((it) => it.quantity < (it.minMoq ?? minOrderQty));
+  const belowMinOrder = Boolean(invalidMoqItem) || (items.every((it) => it.minMoq === undefined) && totalPieces < minOrderQty);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -153,7 +154,9 @@ export default function CartDrawer() {
                 <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] flex items-center gap-2 font-semibold">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>
-                    Minimum order is {minOrderQty} pcs. Add {(minOrderQty - totalPieces).toLocaleString('en-IN')} more pcs to place order.
+                    {invalidMoqItem
+                      ? `Minimum order for "${invalidMoqItem.name}" is ${invalidMoqItem.minMoq ?? minOrderQty} pcs.`
+                      : `Minimum order is ${minOrderQty} pcs. Add ${(minOrderQty - totalPieces).toLocaleString('en-IN')} more pcs to place order.`}
                   </span>
                 </div>
               )}

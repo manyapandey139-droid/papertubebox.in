@@ -32,10 +32,13 @@ import {
   Upload,
   Zap,
   RefreshCw,
+  Video,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
 import { useCart } from '@/contexts/CartContext';
+import { useVideoCalls } from '@/contexts/VideoCallContext';
+import { VideoCallBooking } from '@/app/api/video-calls/route';
 import { Order } from '@/data/initialOrders';
 import { ShopProduct } from '@/types';
 import InvoiceBillModal from '@/components/InvoiceBillModal';
@@ -82,7 +85,7 @@ export default function AdminDashboardPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'customers'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'customers' | 'videocalls'>('orders');
 
   const {
     orders,
@@ -101,6 +104,7 @@ export default function AdminDashboardPage() {
 
   const { products, addProduct, updateProduct, deleteProduct, resetProducts } = useProducts();
   const { minOrderQty, updateMinOrderQty } = useCart();
+  const { bookings, updateBookingStatus, refreshVideoCalls } = useVideoCalls();
 
   // Order filters & modals
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
@@ -540,6 +544,18 @@ export default function AdminDashboardPage() {
               }`}
             >
               Customers ({customerDirectory.length})
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('videocalls');
+                refreshVideoCalls();
+              }}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                activeTab === 'videocalls' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Video className="w-3.5 h-3.5" />
+              <span>Video Calls ({bookings.length})</span>
             </button>
           </div>
 
@@ -1256,21 +1272,42 @@ export default function AdminDashboardPage() {
                             </div>
                           </div>
                         ) : (
-                          <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-                            <div>
-                              <div className="text-[10px] text-slate-500 font-semibold">India Price (+91)</div>
-                              <div className="text-lg font-black text-slate-950">
-                                ₹{prod.domesticPrice}
-                                {prod.comparePrice && prod.comparePrice > prod.domesticPrice && (
-                                  <span className="text-[11px] text-slate-400 line-through ml-1.5">
-                                    ₹{prod.comparePrice}
-                                  </span>
-                                )}
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                              <div>
+                                <div className="text-[10px] text-slate-500 font-semibold">India Price (+91)</div>
+                                <div className="text-lg font-black text-slate-950">
+                                  ₹{prod.domesticPrice}
+                                  {prod.comparePrice && prod.comparePrice > prod.domesticPrice && (
+                                    <span className="text-[11px] text-slate-400 line-through ml-1.5">
+                                      ₹{prod.comparePrice}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-[10px] text-blue-700 font-semibold">Export Price</div>
+                                <div className="text-lg font-black text-blue-800">₹{prod.exportPrice}</div>
                               </div>
                             </div>
-                            <div className="text-right">
-                              <div className="text-[10px] text-blue-700 font-semibold">Export Price</div>
-                              <div className="text-lg font-black text-blue-800">₹{prod.exportPrice}</div>
+
+                            {/* Per-Box Independent MOQ Inline Editor */}
+                            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
+                              <span className="text-[11px] font-bold text-amber-950">Box MOQ (Pcs):</span>
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="number"
+                                  min={1}
+                                  value={prod.moq}
+                                  onChange={(e) =>
+                                    updateProduct(prod.id, {
+                                      moq: Math.max(1, Number(e.target.value) || 1),
+                                    })
+                                  }
+                                  className="w-20 bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs font-black text-slate-900 text-center"
+                                />
+                                <span className="text-[10px] font-bold text-slate-600">pcs</span>
+                              </div>
                             </div>
                           </div>
                         )}
@@ -1376,6 +1413,103 @@ export default function AdminDashboardPage() {
                         </td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ==================== TAB 4: VIDEO CALL APPOINTMENTS ==================== */}
+        {activeTab === 'videocalls' && (
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
+                  <Video className="w-5 h-5 text-indigo-600" />
+                  <span>Scheduled Product Video Calls ({bookings.length})</span>
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Customers who booked a live video call to inspect box size, lid quality, or printing samples.
+                </p>
+              </div>
+              <button
+                onClick={() => refreshVideoCalls()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Refresh Calls</span>
+              </button>
+            </div>
+
+            {bookings.length === 0 ? (
+              <div className="p-12 text-center text-xs text-slate-500">
+                No video call appointments booked yet. Customers can schedule one directly from any product card or the top navigation bar.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="py-3 px-4">Booking ID</th>
+                      <th className="py-3 px-4">Customer &amp; Phone</th>
+                      <th className="py-3 px-4">Product to View</th>
+                      <th className="py-3 px-4">Date &amp; Time Slot</th>
+                      <th className="py-3 px-4">Platform &amp; Notes</th>
+                      <th className="py-3 px-4 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {bookings.map((b) => {
+                      const cleanPhone = b.phone.replace(/[^0-9]/g, '');
+                      const code = (b.countryCode || '+91').replace('+', '');
+                      const waNum = cleanPhone.startsWith(code) ? cleanPhone : `${code}${cleanPhone}`;
+                      return (
+                        <tr key={b.id} className="hover:bg-slate-50">
+                          <td className="py-3.5 px-4 font-mono font-bold text-indigo-700">#{b.id}</td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-black text-slate-950">{b.customerName}</div>
+                            <div className="flex items-center gap-2 mt-0.5">
+                              <span className="font-mono text-slate-700">
+                                {b.countryCode} {b.phone}
+                              </span>
+                              <a
+                                href={`https://wa.me/${waNum}?text=${encodeURIComponent(
+                                  `Hello ${b.customerName}, Kabir here from Paper Tube Boxes for your scheduled video call (#${b.id}) regarding ${b.productName}.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]"
+                              >
+                                WhatsApp
+                              </a>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-slate-900">{b.productName}</td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-slate-900">{b.preferredDate}</div>
+                            <div className="text-[11px] text-amber-800 font-semibold">{b.timeSlot}</div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-indigo-800">{b.platform}</div>
+                            {b.notes && <div className="text-[11px] text-slate-500 mt-0.5">{b.notes}</div>}
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <select
+                              value={b.status}
+                              onChange={(e) =>
+                                updateBookingStatus(b.id, e.target.value as VideoCallBooking['status'])
+                              }
+                              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 cursor-pointer"
+                            >
+                              <option value="Scheduled">Scheduled</option>
+                              <option value="Completed">Completed</option>
+                              <option value="Cancelled">Cancelled</option>
+                            </select>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
