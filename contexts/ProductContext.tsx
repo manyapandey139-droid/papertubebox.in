@@ -1,11 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { ShopProduct } from '@/types';
 import { INITIAL_SHOP_PRODUCTS } from '@/data/products';
+import { idbGet, idbSet } from '@/lib/clientDb';
 
 interface ProductContextType {
   products: ShopProduct[];
+  categories: string[];
+  addCategory: (name: string) => void;
   addProduct: (product: Omit<ShopProduct, 'id' | 'slug'>) => ShopProduct;
   updateProduct: (id: string, updates: Partial<ShopProduct>) => void;
   batchUpdateMoqs: (moqMap: Record<string, number>) => void;
@@ -17,10 +20,16 @@ interface ProductContextType {
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'ptb_products_catalog_v3';
+const CATEGORIES_KEY = 'ptb_admin_categories_v1';
 
 function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx: number): ShopProduct {
   const domestic = Number(p.domesticPrice ?? p.price ?? p.rate ?? 15) || 15;
   const exportVal = Number(p.exportPrice ?? p.exportRate ?? Math.round(domestic * 1.5)) || domestic;
+  const galleryArr =
+    Array.isArray(p.gallery) && p.gallery.length > 0
+      ? p.gallery.map((g) => String(g)).filter(Boolean).slice(0, 10)
+      : [String(p.image || '/images/spec-100g-powder-box.jpg')];
+
   return {
     id: String(p.id || `prod-${Date.now()}-${idx}`),
     slug: String(p.slug || `box-${idx}`),
@@ -28,11 +37,8 @@ function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx
     category: String(p.category || 'Paper Tube Packaging'),
     tagline: String(p.tagline || ''),
     description: String(p.description || ''),
-    image: String(p.image || '/images/spec-100g-powder-box.jpg'),
-    gallery:
-      Array.isArray(p.gallery) && p.gallery.length > 0
-        ? p.gallery
-        : [String(p.image || '/images/spec-100g-powder-box.jpg')],
+    image: String(p.image || galleryArr[0] || '/images/spec-100g-powder-box.jpg'),
+    gallery: galleryArr,
     domesticPrice: domestic,
     exportPrice: exportVal,
     comparePrice: p.comparePrice !== undefined ? Number(p.comparePrice) : undefined,
@@ -49,75 +55,245 @@ function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx
   };
 }
 
+function mergeCategoryLists(productsList: ShopProduct[], extraCats: string[]): string[] {
+  return Array.from(
+    new Set(
+      [
+        ...productsList.map((p) => p.category.trim()),
+        ...extraCats.map((c) => c.trim()),
+      ].filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+}
+
 export function ProductProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<ShopProduct[]>(INITIAL_SHOP_PRODUCTS);
+  const [customCategories, setCustomCategories] = useState<string[]>([]);
+
+  const productsRef = useRef<ShopProduct[]>(INITIAL_SHOP_PRODUCTS);
+  const customCategoriesRef = useRef<string[]>([]);
+  const productsUpdatedAtRef = useRef<number>(0);
+  const categoriesUpdatedAtRef = useRef<number>(0);
 
   useEffect(() => {
-    try {
-      localStorage.removeItem('ptb_products_catalog_v1');
-      localStorage.removeItem('ptb_products_catalog_v2');
+    let active = true;
 
-      let localUpdatedAt = 0;
-      let hasLocal = false;
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setProducts(parsed.map((item, idx) => normalizeProduct(item, idx)));
-          localUpdatedAt = 1;
-          hasLocal = true;
-        } else if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
-          setProducts(parsed.products.map((item: any, idx: number) => normalizeProduct(item, idx)));
-          localUpdatedAt = Number(parsed.updatedAt || 1);
-          hasLocal = true;
-        }
+    const hydrate = async () => {
+      try {
+        localStorage.removeItem('ptb_products_catalog_v1');
+        localStorage.removeItem('ptb_products_catalog_v2');
+      } catch {
+        // ignore
       }
 
-      fetch('/api/products', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data && data.hasPersisted === true && Array.isArray(data.products) && data.products.length > 0) {
-            const serverUpdatedAt = Number(data.updatedAt || 0);
-            if (!hasLocal || serverUpdatedAt > localUpdatedAt) {
-              const norm = data.products.map((item: any, idx: number) => normalizeProduct(item, idx));
-              setProducts(norm);
-              localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify({ products: norm, updatedAt: serverUpdatedAt || Date.now() })
-              );
+      // 1. Hydrate Products from IndexedDB + localStorage (pick newest timestamp)
+      let bestProducts: ShopProduct[] | null = null;
+      let bestProdTs = 0;
+
+      try {
+        const idbData = await idbGet<{ products?: ShopProduct[]; updatedAt?: number }>(STORAGE_KEY);
+        if (idbData && Array.isArray(idbData.products) && idbData.products.length > 0) {
+          const ts = Number(idbData.updatedAt || 1);
+          if (ts >= bestProdTs) {
+            bestProducts = idbData.products.map((item, idx) => normalizeProduct(item as any, idx));
+            bestProdTs = ts;
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            if (1 > bestProdTs) {
+              bestProducts = parsed.map((item, idx) => normalizeProduct(item, idx));
+              bestProdTs = 1;
             }
-          } else if (!hasLocal) {
-            localStorage.setItem(
-              STORAGE_KEY,
-              JSON.stringify({ products: INITIAL_SHOP_PRODUCTS, updatedAt: 0 })
-            );
+          } else if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+            const ts = Number(parsed.updatedAt || 1);
+            if (ts > bestProdTs) {
+              bestProducts = parsed.products.map((item: any, idx: number) => normalizeProduct(item, idx));
+              bestProdTs = ts;
+            }
           }
-        })
-        .catch(() => {
-          if (!hasLocal) {
-            localStorage.setItem(
-              STORAGE_KEY,
-              JSON.stringify({ products: INITIAL_SHOP_PRODUCTS, updatedAt: 0 })
-            );
+        }
+      } catch {
+        // ignore
+      }
+
+      if (bestProducts && bestProdTs > productsUpdatedAtRef.current && active) {
+        productsUpdatedAtRef.current = bestProdTs;
+        productsRef.current = bestProducts;
+        setProducts(bestProducts);
+      }
+
+      // 2. Hydrate Categories from IndexedDB + localStorage
+      let bestCats: string[] = [];
+      let bestCatsTs = 0;
+
+      try {
+        const idbCats = await idbGet<{ categories?: string[]; updatedAt?: number }>(CATEGORIES_KEY);
+        if (idbCats && Array.isArray(idbCats.categories)) {
+          const ts = Number(idbCats.updatedAt || 1);
+          if (ts >= bestCatsTs) {
+            bestCats = idbCats.categories.filter((c) => typeof c === 'string' && c.trim());
+            bestCatsTs = ts;
           }
-        });
-    } catch {
-      setProducts(INITIAL_SHOP_PRODUCTS);
-    }
+        }
+      } catch {
+        // ignore
+      }
+
+      try {
+        const lsCats = localStorage.getItem(CATEGORIES_KEY);
+        if (lsCats) {
+          const parsed = JSON.parse(lsCats);
+          if (Array.isArray(parsed)) {
+            if (1 > bestCatsTs) {
+              bestCats = parsed.filter((c) => typeof c === 'string' && c.trim());
+              bestCatsTs = 1;
+            }
+          } else if (parsed && Array.isArray(parsed.categories)) {
+            const ts = Number(parsed.updatedAt || 1);
+            if (ts > bestCatsTs) {
+              bestCats = parsed.categories.filter((c: unknown) => typeof c === 'string' && String(c).trim());
+              bestCatsTs = ts;
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      if (bestCats.length > 0 && bestCatsTs > categoriesUpdatedAtRef.current && active) {
+        categoriesUpdatedAtRef.current = bestCatsTs;
+        customCategoriesRef.current = bestCats;
+        setCustomCategories(bestCats);
+      }
+
+      // 3. Reconcile with server API ONLY if server has newer persisted timestamp
+      try {
+        const [prodRes, settingsRes] = await Promise.all([
+          fetch('/api/products', { cache: 'no-store' }),
+          fetch('/api/settings', { cache: 'no-store' }),
+        ]);
+
+        if (prodRes.ok && active) {
+          const data = await prodRes.json();
+          if (data?.hasPersisted === true && Array.isArray(data.products) && data.products.length > 0) {
+            const serverTs = Number(data.updatedAt || 0);
+            if (serverTs > productsUpdatedAtRef.current) {
+              const norm = data.products.map((item: any, idx: number) => normalizeProduct(item, idx));
+              productsUpdatedAtRef.current = serverTs;
+              productsRef.current = norm;
+              setProducts(norm);
+              idbSet(STORAGE_KEY, { products: norm, updatedAt: serverTs });
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ products: norm, updatedAt: serverTs }));
+              } catch {
+                // ignore if media exceeds 5MB localStorage quota; IndexedDB already has full copy
+              }
+            }
+          }
+        }
+
+        if (settingsRes.ok && active) {
+          const sData = await settingsRes.json();
+          if (sData?.hasPersisted === true && Array.isArray(sData.categories)) {
+            const serverCatTs = Number(sData.categoriesUpdatedAt || 0);
+            if (serverCatTs > categoriesUpdatedAtRef.current && sData.categories.length > 0) {
+              const cleanCats = sData.categories.filter((c: unknown) => typeof c === 'string' && c.trim());
+              categoriesUpdatedAtRef.current = serverCatTs;
+              customCategoriesRef.current = cleanCats;
+              setCustomCategories(cleanCats);
+              idbSet(CATEGORIES_KEY, { categories: cleanCats, updatedAt: serverCatTs });
+              try {
+                localStorage.setItem(
+                  CATEGORIES_KEY,
+                  JSON.stringify({ categories: cleanCats, updatedAt: serverCatTs })
+                );
+              } catch {
+                // ignore
+              }
+            }
+          }
+        }
+      } catch {
+        // ignore offline/network errors
+      }
+    };
+
+    hydrate();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const persist = (next: ShopProduct[]) => {
+  const persistCategories = (nextCats: string[]) => {
+    const clean = Array.from(new Set(nextCats.map((c) => c.trim()).filter(Boolean)));
     const nowTs = Date.now();
-    setProducts(next);
+    categoriesUpdatedAtRef.current = nowTs;
+    customCategoriesRef.current = clean;
+    setCustomCategories(clean);
+
+    const payload = { categories: clean, updatedAt: nowTs };
+    idbSet(CATEGORIES_KEY, payload);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ products: next, updatedAt: nowTs }));
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(payload));
     } catch {
       // ignore
     }
+
+    fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categories: clean, categoriesUpdatedAt: nowTs }),
+      keepalive: true,
+    }).catch(() => {});
+  };
+
+  const addCategory = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    if (customCategoriesRef.current.includes(trimmed)) return;
+    persistCategories([...customCategoriesRef.current, trimmed]);
+  };
+
+  const persist = (next: ShopProduct[]) => {
+    const nowTs = Date.now();
+    productsUpdatedAtRef.current = nowTs;
+    productsRef.current = next;
+    setProducts(next);
+
+    const payload = { products: next, updatedAt: nowTs };
+    // Always store full catalog (including up to 10 media per product) in IndexedDB
+    idbSet(STORAGE_KEY, payload);
+
+    const bodyStr = JSON.stringify(payload);
+    try {
+      localStorage.setItem(STORAGE_KEY, bodyStr);
+    } catch {
+      // If oversized inline media hits 5MB localStorage limit, still save stripped metadata marker with updatedAt
+      try {
+        const lightweight = next.map((p) => ({
+          ...p,
+          image: p.image.startsWith('data:') ? '/images/spec-100g-powder-box.jpg' : p.image,
+          gallery: p.gallery.filter((g) => !g.startsWith('data:')),
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ products: lightweight, updatedAt: nowTs }));
+      } catch {
+        // ignore
+      }
+    }
+
     fetch('/api/products', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ products: next, updatedAt: nowTs }),
+      body: bodyStr,
+      keepalive: bodyStr.length < 60000,
     }).catch(() => {});
   };
 
@@ -132,17 +308,23 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
       id,
       slug: `${slugBase || 'box'}-${Date.now().toString().slice(-4)}`,
     };
-    persist([newProduct, ...products]);
+    if (data.category?.trim()) {
+      addCategory(data.category);
+    }
+    persist([newProduct, ...productsRef.current]);
     return newProduct;
   };
 
   const updateProduct = (id: string, updates: Partial<ShopProduct>) => {
-    const next = products.map((p) => (p.id === id ? { ...p, ...updates } : p));
+    if (updates.category?.trim()) {
+      addCategory(updates.category);
+    }
+    const next = productsRef.current.map((p) => (p.id === id ? { ...p, ...updates } : p));
     persist(next);
   };
 
   const batchUpdateMoqs = (moqMap: Record<string, number>) => {
-    const next = products.map((p) =>
+    const next = productsRef.current.map((p) =>
       moqMap[p.id] !== undefined
         ? { ...p, moq: Math.max(1, Math.round(Number(moqMap[p.id]) || 1)) }
         : p
@@ -170,7 +352,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
 
   const getBoxMoq = (idOrSlug: string, fallback = 500): number => {
     const mappedId = ALIAS_MAP[idOrSlug] || idOrSlug;
-    const found = products.find(
+    const found = productsRef.current.find(
       (p) =>
         p.id === mappedId ||
         p.slug === mappedId ||
@@ -181,7 +363,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteProduct = (id: string) => {
-    const next = products.filter((p) => p.id !== id);
+    const next = productsRef.current.filter((p) => p.id !== id);
     persist(next);
   };
 
@@ -189,10 +371,14 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
     persist(INITIAL_SHOP_PRODUCTS);
   };
 
+  const categories = mergeCategoryLists(products, customCategories);
+
   return (
     <ProductContext.Provider
       value={{
         products,
+        categories,
+        addCategory,
         addProduct,
         updateProduct,
         batchUpdateMoqs,

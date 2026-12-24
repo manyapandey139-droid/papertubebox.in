@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import ShareProductButton from '@/components/ShareProductButton';
+import MediaDisplay from '@/components/MediaDisplay';
+import { isVideoUrl } from '@/lib/clientDb';
 import {
   ShoppingBag,
   Zap,
@@ -15,6 +16,9 @@ import {
   SlidersHorizontal,
   Ban,
   Video,
+  ChevronLeft,
+  ChevronRight,
+  Film,
 } from 'lucide-react';
 import { useProducts } from '@/contexts/ProductContext';
 import { useRegion } from '@/contexts/RegionContext';
@@ -33,6 +37,7 @@ export default function QuickStorefront() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [qtyByProduct, setQtyByProduct] = useState<Record<string, number>>({});
+  const [slideByProduct, setSlideByProduct] = useState<Record<string, number>>({});
 
   const categories = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
 
@@ -155,6 +160,13 @@ export default function QuickStorefront() {
               new Set([product.moq, ...QUANTITY_OPTIONS.map((o) => o.value)])
             ).sort((a, b) => a - b);
 
+            const mediaList =
+              product.gallery && product.gallery.length > 0
+                ? product.gallery
+                : [product.image];
+            const activeSlide = (slideByProduct[product.id] ?? 0) % mediaList.length;
+            const currentMedia = mediaList[activeSlide] || product.image;
+
             return (
               <div
                 key={product.id}
@@ -164,18 +176,60 @@ export default function QuickStorefront() {
                     : 'border-slate-200 hover:border-amber-500 hover:shadow-lg'
                 }`}
               >
-                {/* Clean Image Area */}
+                {/* Clean Media Area (Supports up to 10 Photos & Videos) */}
                 <div className="relative w-full h-56 bg-slate-50 border-b border-slate-100">
                   <Link href={`/products/${product.slug}`} className="block relative w-full h-full">
-                    <Image
-                      src={product.image}
+                    <MediaDisplay
+                      src={currentMedia}
                       alt={product.name}
-                      fill
-                      className={`object-contain p-3 transition-transform duration-300 ${
+                      controls={isVideoUrl(currentMedia)}
+                      className={`w-full h-full object-contain p-3 transition-transform duration-300 ${
                         isOutOfStock ? 'grayscale opacity-70' : 'group-hover:scale-105'
                       }`}
                     />
                   </Link>
+
+                  {mediaList.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSlideByProduct((prev) => ({
+                            ...prev,
+                            [product.id]:
+                              (activeSlide - 1 + mediaList.length) % mediaList.length,
+                          }));
+                        }}
+                        aria-label="Previous slide"
+                        className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/90 hover:bg-white shadow text-slate-800 z-10 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSlideByProduct((prev) => ({
+                            ...prev,
+                            [product.id]: (activeSlide + 1) % mediaList.length,
+                          }));
+                        }}
+                        aria-label="Next slide"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/90 hover:bg-white shadow text-slate-800 z-10 cursor-pointer"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/75 text-white text-[10px] font-bold z-10 inline-flex items-center gap-1">
+                        {isVideoUrl(currentMedia) && <Film className="w-3 h-3" />}
+                        <span>
+                          {activeSlide + 1}/{mediaList.length}
+                        </span>
+                      </span>
+                    </>
+                  )}
 
                   {/* Top-left discount/stock badge */}
                   <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">

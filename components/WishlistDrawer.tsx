@@ -55,7 +55,7 @@ export default function WishlistDrawer() {
                   className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-amber-400 transition-colors flex gap-3.5"
                 >
                   <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
-                    <Image src={item.image} alt={item.name} fill className="object-cover" />
+                    <Image src={item.image} alt={item.name} fill className="object-cover" unoptimized />
                   </div>
                   <div className="flex-1 flex flex-col justify-between">
                     <div>

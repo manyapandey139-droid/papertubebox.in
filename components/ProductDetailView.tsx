@@ -7,6 +7,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import ShareProductButton from '@/components/ShareProductButton';
+import MediaDisplay from '@/components/MediaDisplay';
+import { isVideoUrl } from '@/lib/clientDb';
 import { PRODUCT_CATEGORIES, COMPANY_INFO, QUANTITY_OPTIONS } from '@/data/products';
 import { useProducts } from '@/contexts/ProductContext';
 import { useRegion } from '@/contexts/RegionContext';
@@ -26,6 +28,7 @@ import {
   Video,
   Ban,
   ArrowLeft,
+  Film,
 } from 'lucide-react';
 
 export default function ProductDetailView({ slug }: { slug: string }) {
@@ -119,13 +122,11 @@ export default function ProductDetailView({ slug }: { slug: string }) {
             {/* Left Gallery */}
             <div className="lg:col-span-5 space-y-4">
               <div className="relative w-full aspect-square rounded-3xl overflow-hidden border border-slate-200 bg-slate-50 shadow-md">
-                <Image
+                <MediaDisplay
                   src={currentImage}
                   alt={product.name}
-                  fill
-                  className={`object-contain p-4 ${isOutOfStock ? 'grayscale opacity-75' : ''}`}
-                  priority
-                  unoptimized
+                  controls={true}
+                  className={`w-full h-full object-contain p-4 ${isOutOfStock ? 'grayscale opacity-75' : ''}`}
                 />
                 <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
                   {isOutOfStock ? (
@@ -178,7 +179,17 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                         activeImgIdx === idx ? 'border-amber-600' : 'border-slate-200 opacity-75'
                       }`}
                     >
-                      <Image src={img} alt={`Slide ${idx + 1}`} fill className="object-contain p-1" unoptimized />
+                      <MediaDisplay
+                        src={img}
+                        alt={`Slide ${idx + 1}`}
+                        controls={false}
+                        className="w-full h-full object-contain p-1"
+                      />
+                      {isVideoUrl(img) && (
+                        <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-indigo-600 text-white text-[8px] font-bold inline-flex items-center">
+                          <Film className="w-2.5 h-2.5" />
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>

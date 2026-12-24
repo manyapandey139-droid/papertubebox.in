@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { idbGet, idbSet } from '@/lib/clientDb';
 
 export const MIN_ORDER_QUANTITY = 500;
 export const GST_RATE_PERCENT = 18;
@@ -60,50 +61,92 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     currentPieces: 0,
     message: '',
   });
+  const settingsUpdatedAtRef = useRef<number>(0);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('ptb_cart');
-      if (saved) setItems(JSON.parse(saved));
-
-      let localUpdatedAt = 0;
-      let hasLocalSetting = false;
-      const savedSettings = localStorage.getItem(SETTINGS_KEY);
-      if (savedSettings) {
-        const parsed = JSON.parse(savedSettings);
-        if (parsed?.minOrderQuantity >= 1) {
-          setMinOrderQty(Number(parsed.minOrderQuantity));
-          localUpdatedAt = Number(parsed.updatedAt || 1);
-          hasLocalSetting = true;
-        }
+    let active = true;
+    const init = async () => {
+      try {
+        const saved = localStorage.getItem('ptb_cart');
+        if (saved && active) setItems(JSON.parse(saved));
+      } catch {
+        // ignore
       }
 
-      fetch('/api/settings', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (
-            data &&
-            data.hasPersisted === true &&
-            typeof data.minOrderQuantity === 'number' &&
-            data.minOrderQuantity >= 1
-          ) {
-            const serverUpdatedAt = Number(data.updatedAt || 0);
-            if (!hasLocalSetting || serverUpdatedAt > localUpdatedAt) {
-              setMinOrderQty(data.minOrderQuantity);
-              localStorage.setItem(
-                SETTINGS_KEY,
-                JSON.stringify({
-                  minOrderQuantity: data.minOrderQuantity,
-                  updatedAt: serverUpdatedAt || Date.now(),
-                })
-              );
+      let bestQty = MIN_ORDER_QUANTITY;
+      let bestTs = 0;
+
+      try {
+        const idbSettings = await idbGet<{ minOrderQuantity?: number; updatedAt?: number }>(
+          SETTINGS_KEY
+        );
+        if (idbSettings?.minOrderQuantity && idbSettings.minOrderQuantity >= 1) {
+          const ts = Number(idbSettings.updatedAt || 1);
+          if (ts >= bestTs) {
+            bestQty = Number(idbSettings.minOrderQuantity);
+            bestTs = ts;
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      try {
+        const savedSettings = localStorage.getItem(SETTINGS_KEY);
+        if (savedSettings) {
+          const parsed = JSON.parse(savedSettings);
+          if (parsed?.minOrderQuantity >= 1) {
+            const ts = Number(parsed.updatedAt || 1);
+            if (ts >= bestTs) {
+              bestQty = Number(parsed.minOrderQuantity);
+              bestTs = ts;
             }
           }
-        })
-        .catch(() => {});
-    } catch {
-      // ignore
-    }
+        }
+      } catch {
+        // ignore
+      }
+
+      if (bestTs > 0 && bestTs > settingsUpdatedAtRef.current && active) {
+        settingsUpdatedAtRef.current = bestTs;
+        setMinOrderQty(bestQty);
+      }
+
+      try {
+        const r = await fetch('/api/settings', { cache: 'no-store' });
+        const data = r.ok ? await r.json() : null;
+        if (
+          active &&
+          data &&
+          data.hasPersisted === true &&
+          typeof data.minOrderQuantity === 'number' &&
+          data.minOrderQuantity >= 1
+        ) {
+          const serverUpdatedAt = Number(data.updatedAt || 0);
+          if (serverUpdatedAt > settingsUpdatedAtRef.current) {
+            settingsUpdatedAtRef.current = serverUpdatedAt;
+            setMinOrderQty(data.minOrderQuantity);
+            const snapshot = {
+              minOrderQuantity: data.minOrderQuantity,
+              updatedAt: serverUpdatedAt,
+            };
+            idbSet(SETTINGS_KEY, snapshot);
+            try {
+              localStorage.setItem(SETTINGS_KEY, JSON.stringify(snapshot));
+            } catch {
+              // ignore
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -117,19 +160,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const updateMinOrderQty = (qty: number) => {
     const cleanQty = Math.max(1, Math.round(Number(qty) || 1));
     const nowTs = Date.now();
+    settingsUpdatedAtRef.current = nowTs;
     setMinOrderQty(cleanQty);
+    const snapshot = { minOrderQuantity: cleanQty, updatedAt: nowTs };
+    idbSet(SETTINGS_KEY, snapshot);
     try {
-      localStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify({ minOrderQuantity: cleanQty, updatedAt: nowTs })
-      );
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(snapshot));
     } catch {
       // ignore
     }
     fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ minOrderQuantity: cleanQty, updatedAt: nowTs }),
+      body: JSON.stringify(snapshot),
+      keepalive: true,
     }).catch(() => {});
   };
 

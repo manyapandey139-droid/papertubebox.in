@@ -34,6 +34,11 @@ import {
   RefreshCw,
   Video,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Film,
+  Loader2,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
@@ -44,6 +49,8 @@ import { Order } from '@/data/initialOrders';
 import { ShopProduct } from '@/types';
 import InvoiceBillModal from '@/components/InvoiceBillModal';
 import ShareProductButton from '@/components/ShareProductButton';
+import MediaDisplay from '@/components/MediaDisplay';
+import { uploadOrStoreMedia, isVideoUrl } from '@/lib/clientDb';
 
 const PRESET_PRODUCT_IMAGES = [
   { label: '100gm Powder Box', path: '/images/spec-100g-powder-box.jpg' },
@@ -104,7 +111,16 @@ export default function AdminDashboardPage() {
     updateBilty,
   } = useOrders();
 
-  const { products, addProduct, updateProduct, deleteProduct, resetProducts, batchUpdateMoqs } = useProducts();
+  const {
+    products,
+    categories: availableCategories,
+    addCategory,
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    resetProducts,
+    batchUpdateMoqs,
+  } = useProducts();
   const { minOrderQty, updateMinOrderQty } = useCart();
   const { bookings, updateBookingStatus, refreshVideoCalls } = useVideoCalls();
 
@@ -180,46 +196,15 @@ export default function AdminDashboardPage() {
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [productForm, setProductForm] = useState<Omit<ShopProduct, 'id' | 'slug'>>(EMPTY_PRODUCT_FORM);
-  const [savedCategories, setSavedCategories] = useState<string[]>([]);
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [newCategoryInput, setNewCategoryInput] = useState('');
-
-  useEffect(() => {
-    try {
-      const storedCats = localStorage.getItem('ptb_admin_categories_v1');
-      if (storedCats) {
-        const parsed = JSON.parse(storedCats);
-        if (Array.isArray(parsed)) {
-          setSavedCategories(parsed.filter((c) => typeof c === 'string' && c.trim()));
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const availableCategories = Array.from(
-    new Set(
-      [
-        ...products.map((p) => p.category.trim()),
-        ...savedCategories.map((c) => c.trim()),
-        productForm.category.trim(),
-      ].filter(Boolean)
-    )
-  ).sort((a, b) => a.localeCompare(b));
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [mediaUrlInput, setMediaUrlInput] = useState('');
 
   const persistCategory = (catName: string) => {
     const clean = catName.trim();
     if (!clean) return;
-    setSavedCategories((prev) => {
-      const merged = Array.from(new Set([...prev, clean]));
-      try {
-        localStorage.setItem('ptb_admin_categories_v1', JSON.stringify(merged));
-      } catch {
-        // ignore
-      }
-      return merged;
-    });
+    addCategory(clean);
     setProductForm((prev) => ({ ...prev, category: clean }));
     setNewCategoryInput('');
     setCategoryDropdownOpen(false);
@@ -413,9 +398,13 @@ export default function AdminDashboardPage() {
 
   const openAddProductModal = () => {
     setEditingProductId(null);
-    setProductForm({ ...EMPTY_PRODUCT_FORM });
+    setProductForm({
+      ...EMPTY_PRODUCT_FORM,
+      gallery: [...EMPTY_PRODUCT_FORM.gallery],
+    });
     setCategoryDropdownOpen(false);
     setNewCategoryInput('');
+    setMediaUrlInput('');
     setProductModalOpen(true);
   };
 
@@ -423,13 +412,20 @@ export default function AdminDashboardPage() {
     setEditingProductId(prod.id);
     setCategoryDropdownOpen(false);
     setNewCategoryInput('');
+    setMediaUrlInput('');
+    const initialGallery =
+      Array.isArray(prod.gallery) && prod.gallery.length > 0
+        ? [...prod.gallery].slice(0, 10)
+        : prod.image
+        ? [prod.image]
+        : ['/images/spec-100g-powder-box.jpg'];
     setProductForm({
       name: prod.name,
       category: prod.category,
       tagline: prod.tagline,
       description: prod.description,
       image: prod.image,
-      gallery: prod.gallery,
+      gallery: initialGallery,
       domesticPrice: prod.domesticPrice,
       exportPrice: prod.exportPrice,
       comparePrice: prod.comparePrice || prod.domesticPrice,
@@ -451,8 +447,18 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (!productForm.name.trim()) return;
 
+    const cleanGallery = (productForm.gallery || []).filter(Boolean).slice(0, 10);
+    const firstPhoto = cleanGallery.find((m) => !isVideoUrl(m));
+    const coverImage =
+      productForm.image && !isVideoUrl(productForm.image)
+        ? productForm.image
+        : firstPhoto || cleanGallery[0] || '/images/spec-100g-powder-box.jpg';
+    const finalGallery =
+      cleanGallery.length > 0 ? cleanGallery : [coverImage];
+
     const cleanForm = {
       ...productForm,
+      image: coverImage,
       moq: Math.max(1, Number(productForm.moq) || 1),
       domesticPrice: Number(productForm.domesticPrice) || 10,
       exportPrice: Number(productForm.exportPrice) || 14,
@@ -461,7 +467,7 @@ export default function AdminDashboardPage() {
         productForm.stockCount !== undefined && String(productForm.stockCount) !== ''
           ? Math.max(0, Number(productForm.stockCount))
           : undefined,
-      gallery: productForm.image ? [productForm.image] : ['/images/spec-100g-powder-box.jpg'],
+      gallery: finalGallery,
     };
 
     if (productForm.category.trim()) {
@@ -477,20 +483,104 @@ export default function AdminDashboardPage() {
     setProductModalOpen(false);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setProductForm((prev) => ({
-          ...prev,
-          image: reader.result as string,
-          gallery: [reader.result as string],
-        }));
+  const handleMultiMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const currentGallery = (productForm.gallery || []).filter(Boolean);
+    const remainingSlots = Math.max(0, 10 - currentGallery.length);
+    if (remainingSlots === 0) {
+      window.alert('Maximum 10 images/videos allowed per product. Remove one to add more.');
+      return;
+    }
+
+    const toProcess = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      window.alert(`Only ${remainingSlots} more slot(s) available (max 10 images/videos per product).`);
+    }
+
+    setIsUploadingMedia(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of toProcess) {
+        const url = await uploadOrStoreMedia(file);
+        if (url) uploadedUrls.push(url);
       }
-    };
-    reader.readAsDataURL(file);
+
+      if (uploadedUrls.length > 0) {
+        setProductForm((prev) => {
+          const isDefaultCover =
+            !prev.image ||
+            (prev.image === EMPTY_PRODUCT_FORM.image && prev.gallery.length <= 1);
+          const base = isDefaultCover && prev.gallery[0] === EMPTY_PRODUCT_FORM.image
+            ? []
+            : prev.gallery;
+          const merged = [...base, ...uploadedUrls].slice(0, 10);
+          const nextCover =
+            merged.find((m) => !isVideoUrl(m)) || prev.image || merged[0];
+          return {
+            ...prev,
+            image: nextCover,
+            gallery: merged,
+          };
+        });
+      }
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  };
+
+  const addMediaItemToGallery = (url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    setProductForm((prev) => {
+      if (prev.gallery.length >= 10) {
+        window.alert('Maximum 10 images/videos allowed per product.');
+        return prev;
+      }
+      const base =
+        prev.gallery.length === 1 && prev.gallery[0] === EMPTY_PRODUCT_FORM.image && !editingProductId
+          ? []
+          : prev.gallery;
+      const merged = Array.from(new Set([...base, trimmed])).slice(0, 10);
+      const nextCover =
+        prev.image && prev.image !== EMPTY_PRODUCT_FORM.image
+          ? prev.image
+          : merged.find((m) => !isVideoUrl(m)) || merged[0];
+      return {
+        ...prev,
+        image: nextCover,
+        gallery: merged,
+      };
+    });
+  };
+
+  const removeMediaItem = (idx: number) => {
+    setProductForm((prev) => {
+      const next = prev.gallery.filter((_, i) => i !== idx);
+      const fallbackCover =
+        next.find((m) => !isVideoUrl(m)) ||
+        next[0] ||
+        '/images/spec-100g-powder-box.jpg';
+      const removedItem = prev.gallery[idx];
+      return {
+        ...prev,
+        gallery: next,
+        image: prev.image === removedItem ? fallbackCover : prev.image || fallbackCover,
+      };
+    });
+  };
+
+  const moveMediaItem = (idx: number, dir: -1 | 1) => {
+    setProductForm((prev) => {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= prev.gallery.length) return prev;
+      const copy = [...prev.gallery];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(targetIdx, 0, moved);
+      return { ...prev, gallery: copy };
+    });
   };
 
   // Password Lock Screen (100% English)
@@ -1220,8 +1310,18 @@ export default function AdminDashboardPage() {
                   >
                     <div>
                       {/* Image Header */}
-                      <div className="relative h-48 bg-slate-50 border-b border-slate-100">
-                        <Image src={prod.image} alt={prod.name} fill className="object-contain p-3" />
+                      <div className="relative h-48 bg-slate-50 border-b border-slate-100 overflow-hidden">
+                        <MediaDisplay
+                          src={prod.image}
+                          alt={prod.name}
+                          controls={false}
+                          className="w-full h-full object-contain p-3"
+                        />
+                        {prod.gallery && prod.gallery.length > 1 && (
+                          <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">
+                            {prod.gallery.length} Media
+                          </span>
+                        )}
                         <div className="absolute top-3 left-3 flex gap-1.5">
                           {prod.badge && (
                             <span className="px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-black">
@@ -1602,12 +1702,11 @@ export default function AdminDashboardPage() {
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                            <Image
+                            <MediaDisplay
                               src={prod.image}
                               alt={prod.name}
-                              fill
-                              className="object-cover"
-                              unoptimized
+                              controls={false}
+                              className="w-full h-full object-cover"
                             />
                           </div>
                           <div className="min-w-0">
@@ -2055,42 +2154,182 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Image Selection / Upload */}
-              <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                <label className="block font-bold text-slate-700">Product Image (Preset, URL, or Upload)</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select
-                    value={
-                      PRESET_PRODUCT_IMAGES.some((p) => p.path === productForm.image)
-                        ? productForm.image
-                        : ''
-                    }
-                    onChange={(e) => {
-                      if (e.target.value) setProductForm({ ...productForm, image: e.target.value });
-                    }}
-                    className="bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold"
+              {/* Multi-Media Gallery Uploader (Up to 10 Images or Videos) */}
+              <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="block font-bold text-slate-800">
+                      Product Photos &amp; Videos ({productForm.gallery.length}/10)
+                    </label>
+                    <p className="text-[11px] text-slate-500">
+                      Select up to 10 images or product videos (MP4/WebM/MOV) at once, or mix with presets &amp; URLs.
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                      productForm.gallery.length >= 10
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
                   >
-                    <option value="">Select Factory Blueprint Image...</option>
+                    {10 - productForm.gallery.length} Slots Left
+                  </span>
+                </div>
+
+                {/* Upload + Preset + URL Controls */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label
+                    className={`flex items-center justify-center gap-1.5 bg-white border-2 border-dashed border-indigo-400 rounded-xl px-3 py-2.5 text-indigo-700 font-bold cursor-pointer hover:bg-indigo-50 transition-colors ${
+                      isUploadingMedia ? 'opacity-60 pointer-events-none' : ''
+                    }`}
+                  >
+                    {isUploadingMedia ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    <span>
+                      {isUploadingMedia
+                        ? 'Uploading Media...'
+                        : 'Select Photos / Videos (Up to 10)'}
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*,video/*"
+                      onChange={handleMultiMediaUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value) addMediaItemToGallery(e.target.value);
+                    }}
+                    className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-800"
+                  >
+                    <option value="">+ Add Factory Blueprint Image...</option>
                     {PRESET_PRODUCT_IMAGES.map((img) => (
                       <option key={img.path} value={img.path}>
                         {img.label}
                       </option>
                     ))}
                   </select>
-
-                  <label className="flex items-center justify-center gap-1.5 bg-white border border-dashed border-indigo-400 rounded-xl px-3 py-2 text-indigo-700 font-bold cursor-pointer hover:bg-indigo-50">
-                    <Upload className="w-4 h-4" />
-                    <span>Upload Image from Device</span>
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                  </label>
                 </div>
-                <input
-                  type="text"
-                  placeholder="/images/..."
-                  value={productForm.image}
-                  onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
-                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-mono text-[11px]"
-                />
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Or paste Image / Video URL (/images/... or https://...mp4)"
+                    value={mediaUrlInput}
+                    onChange={(e) => setMediaUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addMediaItemToGallery(mediaUrlInput);
+                        setMediaUrlInput('');
+                      }
+                    }}
+                    className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-mono text-[11px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addMediaItemToGallery(mediaUrlInput);
+                      setMediaUrlInput('');
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] shrink-0 cursor-pointer"
+                  >
+                    + Add URL
+                  </button>
+                </div>
+
+                {/* Live Preview Grid of Added Photos & Videos */}
+                {productForm.gallery.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
+                    {productForm.gallery.map((mediaSrc, idx) => {
+                      const isVid = isVideoUrl(mediaSrc);
+                      const isCover = productForm.image === mediaSrc;
+                      return (
+                        <div
+                          key={`${mediaSrc.slice(0, 40)}-${idx}`}
+                          className={`relative rounded-xl border bg-white overflow-hidden p-1.5 space-y-1.5 ${
+                            isCover
+                              ? 'border-amber-500 ring-2 ring-amber-300'
+                              : 'border-slate-200'
+                          }`}
+                        >
+                          <div className="relative h-20 w-full rounded-lg overflow-hidden bg-slate-100">
+                            <MediaDisplay
+                              src={mediaSrc}
+                              alt={`Slide ${idx + 1}`}
+                              controls={false}
+                              muted
+                              className="w-full h-full object-contain"
+                            />
+                            <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/75 text-white text-[9px] font-bold">
+                              #{idx + 1}
+                            </span>
+                            {isVid && (
+                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold inline-flex items-center gap-0.5">
+                                <Film className="w-2.5 h-2.5" /> Video
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => removeMediaItem(idx)}
+                              title="Remove media"
+                              className="absolute top-1 right-1 p-1 rounded-full bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                            >
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-1">
+                            <button
+                              type="button"
+                              onClick={() => moveMediaItem(idx, -1)}
+                              disabled={idx === 0}
+                              className="p-1 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                              title="Move left"
+                            >
+                              <ChevronLeft className="w-3 h-3" />
+                            </button>
+
+                            {!isVid && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setProductForm((prev) => ({ ...prev, image: mediaSrc }))
+                                }
+                                className={`flex-1 py-0.5 rounded text-[9px] font-bold flex items-center justify-center gap-0.5 cursor-pointer ${
+                                  isCover
+                                    ? 'bg-amber-500 text-white'
+                                    : 'bg-slate-100 hover:bg-amber-100 text-slate-700'
+                                }`}
+                                title="Set as main card cover photo"
+                              >
+                                <Star className="w-2.5 h-2.5" />
+                                <span>{isCover ? 'Cover' : 'Set Cover'}</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => moveMediaItem(idx, 1)}
+                              disabled={idx === productForm.gallery.length - 1}
+                              className="p-1 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                              title="Move right"
+                            >
+                              <ChevronRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Checkboxes & Stock Options */}

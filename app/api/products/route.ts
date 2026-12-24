@@ -34,6 +34,7 @@ async function readLocalProducts(): Promise<StoredProductsPayload> {
 
 async function writeLocalProducts(products: ShopProduct[], updatedAt: number): Promise<void> {
   try {
+    await fs.mkdir(path.dirname(PRODUCTS_DB_PATH), { recursive: true });
     await fs.writeFile(
       PRODUCTS_DB_PATH,
       JSON.stringify({ products, updatedAt }, null, 2),
