@@ -22,8 +22,10 @@ export default function ContactPage() {
     email: '',
     requirement: '',
   });
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailStatusMsg, setEmailStatusMsg] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     confetti({ particleCount: 80, spread: 60 });
     const text = `*NEW CONTACT MESSAGE VIA WEBSITE (PAPER TUBE BOXES)*
@@ -31,7 +33,49 @@ Name: ${formData.name}
 Phone: ${formData.phone}
 Email: ${formData.email || 'N/A'}
 Requirement: ${formData.requirement}`;
+
+    // Also notify Shamshadenterprisesmail@gmail.com silently in background
+    fetch('/api/notify-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData),
+    }).catch(() => {});
+
     window.open(`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank');
+  };
+
+  const handleDirectEmailSend = async () => {
+    if (!formData.name || !formData.phone || !formData.requirement) {
+      setEmailStatusMsg('Please fill Name, Phone, and Packaging Requirement first.');
+      return;
+    }
+    setSendingEmail(true);
+    setEmailStatusMsg('');
+    try {
+      const res = await fetch('/api/notify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (res.ok) {
+        confetti({ particleCount: 70, spread: 60 });
+        setEmailStatusMsg(`Your inquiry has been sent to ${COMPANY_INFO.email}!`);
+      } else {
+        window.location.href = `mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+          `Packaging Inquiry from ${formData.name}`
+        )}&body=${encodeURIComponent(
+          `Name: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email}\n\nRequirement:\n${formData.requirement}`
+        )}`;
+      }
+    } catch {
+      window.location.href = `mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+        `Packaging Inquiry from ${formData.name}`
+      )}&body=${encodeURIComponent(
+        `Name: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email}\n\nRequirement:\n${formData.requirement}`
+      )}`;
+    } finally {
+      setSendingEmail(false);
+    }
   };
 
   return (
@@ -208,13 +252,40 @@ Requirement: ${formData.requirement}`;
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              {emailStatusMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                  {emailStatusMsg}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="submit"
+                  className="py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>Send on WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDirectEmailSend}
+                  disabled={sendingEmail}
+                  className="py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Mail className="w-4 h-4 text-amber-400" />
+                  <span>{sendingEmail ? 'Sending Email...' : 'Send via Email'}</span>
+                </button>
+              </div>
+
+              <a
+                href={`mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+                  'Paper Tube Packaging Requirement'
+                )}`}
+                className="block text-center text-[11px] font-bold text-slate-500 hover:text-amber-700"
               >
-                <Send className="w-4 h-4" />
-                <span>Submit &amp; Open WhatsApp with Kabir</span>
-              </button>
+                Or open your Mail app: {COMPANY_INFO.email}
+              </a>
             </form>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { Order } from '@/data/initialOrders';
+import { sendOrderNotificationEmail } from '@/lib/sendNotificationEmail';
 
 const ORDERS_DB_PATH = path.join(process.cwd(), 'data', 'live-orders.json');
 
@@ -168,11 +169,21 @@ export async function POST(req: NextRequest) {
     }
 
     const existing = await readLocalOrders();
+    const alreadyExists = existing.some((o) => o.id === incoming.id);
     const filtered = existing.filter((o) => o.id !== incoming.id);
     const updated = [incoming, ...filtered];
     await writeLocalOrders(updated);
 
-    return NextResponse.json({ ok: true, order: incoming });
+    let emailResult = { sent: false, provider: 'none' };
+    if (!alreadyExists) {
+      try {
+        emailResult = await sendOrderNotificationEmail(incoming);
+      } catch (emailErr) {
+        console.warn('Order email notification failed:', emailErr);
+      }
+    }
+
+    return NextResponse.json({ ok: true, order: incoming, emailNotification: emailResult });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to save order' }, { status: 500 });
   }

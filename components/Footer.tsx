@@ -23,7 +23,16 @@ export default function Footer() {
             <Sparkles className="w-5 h-5 text-amber-200" />
             <span>Ready to transform your brand packaging with premium paper tubes?</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+                'Paper Tube Boxes Order / Sample Inquiry'
+              )}`}
+              className="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-black tracking-wide hover:bg-slate-800 transition-colors shadow-md inline-flex items-center gap-1.5"
+            >
+              <Mail className="w-3.5 h-3.5 text-amber-400" />
+              <span>Email: {COMPANY_INFO.email}</span>
+            </a>
             <a
               href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
                 'Hello Kabir! I want to discuss a bulk custom paper tube order for my brand.'

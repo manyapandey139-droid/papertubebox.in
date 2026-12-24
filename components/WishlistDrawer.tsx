@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { X, Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useCart } from '@/contexts/CartContext';
+import ShareProductButton from '@/components/ShareProductButton';
 
 export default function WishlistDrawer() {
   const { items, isWishlistOpen, setIsWishlistOpen, toggleWishlist } = useWishlist();
@@ -71,25 +72,33 @@ export default function WishlistDrawer() {
                       <div className="text-[11px] font-bold text-amber-700 mt-1">{item.priceRange}</div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100">
                       <span className="text-[10px] text-slate-400">MOQ: {item.moq}</span>
-                      <button
-                        onClick={() => {
-                          addToCart({
-                            id: item.id,
-                            name: item.name,
-                            size: 'Standard 60mm x 6"',
-                            quantity: 500,
-                            unitPrice: 15,
-                            image: item.image,
-                          });
-                          setIsWishlistOpen(false);
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer"
-                      >
-                        <ShoppingBag className="w-3 h-3" />
-                        <span>Add 500 Pcs</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <ShareProductButton
+                          title={item.name}
+                          path={`/products/${item.id}`}
+                          description={item.tagline}
+                          variant="icon"
+                        />
+                        <button
+                          onClick={() => {
+                            addToCart({
+                              id: item.id,
+                              name: item.name,
+                              size: 'Standard 60mm x 6"',
+                              quantity: 500,
+                              unitPrice: 15,
+                              image: item.image,
+                            });
+                            setIsWishlistOpen(false);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                        >
+                          <ShoppingBag className="w-3 h-3" />
+                          <span>Add 500 Pcs</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

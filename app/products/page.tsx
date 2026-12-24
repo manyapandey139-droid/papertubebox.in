@@ -12,6 +12,7 @@ import { PRODUCT_CATEGORIES, COMPANY_INFO } from '@/data/products';
 import { Search, Check, MessageSquare, ArrowRight, Package, Heart, ShoppingBag } from 'lucide-react';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useCart } from '@/contexts/CartContext';
+import ShareProductButton from '@/components/ShareProductButton';
 
 export default function ProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,22 +85,30 @@ export default function ProductsPage() {
                       className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
                     />
 
-                    {/* Wishlist button */}
-                    <button
-                      onClick={() =>
-                        toggleWishlist({
-                          id: cat.id,
-                          name: cat.name,
-                          tagline: cat.tagline,
-                          priceRange: cat.priceRange,
-                          image: cat.image,
-                          moq: cat.moq,
-                        })
-                      }
-                      className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/90 shadow text-slate-600 hover:text-red-500"
-                    >
-                      <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
-                    </button>
+                    {/* Share + Wishlist buttons */}
+                    <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+                      <ShareProductButton
+                        title={cat.name}
+                        path={`/products/${cat.slug}`}
+                        description={cat.tagline}
+                        variant="icon"
+                      />
+                      <button
+                        onClick={() =>
+                          toggleWishlist({
+                            id: cat.id,
+                            name: cat.name,
+                            tagline: cat.tagline,
+                            priceRange: cat.priceRange,
+                            image: cat.image,
+                            moq: cat.moq,
+                          })
+                        }
+                        className="p-2 rounded-full bg-white/90 shadow text-slate-600 hover:text-red-500 cursor-pointer"
+                      >
+                        <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
+                      </button>
+                    </div>
 
                     <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                       {cat.foodGrade && (

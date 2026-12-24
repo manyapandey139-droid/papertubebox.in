@@ -7,6 +7,7 @@ import { NEW_FLAGSHIP_PRODUCT, COMPANY_INFO } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
 import { useRegion } from '@/contexts/RegionContext';
 import { useProducts } from '@/contexts/ProductContext';
+import ShareProductButton from '@/components/ShareProductButton';
 
 export default function NewProductBanner() {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
@@ -123,7 +124,7 @@ export default function NewProductBanner() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-3">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-3">
                 <button
                   onClick={() =>
                     addToCart({
@@ -150,11 +151,18 @@ export default function NewProductBanner() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-3.5 px-6 rounded-xl font-bold text-xs text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 flex items-center justify-center gap-2 transition-colors"
+                  className="py-3.5 px-5 rounded-xl font-bold text-xs text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageSquare className="w-4 h-4 text-emerald-700" />
-                  <span>WhatsApp Kabir (7007832410)</span>
+                  <span>WhatsApp Kabir</span>
                 </a>
+
+                <ShareProductButton
+                  title={NEW_FLAGSHIP_PRODUCT.title}
+                  path="/products/eoe-aluminium-pp-cap-canister"
+                  description={NEW_FLAGSHIP_PRODUCT.tagline}
+                  variant="button"
+                />
               </div>
             </div>
           </div>

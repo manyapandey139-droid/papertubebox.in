@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import ShareProductButton from '@/components/ShareProductButton';
 import {
   ShoppingBag,
   Zap,
@@ -164,14 +166,16 @@ export default function QuickStorefront() {
               >
                 {/* Clean Image Area */}
                 <div className="relative w-full h-56 bg-slate-50 border-b border-slate-100">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    className={`object-contain p-3 transition-transform duration-300 ${
-                      isOutOfStock ? 'grayscale opacity-70' : 'group-hover:scale-105'
-                    }`}
-                  />
+                  <Link href={`/products/${product.slug}`} className="block relative w-full h-full">
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      fill
+                      className={`object-contain p-3 transition-transform duration-300 ${
+                        isOutOfStock ? 'grayscale opacity-70' : 'group-hover:scale-105'
+                      }`}
+                    />
+                  </Link>
 
                   {/* Top-left discount/stock badge */}
                   <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -191,23 +195,31 @@ export default function QuickStorefront() {
                     </span>
                   </div>
 
-                  {/* Wishlist Heart */}
-                  <button
-                    onClick={() =>
-                      toggleWishlist({
-                        id: product.id,
-                        name: product.name,
-                        tagline: product.tagline,
-                        priceRange: `₹${activePrice} / pc`,
-                        image: product.image,
-                        moq: `${product.moq} Pcs`,
-                      })
-                    }
-                    aria-label="Toggle wishlist"
-                    className="absolute top-3 right-3 p-2 rounded-full bg-white/95 hover:bg-white shadow-sm border border-slate-200 text-slate-500 hover:text-red-500 cursor-pointer"
-                  >
-                    <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
-                  </button>
+                  {/* Share + Wishlist Heart */}
+                  <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                    <ShareProductButton
+                      title={product.name}
+                      path={`/products/${product.slug}`}
+                      description={`${product.tagline} | Starting ₹${activePrice}/pc`}
+                      variant="icon"
+                    />
+                    <button
+                      onClick={() =>
+                        toggleWishlist({
+                          id: product.id,
+                          name: product.name,
+                          tagline: product.tagline,
+                          priceRange: `₹${activePrice} / pc`,
+                          image: product.image,
+                          moq: `${product.moq} Pcs`,
+                        })
+                      }
+                      aria-label="Toggle wishlist"
+                      className="p-2 rounded-full bg-white/95 hover:bg-white shadow-sm border border-slate-200 text-slate-500 hover:text-red-500 cursor-pointer"
+                    >
+                      <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Card Details & Direct Actions */}
@@ -229,9 +241,12 @@ export default function QuickStorefront() {
                           : 'In Stock'}
                       </span>
                     </div>
-                    <h3 className="text-base font-black text-slate-950 leading-snug">
+                    <Link
+                      href={`/products/${product.slug}`}
+                      className="block text-base font-black text-slate-950 hover:text-amber-700 leading-snug transition-colors"
+                    >
                       {product.name}
-                    </h3>
+                    </Link>
                     <p className="text-xs text-slate-500">{product.tagline}</p>
 
                     {/* Price Row (Dynamic +91 Domestic vs Export Price) */}
@@ -362,14 +377,23 @@ export default function QuickStorefront() {
                       </div>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => openVideoCallModal(product.name)}
-                      className="w-full py-2 px-3 rounded-xl font-bold text-[11px] text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <Video className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>Book Video Call to View Product</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openVideoCallModal(product.name)}
+                        className="flex-1 py-2 px-3 rounded-xl font-bold text-[11px] text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <Video className="w-3.5 h-3.5 text-indigo-600" />
+                        <span>Video Call</span>
+                      </button>
+
+                      <ShareProductButton
+                        title={product.name}
+                        path={`/products/${product.slug}`}
+                        description={`${product.tagline} | Starting ₹${activePrice}/pc`}
+                        variant="compact"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

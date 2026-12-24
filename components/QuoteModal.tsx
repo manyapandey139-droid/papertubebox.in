@@ -49,6 +49,17 @@ Please send formal proforma invoice & physical sample details.`;
 
     const waUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
+    fetch('/api/notify-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: formData.name,
+        phone: formData.phone,
+        subject: `Factory Quote Request: ${formData.category} (${formData.quantity})`,
+        message,
+      }),
+    }).catch(() => {});
+
     setTimeout(() => {
       window.open(waUrl, '_blank');
     }, 1000);

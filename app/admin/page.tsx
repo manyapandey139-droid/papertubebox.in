@@ -33,6 +33,7 @@ import {
   Zap,
   RefreshCw,
   Video,
+  ChevronDown,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
@@ -42,6 +43,7 @@ import { VideoCallBooking } from '@/app/api/video-calls/route';
 import { Order } from '@/data/initialOrders';
 import { ShopProduct } from '@/types';
 import InvoiceBillModal from '@/components/InvoiceBillModal';
+import ShareProductButton from '@/components/ShareProductButton';
 
 const PRESET_PRODUCT_IMAGES = [
   { label: '100gm Powder Box', path: '/images/spec-100g-powder-box.jpg' },
@@ -178,6 +180,50 @@ export default function AdminDashboardPage() {
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [productForm, setProductForm] = useState<Omit<ShopProduct, 'id' | 'slug'>>(EMPTY_PRODUCT_FORM);
+  const [savedCategories, setSavedCategories] = useState<string[]>([]);
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [newCategoryInput, setNewCategoryInput] = useState('');
+
+  useEffect(() => {
+    try {
+      const storedCats = localStorage.getItem('ptb_admin_categories_v1');
+      if (storedCats) {
+        const parsed = JSON.parse(storedCats);
+        if (Array.isArray(parsed)) {
+          setSavedCategories(parsed.filter((c) => typeof c === 'string' && c.trim()));
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const availableCategories = Array.from(
+    new Set(
+      [
+        ...products.map((p) => p.category.trim()),
+        ...savedCategories.map((c) => c.trim()),
+        productForm.category.trim(),
+      ].filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+
+  const persistCategory = (catName: string) => {
+    const clean = catName.trim();
+    if (!clean) return;
+    setSavedCategories((prev) => {
+      const merged = Array.from(new Set([...prev, clean]));
+      try {
+        localStorage.setItem('ptb_admin_categories_v1', JSON.stringify(merged));
+      } catch {
+        // ignore
+      }
+      return merged;
+    });
+    setProductForm((prev) => ({ ...prev, category: clean }));
+    setNewCategoryInput('');
+    setCategoryDropdownOpen(false);
+  };
 
   useEffect(() => {
     setMoqDraft(minOrderQty);
@@ -368,11 +414,15 @@ export default function AdminDashboardPage() {
   const openAddProductModal = () => {
     setEditingProductId(null);
     setProductForm({ ...EMPTY_PRODUCT_FORM });
+    setCategoryDropdownOpen(false);
+    setNewCategoryInput('');
     setProductModalOpen(true);
   };
 
   const openEditProductModal = (prod: ShopProduct) => {
     setEditingProductId(prod.id);
+    setCategoryDropdownOpen(false);
+    setNewCategoryInput('');
     setProductForm({
       name: prod.name,
       category: prod.category,
@@ -414,11 +464,16 @@ export default function AdminDashboardPage() {
       gallery: productForm.image ? [productForm.image] : ['/images/spec-100g-powder-box.jpg'],
     };
 
+    if (productForm.category.trim()) {
+      persistCategory(productForm.category);
+    }
+
     if (editingProductId) {
       updateProduct(editingProductId, cleanForm);
     } else {
       addProduct(cleanForm);
     }
+    setCategoryDropdownOpen(false);
     setProductModalOpen(false);
   };
 
@@ -1364,8 +1419,8 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
 
-                    {/* Action Bar: Quick | Edit | Delete */}
-                    <div className="px-5 pb-5 grid grid-cols-3 gap-2">
+                    {/* Action Bar: Quick | Edit | Share | Delete */}
+                    <div className="px-5 pb-5 grid grid-cols-4 gap-2">
                       <button
                         onClick={() => {
                           setQuickEditId(prod.id);
@@ -1390,6 +1445,13 @@ export default function AdminDashboardPage() {
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Edit</span>
                       </button>
+                      <ShareProductButton
+                        title={prod.name}
+                        path={`/products/${prod.slug}`}
+                        description={`${prod.tagline} | India ₹${prod.domesticPrice}/pc`}
+                        variant="compact"
+                        className="w-full"
+                      />
                       <button
                         onClick={() => {
                           if (window.confirm(`Delete "${prod.name}" from your storefront?`)) {
@@ -1794,16 +1856,84 @@ export default function AdminDashboardPage() {
                     className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600"
                   />
                 </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Category *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Dry Fruit & Makhana Boxes"
-                    value={productForm.category}
-                    onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600"
-                  />
+                <div className="relative">
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Category * <span className="text-[10px] font-normal text-slate-500">(Click to select or add new)</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setCategoryDropdownOpen((prev) => !prev)}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-slate-900 bg-white hover:border-indigo-600 flex items-center justify-between gap-2 cursor-pointer text-left"
+                  >
+                    <span className="font-semibold truncate">
+                      {productForm.category || 'Select a category...'}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${
+                        categoryDropdownOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {categoryDropdownOpen && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white border border-slate-300 rounded-2xl shadow-xl overflow-hidden">
+                      <div className="max-h-48 overflow-y-auto divide-y divide-slate-100">
+                        {availableCategories.map((cat) => {
+                          const count = products.filter((p) => p.category === cat).length;
+                          const isSelected = productForm.category === cat;
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => {
+                                setProductForm({ ...productForm, category: cat });
+                                setCategoryDropdownOpen(false);
+                              }}
+                              className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs hover:bg-amber-50 cursor-pointer transition-colors ${
+                                isSelected ? 'bg-amber-50 font-black text-amber-900' : 'text-slate-800 font-medium'
+                              }`}
+                            >
+                              <span className="truncate">{cat}</span>
+                              <span className="flex items-center gap-1.5 shrink-0">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
+                                  {count}
+                                </span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-50 border-t border-slate-200 space-y-1.5">
+                        <div className="text-[10px] font-bold uppercase text-slate-500">
+                          Or Create New Category (Saved for Future)
+                        </div>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            placeholder="Type new category name..."
+                            value={newCategoryInput}
+                            onChange={(e) => setNewCategoryInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                persistCategory(newCategoryInput);
+                              }
+                            }}
+                            className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => persistCategory(newCategoryInput)}
+                            className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shrink-0 cursor-pointer"
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 

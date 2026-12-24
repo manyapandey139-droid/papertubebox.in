@@ -20,6 +20,7 @@ import { useWishlist } from '@/contexts/WishlistContext';
 import { useCart } from '@/contexts/CartContext';
 import { useRegion } from '@/contexts/RegionContext';
 import { useProducts } from '@/contexts/ProductContext';
+import ShareProductButton from '@/components/ShareProductButton';
 
 interface CategoryGridProps {
   onOpenQuoteModal?: () => void;
@@ -118,24 +119,32 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
                     className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
                   />
 
-                  {/* Wishlist Heart Button */}
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      toggleWishlist({
-                        id: category.id,
-                        name: category.name,
-                        tagline: category.tagline,
-                        priceRange: category.priceRange,
-                        image: category.image,
-                        moq: category.moq,
-                      });
-                    }}
-                    aria-label="Save to Wishlist"
-                    className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/90 hover:bg-white shadow-md text-slate-600 hover:text-red-500 transition-colors"
-                  >
-                    <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
-                  </button>
+                  {/* Share + Wishlist Heart Buttons */}
+                  <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                    <ShareProductButton
+                      title={category.name}
+                      path={`/products/${category.slug}`}
+                      description={category.tagline}
+                      variant="icon"
+                    />
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        toggleWishlist({
+                          id: category.id,
+                          name: category.name,
+                          tagline: category.tagline,
+                          priceRange: category.priceRange,
+                          image: category.image,
+                          moq: category.moq,
+                        });
+                      }}
+                      aria-label="Save to Wishlist"
+                      className="p-2 rounded-full bg-white/90 hover:bg-white shadow-md text-slate-600 hover:text-red-500 transition-colors"
+                    >
+                      <Heart className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : ''}`} />
+                    </button>
+                  </div>
 
                   {/* Multi-Slide Navigation Arrows */}
                   {category.gallery && category.gallery.length > 1 && (
@@ -241,17 +250,26 @@ export default function CategoryGrid({ onOpenQuoteModal }: CategoryGridProps) {
                       </Link>
                     </div>
 
-                    <a
-                      href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                        `Hello Kabir, I am inquiring about *${category.name}*. Please send size chart & rates.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-colors"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
-                      <span>WhatsApp Kabir</span>
-                    </a>
+                    <div className="flex gap-2">
+                      <a
+                        href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                          `Hello Kabir, I am inquiring about *${category.name}*. Please send size chart & rates.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-colors"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>WhatsApp Kabir</span>
+                      </a>
+
+                      <ShareProductButton
+                        title={category.name}
+                        path={`/products/${category.slug}`}
+                        description={category.tagline}
+                        variant="compact"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

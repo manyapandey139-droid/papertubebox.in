@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   Phone,
+  Mail,
   MessageSquare,
   ShieldCheck,
   Menu,
@@ -89,6 +90,16 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 </>
               )}
             </button>
+
+            <a
+              href={`mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+                'Paper Tube Boxes Packaging Inquiry'
+              )}`}
+              className="hidden lg:flex items-center gap-1.5 text-slate-200 hover:text-amber-400 transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 text-amber-400" />
+              <span className="font-semibold">{COMPANY_INFO.email}</span>
+            </a>
 
             <a
               href={`tel:${COMPANY_INFO.phonePrimary}`}

@@ -32,7 +32,7 @@ export const COMPANY_INFO = {
   phonePrimary: '+91 7007832410',
   whatsappNumber: '917007832410',
   contactPerson: 'Kabir',
-  email: 'sales@papertubeboxes.in',
+  email: 'Shamshadenterprisesmail@gmail.com',
   website: 'https://papertubeboxes.in',
   stats: [
     { label: 'Tubes Manufactured', value: '10M+', suffix: 'Units' },
@@ -48,7 +48,7 @@ export const TEAM_CONTACTS: TeamContact[] = [
     role: 'Sales & Management Lead',
     phone: '+91 7007832410',
     whatsapp: '917007832410',
-    email: 'kabir@papertubeboxes.in',
+    email: 'Shamshadenterprisesmail@gmail.com',
   },
   {
     name: 'Noor Alam',
