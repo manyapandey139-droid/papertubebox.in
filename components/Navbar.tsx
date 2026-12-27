@@ -26,6 +26,7 @@ import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useRegion } from '@/contexts/RegionContext';
 import { useVideoCalls } from '@/contexts/VideoCallContext';
+import { openSampleKitPopup } from '@/components/SampleKitPopup';
 
 interface NavbarProps {
   onOpenQuoteModal?: () => void;
@@ -163,6 +164,15 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
               >
                 Shop Boxes
               </Link>
+
+              <button
+                type="button"
+                onClick={openSampleKitPopup}
+                className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-black text-xs inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+                <span>Sample Kit</span>
+              </button>
 
               {/* Categories Dropdown */}
               <div

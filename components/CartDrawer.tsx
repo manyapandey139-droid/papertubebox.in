@@ -106,33 +106,44 @@ export default function CartDrawer() {
 
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
                       {/* Quantity selector */}
-                      <div className="flex items-center gap-1.5 border border-slate-200 rounded-lg p-0.5 bg-slate-50">
-                        <button
-                          onClick={() => updateQuantity(item.id, Math.max(100, item.quantity - 100))}
-                          className="p-1 hover:bg-slate-200 rounded text-slate-600 cursor-pointer"
-                          title="Decrease by 100 pcs"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <input
-                          type="number"
-                          min={100}
-                          step={100}
-                          value={item.quantity}
-                          onChange={(e) => {
-                            const val = parseInt(e.target.value, 10);
-                            if (!isNaN(val) && val >= 0) updateQuantity(item.id, val);
-                          }}
-                          className="text-xs font-bold text-slate-900 w-14 text-center bg-transparent focus:outline-none"
-                        />
-                        <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 100)}
-                          className="p-1 hover:bg-slate-200 rounded text-slate-600 cursor-pointer"
-                          title="Increase by 100 pcs"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                      </div>
+                      {(() => {
+                        const minAllowed = item.minMoq ?? 100;
+                        const stepSize = minAllowed < 100 ? 1 : 100;
+                        return (
+                          <div className="flex items-center gap-1.5 border border-slate-200 rounded-lg p-0.5 bg-slate-50">
+                            <button
+                              onClick={() =>
+                                updateQuantity(
+                                  item.id,
+                                  Math.max(minAllowed, item.quantity - stepSize)
+                                )
+                              }
+                              className="p-1 hover:bg-slate-200 rounded text-slate-600 cursor-pointer"
+                              title={`Decrease by ${stepSize}`}
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <input
+                              type="number"
+                              min={minAllowed}
+                              step={stepSize}
+                              value={item.quantity}
+                              onChange={(e) => {
+                                const val = parseInt(e.target.value, 10);
+                                if (!isNaN(val) && val >= 0) updateQuantity(item.id, val);
+                              }}
+                              className="text-xs font-bold text-slate-900 w-14 text-center bg-transparent focus:outline-none"
+                            />
+                            <button
+                              onClick={() => updateQuantity(item.id, item.quantity + stepSize)}
+                              className="p-1 hover:bg-slate-200 rounded text-slate-600 cursor-pointer"
+                              title={`Increase by ${stepSize}`}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                        );
+                      })()}
 
                       <div className="text-right">
                         <div className="text-xs font-black text-slate-900">

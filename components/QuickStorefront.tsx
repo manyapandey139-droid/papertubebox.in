@@ -26,6 +26,7 @@ import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useVideoCalls } from '@/contexts/VideoCallContext';
 import { QUANTITY_OPTIONS } from '@/data/products';
+import { openSampleKitPopup } from '@/components/SampleKitPopup';
 
 export default function QuickStorefront() {
   const { products } = useProducts();
@@ -104,6 +105,16 @@ export default function QuickStorefront() {
               />
             </div>
 
+            {/* Sample Kit Trial CTA */}
+            <button
+              type="button"
+              onClick={openSampleKitPopup}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 shadow-sm cursor-pointer transition-colors shrink-0"
+            >
+              <Package className="w-4 h-4 text-amber-700" />
+              <span>Try Sample Kit (₹999)</span>
+            </button>
+
             {/* Book Video Call CTA */}
             <button
               onClick={() => openVideoCallModal()}
@@ -175,9 +186,12 @@ export default function QuickStorefront() {
               ? `${product.id}::${isBranded ? 'branded' : 'nonprint'}`
               : product.id;
 
-            const qtyValues = Array.from(
-              new Set([product.moq, ...QUANTITY_OPTIONS.map((o) => o.value)])
-            ).sort((a, b) => a - b);
+            const qtyValues =
+              product.moq <= 10
+                ? Array.from(new Set([product.moq, 1, 2, 3, 5, 10])).sort((a, b) => a - b)
+                : Array.from(
+                    new Set([product.moq, ...QUANTITY_OPTIONS.map((o) => o.value)])
+                  ).sort((a, b) => a - b);
 
             const mediaList =
               product.gallery && product.gallery.length > 0

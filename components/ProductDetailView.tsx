@@ -128,9 +128,12 @@ export default function ProductDetailView({ slug }: { slug: string }) {
     const currentImage = galleryImages[activeImgIdx] || product.image;
     const isOutOfStock = product.inStock === false;
     const inWishlist = isInWishlist(product.id);
-    const qtyValues = Array.from(new Set([liveMoq, ...QUANTITY_OPTIONS.map((o) => o.value)])).sort(
-      (a, b) => a - b
-    );
+    const qtyValues =
+      liveMoq <= 10
+        ? Array.from(new Set([liveMoq, 1, 2, 3, 5, 10])).sort((a, b) => a - b)
+        : Array.from(new Set([liveMoq, ...QUANTITY_OPTIONS.map((o) => o.value)])).sort(
+            (a, b) => a - b
+          );
     const otherProducts = products.filter((p) => p.id !== product.id).slice(0, 3);
     const productPath = `/products/${product.slug}`;
 

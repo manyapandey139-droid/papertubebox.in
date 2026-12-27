@@ -20,6 +20,7 @@ import {
 import { COMPANY_INFO } from '@/data/products';
 import { useRegion } from '@/contexts/RegionContext';
 import { useVideoCalls } from '@/contexts/VideoCallContext';
+import { openSampleKitPopup } from '@/components/SampleKitPopup';
 
 interface HeroProps {
   onOpenQuoteModal?: () => void;
@@ -103,6 +104,14 @@ export default function Hero({ onOpenQuoteModal }: HeroProps) {
               >
                 <Globe className="w-4 h-4 text-amber-700" />
                 <span>{isExport ? 'Export Rates Active' : 'Switch Country (+91 / Global)'}</span>
+              </button>
+
+              <button
+                onClick={openSampleKitPopup}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-black text-xs text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-sm transition-all cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-amber-700" />
+                <span>Order Sample Kit (₹999)</span>
               </button>
 
               <button

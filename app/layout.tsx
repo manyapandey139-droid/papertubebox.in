@@ -14,6 +14,7 @@ import RazorpayModal from '@/components/RazorpayModal';
 import PhoneLoginModal from '@/components/PhoneLoginModal';
 import MinOrderPopup from '@/components/MinOrderPopup';
 import VideoCallModal from '@/components/VideoCallModal';
+import SampleKitPopup from '@/components/SampleKitPopup';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -95,6 +96,7 @@ export default function RootLayout({
                     <PhoneLoginModal />
                     <MinOrderPopup />
                     <VideoCallModal />
+                    <SampleKitPopup />
                   </WishlistProvider>
                 </CartProvider>
               </OrderProvider>
