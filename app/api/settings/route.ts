@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { readJsonStore, writeJsonStore } from '@/lib/serverStore';
 
-const SETTINGS_DB_PATH = path.join(process.cwd(), 'data', 'live-settings.json');
+const SETTINGS_KV_KEY = 'ptb:live-settings';
+const SETTINGS_FILE = 'live-settings.json';
 
 export interface StoreSettings {
   minOrderQuantity: number;
@@ -21,43 +21,26 @@ const DEFAULT_SETTINGS: StoreSettings = {
 };
 
 async function readSettings(): Promise<StoreSettings> {
-  try {
-    const raw = await fs.readFile(SETTINGS_DB_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return {
-      minOrderQuantity: Math.max(1, Number(parsed?.minOrderQuantity ?? 500) || 500),
-      categories: Array.isArray(parsed?.categories)
-        ? parsed.categories.filter((c: unknown) => typeof c === 'string' && c.trim())
-        : [],
-      categoriesUpdatedAt: Number(parsed?.categoriesUpdatedAt || 0),
-      updatedAt: Number(parsed?.updatedAt || Date.now()),
-      hasPersisted: true,
-    };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+  const parsed = await readJsonStore<any>(SETTINGS_KV_KEY, SETTINGS_FILE);
+  if (!parsed) return DEFAULT_SETTINGS;
+  return {
+    minOrderQuantity: Math.max(1, Number(parsed?.minOrderQuantity ?? 500) || 500),
+    categories: Array.isArray(parsed?.categories)
+      ? parsed.categories.filter((c: unknown) => typeof c === 'string' && c.trim())
+      : [],
+    categoriesUpdatedAt: Number(parsed?.categoriesUpdatedAt || 0),
+    updatedAt: Number(parsed?.updatedAt || Date.now()),
+    hasPersisted: true,
+  };
 }
 
-async function writeSettings(settings: StoreSettings): Promise<void> {
-  try {
-    await fs.mkdir(path.dirname(SETTINGS_DB_PATH), { recursive: true });
-    await fs.writeFile(
-      SETTINGS_DB_PATH,
-      JSON.stringify(
-        {
-          minOrderQuantity: settings.minOrderQuantity,
-          categories: settings.categories,
-          categoriesUpdatedAt: settings.categoriesUpdatedAt,
-          updatedAt: settings.updatedAt,
-        },
-        null,
-        2
-      ),
-      'utf-8'
-    );
-  } catch {
-    // Gracefully ignore on read-only serverless filesystems
-  }
+async function writeSettings(settings: StoreSettings): Promise<boolean> {
+  return await writeJsonStore(SETTINGS_KV_KEY, SETTINGS_FILE, {
+    minOrderQuantity: settings.minOrderQuantity,
+    categories: settings.categories,
+    categoriesUpdatedAt: settings.categoriesUpdatedAt,
+    updatedAt: settings.updatedAt,
+  });
 }
 
 export async function GET() {

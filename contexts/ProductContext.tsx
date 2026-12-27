@@ -8,6 +8,7 @@ import { idbGet, idbSet } from '@/lib/clientDb';
 interface ProductContextType {
   products: ShopProduct[];
   categories: string[];
+  isHydrated: boolean;
   addCategory: (name: string) => void;
   addProduct: (product: Omit<ShopProduct, 'id' | 'slug'>) => ShopProduct;
   updateProduct: (id: string, updates: Partial<ShopProduct>) => void;
@@ -69,6 +70,7 @@ function mergeCategoryLists(productsList: ShopProduct[], extraCats: string[]): s
 export function ProductProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<ShopProduct[]>(INITIAL_SHOP_PRODUCTS);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   const productsRef = useRef<ShopProduct[]>(INITIAL_SHOP_PRODUCTS);
   const customCategoriesRef = useRef<string[]>([]);
@@ -223,6 +225,8 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         }
       } catch {
         // ignore offline/network errors
+      } finally {
+        if (active) setIsHydrated(true);
       }
     };
 
@@ -378,6 +382,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
       value={{
         products,
         categories,
+        isHydrated,
         addCategory,
         addProduct,
         updateProduct,

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
 import { ShopProduct } from '@/types';
 import { INITIAL_SHOP_PRODUCTS } from '@/data/products';
+import { readJsonStore, writeJsonStore } from '@/lib/serverStore';
 
-const PRODUCTS_DB_PATH = path.join(process.cwd(), 'data', 'live-products.json');
+const PRODUCTS_KV_KEY = 'ptb:live-products';
+const PRODUCTS_FILE = 'live-products.json';
 
 interface StoredProductsPayload {
   products: ShopProduct[];
@@ -13,36 +13,22 @@ interface StoredProductsPayload {
 }
 
 async function readLocalProducts(): Promise<StoredProductsPayload> {
-  try {
-    const raw = await fs.readFile(PRODUCTS_DB_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return { products: parsed, updatedAt: 1, hasPersisted: true };
-    }
-    if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
-      return {
-        products: parsed.products,
-        updatedAt: Number(parsed.updatedAt || 1),
-        hasPersisted: true,
-      };
-    }
-  } catch {
-    // not saved yet
+  const parsed = await readJsonStore<any>(PRODUCTS_KV_KEY, PRODUCTS_FILE);
+  if (Array.isArray(parsed) && parsed.length > 0) {
+    return { products: parsed, updatedAt: 1, hasPersisted: true };
+  }
+  if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+    return {
+      products: parsed.products,
+      updatedAt: Number(parsed.updatedAt || 1),
+      hasPersisted: true,
+    };
   }
   return { products: INITIAL_SHOP_PRODUCTS, updatedAt: 0, hasPersisted: false };
 }
 
-async function writeLocalProducts(products: ShopProduct[], updatedAt: number): Promise<void> {
-  try {
-    await fs.mkdir(path.dirname(PRODUCTS_DB_PATH), { recursive: true });
-    await fs.writeFile(
-      PRODUCTS_DB_PATH,
-      JSON.stringify({ products, updatedAt }, null, 2),
-      'utf-8'
-    );
-  } catch {
-    // Gracefully ignore on read-only serverless filesystems
-  }
+async function writeLocalProducts(products: ShopProduct[], updatedAt: number): Promise<boolean> {
+  return await writeJsonStore(PRODUCTS_KV_KEY, PRODUCTS_FILE, { products, updatedAt });
 }
 
 export async function GET() {
@@ -58,8 +44,8 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'products array required' }, { status: 400 });
     }
     const updatedAt = Number(body?.updatedAt || Date.now());
-    await writeLocalProducts(products, updatedAt);
-    return NextResponse.json({ ok: true, count: products.length, updatedAt });
+    const persisted = await writeLocalProducts(products, updatedAt);
+    return NextResponse.json({ ok: true, persisted, count: products.length, updatedAt });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to save products' }, { status: 500 });
   }

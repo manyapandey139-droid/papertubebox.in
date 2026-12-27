@@ -11,11 +11,14 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { COMPANY_INFO } from '@/data/products';
+import { ShopProduct } from '@/types';
+import { encodeProductShareParam } from '@/lib/shareProductCodec';
 
 interface ShareProductButtonProps {
   title: string;
   path: string;
   description?: string;
+  product?: ShopProduct;
   variant?: 'icon' | 'button' | 'compact';
   className?: string;
 }
@@ -24,6 +27,7 @@ export default function ShareProductButton({
   title,
   path,
   description,
+  product,
   variant = 'icon',
   className = '',
 }: ShareProductButtonProps) {
@@ -32,10 +36,12 @@ export default function ShareProductButton({
 
   const getShareUrl = () => {
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
+    const encoded = product ? encodeProductShareParam(product) : '';
+    const suffix = encoded ? `${cleanPath.includes('?') ? '&' : '?'}p=${encoded}` : '';
     if (typeof window !== 'undefined') {
-      return `${window.location.origin}${cleanPath}`;
+      return `${window.location.origin}${cleanPath}${suffix}`;
     }
-    return `${COMPANY_INFO.website}${cleanPath}`;
+    return `${COMPANY_INFO.website}${cleanPath}${suffix}`;
   };
 
   const copyToClipboard = async () => {

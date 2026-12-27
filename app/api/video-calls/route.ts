@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { readJsonStore, writeJsonStore } from '@/lib/serverStore';
 
 export interface VideoCallBooking {
   id: string;
@@ -16,24 +15,16 @@ export interface VideoCallBooking {
   status: 'Scheduled' | 'Completed' | 'Cancelled';
 }
 
-const VC_DB_PATH = path.join(process.cwd(), 'data', 'live-videocalls.json');
+const VC_KV_KEY = 'ptb:live-videocalls';
+const VC_FILE = 'live-videocalls.json';
 
 async function readBookings(): Promise<VideoCallBooking[]> {
-  try {
-    const raw = await fs.readFile(VC_DB_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const parsed = await readJsonStore<VideoCallBooking[]>(VC_KV_KEY, VC_FILE);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 async function writeBookings(list: VideoCallBooking[]): Promise<void> {
-  try {
-    await fs.writeFile(VC_DB_PATH, JSON.stringify(list, null, 2), 'utf-8');
-  } catch {
-    // Gracefully ignore on read-only serverless filesystems
-  }
+  await writeJsonStore(VC_KV_KEY, VC_FILE, list);
 }
 
 export async function GET() {

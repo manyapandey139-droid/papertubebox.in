@@ -254,6 +254,7 @@ export default function QuickStorefront() {
                     <ShareProductButton
                       title={product.name}
                       path={`/products/${product.slug}`}
+                      product={product}
                       description={`${product.tagline} | Starting ₹${activePrice}/pc`}
                       variant="icon"
                     />
@@ -444,6 +445,7 @@ export default function QuickStorefront() {
                       <ShareProductButton
                         title={product.name}
                         path={`/products/${product.slug}`}
+                        product={product}
                         description={`${product.tagline} | Starting ₹${activePrice}/pc`}
                         variant="compact"
                       />

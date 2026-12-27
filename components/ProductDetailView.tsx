@@ -3,12 +3,14 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import ShareProductButton from '@/components/ShareProductButton';
 import MediaDisplay from '@/components/MediaDisplay';
 import { isVideoUrl } from '@/lib/clientDb';
+import { decodeProductShareParam } from '@/lib/shareProductCodec';
 import { PRODUCT_CATEGORIES, COMPANY_INFO, QUANTITY_OPTIONS } from '@/data/products';
 import { useProducts } from '@/contexts/ProductContext';
 import { useRegion } from '@/contexts/RegionContext';
@@ -29,20 +31,40 @@ import {
   Ban,
   ArrowLeft,
   Film,
+  Loader2,
 } from 'lucide-react';
 
 export default function ProductDetailView({ slug }: { slug: string }) {
-  const { products, getBoxMoq } = useProducts();
+  const searchParams = useSearchParams();
+  const { products, getBoxMoq, isHydrated } = useProducts();
   const { isExport, customer, setIsLoginModalOpen, getPrice } = useRegion();
   const { addToCart, buyNow } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { openVideoCallModal } = useVideoCalls();
 
-  const product = products.find((p) => p.slug === slug || p.id === slug);
+  const sharedProduct = decodeProductShareParam(searchParams.get('p'));
+  const product =
+    products.find((p) => p.slug === slug || p.id === slug) ||
+    (sharedProduct && (sharedProduct.slug === slug || sharedProduct.id === slug)
+      ? sharedProduct
+      : sharedProduct);
   const category = PRODUCT_CATEGORIES.find((c) => c.slug === slug || c.id === slug);
 
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [selectedQty, setSelectedQty] = useState<number | null>(null);
+
+  if (!product && !category && !isHydrated) {
+    return (
+      <main className="min-h-screen bg-white text-slate-900 flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
+          <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+          <p className="text-sm font-bold text-slate-600">Loading packaging product details...</p>
+        </div>
+        <Footer />
+      </main>
+    );
+  }
 
   if (!product && !category) {
     return (
@@ -111,6 +133,7 @@ export default function ProductDetailView({ slug }: { slug: string }) {
             <ShareProductButton
               title={product.name}
               path={productPath}
+              product={product}
               description={`${product.tagline} | Starting Rs. ${activePrice}/pc`}
               variant="compact"
             />
@@ -146,6 +169,7 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                   <ShareProductButton
                     title={product.name}
                     path={productPath}
+                    product={product}
                     description={product.tagline}
                     variant="icon"
                   />
@@ -364,6 +388,7 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                 <ShareProductButton
                   title={product.name}
                   path={productPath}
+                  product={product}
                   description={`${product.tagline} | Starting ₹${activePrice}/pc`}
                   variant="button"
                 />

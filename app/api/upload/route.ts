@@ -25,8 +25,39 @@ export async function POST(req: NextRequest) {
       .toString(36)
       .slice(2, 6)}${ext}`;
 
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    // 1. Try Vercel Blob REST API if BLOB_READ_WRITE_TOKEN is configured (works cross-device on Vercel)
+    const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+    if (blobToken) {
+      try {
+        const blobRes = await fetch(
+          `https://blob.vercel-storage.com/products/${encodeURIComponent(fileName)}`,
+          {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${blobToken}`,
+              'x-api-version': '7',
+              'x-content-type': file.type || 'application/octet-stream',
+            },
+            body: buffer,
+          }
+        );
+        if (blobRes.ok) {
+          const blobData = await blobRes.json();
+          if (blobData?.url) {
+            return NextResponse.json({
+              ok: true,
+              url: String(blobData.url),
+              isVideo: file.type.startsWith('video/'),
+            });
+          }
+        }
+      } catch {
+        // fallback to disk / client
+      }
+    }
 
+    // 2. Try writable local filesystem (Node/VPS/localhost)
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
     try {
       await fs.mkdir(uploadDir, { recursive: true });
       await fs.writeFile(path.join(uploadDir, fileName), buffer);
@@ -36,7 +67,7 @@ export async function POST(req: NextRequest) {
         isVideo: file.type.startsWith('video/'),
       });
     } catch {
-      // Read-only filesystem (e.g. Vercel serverless) — client falls back to IndexedDB/DataURL cleanly
+      // Read-only filesystem (e.g. Vercel serverless without Blob token) — client falls back cleanly
       return NextResponse.json({ ok: false, readOnly: true });
     }
   } catch (err: any) {

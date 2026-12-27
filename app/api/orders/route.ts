@@ -1,27 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
 import { Order } from '@/data/initialOrders';
 import { sendOrderNotificationEmail } from '@/lib/sendNotificationEmail';
+import { readJsonStore, writeJsonStore } from '@/lib/serverStore';
 
-const ORDERS_DB_PATH = path.join(process.cwd(), 'data', 'live-orders.json');
+const ORDERS_KV_KEY = 'ptb:live-orders';
+const ORDERS_FILE = 'live-orders.json';
 
 async function readLocalOrders(): Promise<Order[]> {
-  try {
-    const raw = await fs.readFile(ORDERS_DB_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const parsed = await readJsonStore<Order[]>(ORDERS_KV_KEY, ORDERS_FILE);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 async function writeLocalOrders(orders: Order[]): Promise<void> {
-  try {
-    await fs.writeFile(ORDERS_DB_PATH, JSON.stringify(orders, null, 2), 'utf-8');
-  } catch {
-    // Gracefully ignore on read-only serverless environments (e.g. Vercel)
-  }
+  await writeJsonStore(ORDERS_KV_KEY, ORDERS_FILE, orders);
 }
 
 function formatUnixTimestamp(unixSec: number): string {

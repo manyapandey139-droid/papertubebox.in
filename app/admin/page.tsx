@@ -1548,6 +1548,7 @@ export default function AdminDashboardPage() {
                       <ShareProductButton
                         title={prod.name}
                         path={`/products/${prod.slug}`}
+                        product={prod}
                         description={`${prod.tagline} | India ₹${prod.domesticPrice}/pc`}
                         variant="compact"
                         className="w-full"

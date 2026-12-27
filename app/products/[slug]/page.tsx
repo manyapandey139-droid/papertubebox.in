@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import ProductDetailView from '@/components/ProductDetailView';
 import { PRODUCT_CATEGORIES, INITIAL_SHOP_PRODUCTS } from '@/data/products';
 
@@ -18,5 +18,15 @@ interface PageProps {
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  return <ProductDetailView slug={slug} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white flex items-center justify-center text-sm font-bold text-slate-600">
+          Loading product details...
+        </div>
+      }
+    >
+      <ProductDetailView slug={slug} />
+    </Suspense>
+  );
 }
