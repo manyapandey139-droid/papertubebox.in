@@ -44,7 +44,11 @@ function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx
     shareThumb: typeof p.shareThumb === 'string' && p.shareThumb ? p.shareThumb : undefined,
     gallery: galleryArr,
     domesticPrice: domestic,
+    withBrandingDomesticPrice:
+      p.withBrandingDomesticPrice !== undefined ? Number(p.withBrandingDomesticPrice) : undefined,
     exportPrice: exportVal,
+    withBrandingExportPrice:
+      p.withBrandingExportPrice !== undefined ? Number(p.withBrandingExportPrice) : undefined,
     comparePrice: p.comparePrice !== undefined ? Number(p.comparePrice) : undefined,
     moq: Math.max(1, Number(p.moq ?? 500) || 500),
     diameter: String(p.diameter || '65 mm'),
@@ -137,10 +141,44 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (bestProducts && bestProdTs > productsUpdatedAtRef.current && active) {
+        // Auto-inject any brand-new products added in catalog-seed.json that weren't in user's old cache yet
+        let knownSeedIds: string[] = [];
+        try {
+          const rawKnown = localStorage.getItem('ptb_known_seed_ids_v1');
+          if (rawKnown) knownSeedIds = JSON.parse(rawKnown);
+        } catch {
+          // ignore
+        }
+        const newSeedEntries = INITIAL_SHOP_PRODUCTS.filter(
+          (seedItem) =>
+            !bestProducts!.some((existing) => existing.id === seedItem.id) &&
+            !knownSeedIds.includes(seedItem.id)
+        );
+        const mergedWithNewSeeds =
+          newSeedEntries.length > 0 ? [...newSeedEntries, ...bestProducts] : bestProducts;
+
+        try {
+          localStorage.setItem(
+            'ptb_known_seed_ids_v1',
+            JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))
+          );
+        } catch {
+          // ignore
+        }
+
         productsUpdatedAtRef.current = bestProdTs;
-        productsRef.current = bestProducts;
-        setProducts(bestProducts);
+        productsRef.current = mergedWithNewSeeds;
+        setProducts(mergedWithNewSeeds);
         setHasPersistedCatalog(true);
+      } else {
+        try {
+          localStorage.setItem(
+            'ptb_known_seed_ids_v1',
+            JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))
+          );
+        } catch {
+          // ignore
+        }
       }
 
       // 2. Hydrate Categories from IndexedDB + localStorage

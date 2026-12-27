@@ -38,6 +38,7 @@ export default function QuickStorefront() {
   const [searchQuery, setSearchQuery] = useState('');
   const [qtyByProduct, setQtyByProduct] = useState<Record<string, number>>({});
   const [slideByProduct, setSlideByProduct] = useState<Record<string, number>>({});
+  const [brandingByProduct, setBrandingByProduct] = useState<Record<string, boolean>>({});
 
   const categories = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
 
@@ -150,11 +151,29 @@ export default function QuickStorefront() {
         {/* Clean User-Friendly E-Commerce Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((product) => {
-            const activePrice = Number(getPrice(product.domesticPrice, product.exportPrice) || 0);
+            const hasBrandingOption = typeof product.withBrandingDomesticPrice === 'number';
+            const isBranded = hasBrandingOption ? Boolean(brandingByProduct[product.id]) : false;
+            const unitDom = isBranded
+              ? product.withBrandingDomesticPrice!
+              : product.domesticPrice;
+            const unitExp = isBranded
+              ? product.withBrandingExportPrice ?? product.exportPrice
+              : product.exportPrice;
+            const activePrice = Number(getPrice(unitDom, unitExp) || 0);
             const qty = getProductQty(product.id, product.moq);
             const inWishlist = isInWishlist(product.id);
             const lineEstimate = activePrice * qty;
             const isOutOfStock = product.inStock === false;
+            const selectedFinishLabel = hasBrandingOption
+              ? isBranded
+                ? 'With Branding (Custom Print)'
+                : 'Non-Print (Plain Kraft)'
+              : isExport
+              ? 'Export Standard'
+              : 'Kraft / Custom Print';
+            const cartItemId = hasBrandingOption
+              ? `${product.id}::${isBranded ? 'branded' : 'nonprint'}`
+              : product.id;
 
             const qtyValues = Array.from(
               new Set([product.moq, ...QUANTITY_OPTIONS.map((o) => o.value)])
@@ -328,6 +347,42 @@ export default function QuickStorefront() {
                       </span>
                     </div>
 
+                    {hasBrandingOption && (
+                      <div className="pt-2 grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBrandingByProduct((prev) => ({ ...prev, [product.id]: false }))
+                          }
+                          className={`py-1.5 px-2 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
+                            !isBranded
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-400'
+                          }`}
+                        >
+                          Non-Print: ₹{getPrice(product.domesticPrice, product.exportPrice)}/pc
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBrandingByProduct((prev) => ({ ...prev, [product.id]: true }))
+                          }
+                          className={`py-1.5 px-2 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
+                            isBranded
+                              ? 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-amber-50 text-amber-900 border-amber-200 hover:border-amber-400'
+                          }`}
+                        >
+                          With Branding: ₹
+                          {getPrice(
+                            product.withBrandingDomesticPrice!,
+                            product.withBrandingExportPrice ?? product.exportPrice
+                          )}
+                          /pc
+                        </button>
+                      </div>
+                    )}
+
                     {isExport && product.exportBreakdown && (
                       <div className="mt-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 text-[10px] text-blue-950 space-y-0.5">
                         <div className="font-bold">Export Finish Options ({product.diameter}):</div>
@@ -393,14 +448,14 @@ export default function QuickStorefront() {
                         <button
                           onClick={() =>
                             addToCart({
-                              id: product.id,
+                              id: cartItemId,
                               name: product.name,
                               size: `${product.diameter} x ${product.height}`,
                               quantity: qty,
                               unitPrice: activePrice,
                               minMoq: product.moq,
                               image: product.image,
-                              finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                              finish: selectedFinishLabel,
                               lid: product.lid,
                             })
                           }
@@ -413,14 +468,14 @@ export default function QuickStorefront() {
                         <button
                           onClick={() =>
                             buyNow({
-                              id: product.id,
+                              id: cartItemId,
                               name: product.name,
                               size: `${product.diameter} x ${product.height}`,
                               quantity: qty,
                               unitPrice: activePrice,
                               minMoq: product.moq,
                               image: product.image,
-                              finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                              finish: selectedFinishLabel,
                               lid: product.lid,
                             })
                           }

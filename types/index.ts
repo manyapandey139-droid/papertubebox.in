@@ -26,8 +26,10 @@ export interface ShopProduct {
   image: string;
   shareThumb?: string;
   gallery: string[];
-  domesticPrice: number; // +91 India price per piece (INR)
+  domesticPrice: number; // +91 India price per piece (INR) - Non-Print / Base
+  withBrandingDomesticPrice?: number; // +91 India price per piece with custom branding
   exportPrice: number; // International outside-India price per piece (INR)
+  withBrandingExportPrice?: number; // Export price per piece with custom branding
   comparePrice?: number; // Strike-through / higher tier reference price
   moq: number; // Minimum pieces per batch (at least 500)
   diameter: string;

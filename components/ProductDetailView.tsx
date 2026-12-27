@@ -54,6 +54,7 @@ export default function ProductDetailView({ slug }: { slug: string }) {
 
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [selectedQty, setSelectedQty] = useState<number | null>(null);
+  const [isBrandedSelected, setIsBrandedSelected] = useState(false);
 
   if (!product && !category && !isHydrated) {
     return (
@@ -100,9 +101,28 @@ export default function ProductDetailView({ slug }: { slug: string }) {
 
   // ==================== INDIVIDUAL SHOP PRODUCT VIEW ====================
   if (product) {
-    const activePrice = Number(getPrice(product.domesticPrice, product.exportPrice) || 0);
+    const hasBrandingOption = typeof product.withBrandingDomesticPrice === 'number';
+    const unitDom =
+      hasBrandingOption && isBrandedSelected
+        ? product.withBrandingDomesticPrice!
+        : product.domesticPrice;
+    const unitExp =
+      hasBrandingOption && isBrandedSelected
+        ? product.withBrandingExportPrice ?? product.exportPrice
+        : product.exportPrice;
+    const activePrice = Number(getPrice(unitDom, unitExp) || 0);
     const liveMoq = Math.max(1, Number(product.moq) || 500);
     const qty = selectedQty ?? liveMoq;
+    const selectedFinishLabel = hasBrandingOption
+      ? isBrandedSelected
+        ? 'With Branding (Custom Print)'
+        : 'Non-Print (Plain Kraft)'
+      : isExport
+      ? 'Export Standard'
+      : 'Kraft / Custom Print';
+    const cartItemId = hasBrandingOption
+      ? `${product.id}::${isBrandedSelected ? 'branded' : 'nonprint'}`
+      : product.id;
     const galleryImages =
       product.gallery && product.gallery.length > 0 ? product.gallery : [product.image];
     const currentImage = galleryImages[activeImgIdx] || product.image;
@@ -304,6 +324,49 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                 </div>
               </div>
 
+              {hasBrandingOption && (
+                <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+                  <div className="text-xs font-black uppercase tracking-wider text-amber-950">
+                    Select Finish / Branding Option:
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsBrandedSelected(false)}
+                      className={`py-2.5 px-4 rounded-xl text-xs font-bold border cursor-pointer transition-all text-left flex items-center justify-between ${
+                        !isBrandedSelected
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                          : 'bg-white text-slate-800 border-slate-300 hover:border-amber-400'
+                      }`}
+                    >
+                      <span>Non-Print (Plain Kraft)</span>
+                      <span className="font-black">
+                        ₹{getPrice(product.domesticPrice, product.exportPrice)}/pc
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsBrandedSelected(true)}
+                      className={`py-2.5 px-4 rounded-xl text-xs font-bold border cursor-pointer transition-all text-left flex items-center justify-between ${
+                        isBrandedSelected
+                          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                          : 'bg-white text-amber-950 border-amber-300 hover:border-amber-500'
+                      }`}
+                    >
+                      <span>With Branding (Custom Print)</span>
+                      <span className="font-black">
+                        ₹
+                        {getPrice(
+                          product.withBrandingDomesticPrice!,
+                          product.withBrandingExportPrice ?? product.exportPrice
+                        )}
+                        /pc
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Order Box */}
               <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -345,14 +408,14 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                       type="button"
                       onClick={() =>
                         addToCart({
-                          id: product.id,
+                          id: cartItemId,
                           name: product.name,
                           size: `${product.diameter} x ${product.height}`,
                           quantity: qty,
                           unitPrice: activePrice,
                           minMoq: liveMoq,
                           image: product.image,
-                          finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                          finish: selectedFinishLabel,
                           lid: product.lid,
                         })
                       }
@@ -365,14 +428,14 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                       type="button"
                       onClick={() =>
                         buyNow({
-                          id: product.id,
+                          id: cartItemId,
                           name: product.name,
                           size: `${product.diameter} x ${product.height}`,
                           quantity: qty,
                           unitPrice: activePrice,
                           minMoq: liveMoq,
                           image: product.image,
-                          finish: isExport ? 'Export Standard' : 'Kraft / Custom Print',
+                          finish: selectedFinishLabel,
                           lid: product.lid,
                         })
                       }

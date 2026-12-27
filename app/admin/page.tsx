@@ -68,6 +68,8 @@ const PRESET_PRODUCT_IMAGES = [
   { label: 'Classic Kraft Tube', path: '/images/tube-kraft-clean.jpg' },
   { label: 'Obsidian Black Tube', path: '/images/tube-spec-black.jpg' },
   { label: 'Royal Maroon Tube', path: '/images/tube-spec-maroon.jpg' },
+  { label: '84x190mm Foil Tube (Black Cap)', path: '/images/prod-84x190-front-dims.jpg' },
+  { label: '84x120mm 250g Dryfruit (Black Cap)', path: '/images/prod-84x120-250g-front.jpg' },
 ];
 
 const EMPTY_PRODUCT_FORM: Omit<ShopProduct, 'id' | 'slug'> = {
@@ -462,7 +464,9 @@ export default function AdminDashboardPage() {
       shareThumb: prod.shareThumb,
       gallery: initialGallery,
       domesticPrice: prod.domesticPrice,
+      withBrandingDomesticPrice: prod.withBrandingDomesticPrice,
       exportPrice: prod.exportPrice,
+      withBrandingExportPrice: prod.withBrandingExportPrice,
       comparePrice: prod.comparePrice || prod.domesticPrice,
       moq: prod.moq,
       diameter: prod.diameter,
@@ -1574,6 +1578,11 @@ export default function AdminDashboardPage() {
                                     </span>
                                   )}
                                 </div>
+                                {typeof prod.withBrandingDomesticPrice === 'number' && (
+                                  <div className="text-[10px] font-bold text-amber-800 mt-0.5">
+                                    With Branding: ₹{prod.withBrandingDomesticPrice}/pc
+                                  </div>
+                                )}
                               </div>
                               <div className="text-right">
                                 <div className="text-[10px] text-blue-700 font-semibold">Export Price</div>
