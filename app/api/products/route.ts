@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ShopProduct } from '@/types';
 import { INITIAL_SHOP_PRODUCTS } from '@/data/products';
-import { readJsonStore, writeJsonStore } from '@/lib/serverStore';
+import { readJsonStore, writeJsonStore, writeTrackedSeedFile } from '@/lib/serverStore';
 
 const PRODUCTS_KV_KEY = 'ptb:live-products';
 const PRODUCTS_FILE = 'live-products.json';
+const SEED_FILE = 'catalog-seed.json';
 
 interface StoredProductsPayload {
   products: ShopProduct[];
@@ -27,10 +28,6 @@ async function readLocalProducts(): Promise<StoredProductsPayload> {
   return { products: INITIAL_SHOP_PRODUCTS, updatedAt: 0, hasPersisted: false };
 }
 
-async function writeLocalProducts(products: ShopProduct[], updatedAt: number): Promise<boolean> {
-  return await writeJsonStore(PRODUCTS_KV_KEY, PRODUCTS_FILE, { products, updatedAt });
-}
-
 export async function GET() {
   const stored = await readLocalProducts();
   return NextResponse.json(stored);
@@ -44,8 +41,24 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'products array required' }, { status: 400 });
     }
     const updatedAt = Number(body?.updatedAt || Date.now());
-    const persisted = await writeLocalProducts(products, updatedAt);
-    return NextResponse.json({ ok: true, persisted, count: products.length, updatedAt });
+
+    const [{ savedDisk, savedRedis }, { savedSeedDisk, savedGitHub }] = await Promise.all([
+      writeJsonStore(PRODUCTS_KV_KEY, PRODUCTS_FILE, { products, updatedAt }),
+      writeTrackedSeedFile(
+        SEED_FILE,
+        products,
+        `chore(admin): sync ${products.length} products to catalog-seed.json`
+      ),
+    ]);
+
+    return NextResponse.json({
+      ok: true,
+      persisted: savedDisk || savedRedis || savedSeedDisk || savedGitHub,
+      savedToCode: savedSeedDisk || savedGitHub,
+      savedRedis,
+      count: products.length,
+      updatedAt,
+    });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to save products' }, { status: 500 });
   }

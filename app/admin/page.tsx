@@ -39,6 +39,8 @@ import {
   Star,
   Film,
   Loader2,
+  Database,
+  CheckCircle2,
 } from 'lucide-react';
 import { useOrders } from '@/contexts/OrderContext';
 import { useProducts } from '@/contexts/ProductContext';
@@ -50,7 +52,7 @@ import { ShopProduct } from '@/types';
 import InvoiceBillModal from '@/components/InvoiceBillModal';
 import ShareProductButton from '@/components/ShareProductButton';
 import MediaDisplay from '@/components/MediaDisplay';
-import { uploadOrStoreMedia, isVideoUrl } from '@/lib/clientDb';
+import { uploadOrStoreMediaWithThumb, isVideoUrl } from '@/lib/clientDb';
 
 const PRESET_PRODUCT_IMAGES = [
   { label: '100gm Powder Box', path: '/images/spec-100g-powder-box.jpg' },
@@ -74,6 +76,7 @@ const EMPTY_PRODUCT_FORM: Omit<ShopProduct, 'id' | 'slug'> = {
   tagline: '',
   description: '',
   image: '/images/spec-100g-powder-box.jpg',
+  shareThumb: undefined,
   gallery: ['/images/spec-100g-powder-box.jpg'],
   domesticPrice: 15,
   exportPrice: 24,
@@ -208,6 +211,37 @@ export default function AdminDashboardPage() {
     setProductForm((prev) => ({ ...prev, category: clean }));
     setNewCategoryInput('');
     setCategoryDropdownOpen(false);
+  };
+
+  const [syncCapabilities, setSyncCapabilities] = useState<{
+    environment?: string;
+    hasRedis?: boolean;
+    hasBlob?: boolean;
+    hasGitHub?: boolean;
+    canWriteLocalCode?: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/sync-status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setSyncCapabilities(d);
+      })
+      .catch(() => {});
+  }, []);
+
+  const exportCodeSyncJson = (filename: string, payload: unknown) => {
+    const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   useEffect(() => {
@@ -425,6 +459,7 @@ export default function AdminDashboardPage() {
       tagline: prod.tagline,
       description: prod.description,
       image: prod.image,
+      shareThumb: prod.shareThumb,
       gallery: initialGallery,
       domesticPrice: prod.domesticPrice,
       exportPrice: prod.exportPrice,
@@ -502,26 +537,37 @@ export default function AdminDashboardPage() {
 
     setIsUploadingMedia(true);
     try {
-      const uploadedUrls: string[] = [];
+      const uploadedItems: { url: string; shareThumb?: string }[] = [];
       for (const file of toProcess) {
-        const url = await uploadOrStoreMedia(file);
-        if (url) uploadedUrls.push(url);
+        const res = await uploadOrStoreMediaWithThumb(file);
+        if (res?.url) uploadedItems.push(res);
       }
 
-      if (uploadedUrls.length > 0) {
+      if (uploadedItems.length > 0) {
+        const uploadedUrls = uploadedItems.map((u) => u.url);
+        const firstThumb = uploadedItems.find((u) => u.shareThumb)?.shareThumb;
+
         setProductForm((prev) => {
           const isDefaultCover =
             !prev.image ||
             (prev.image === EMPTY_PRODUCT_FORM.image && prev.gallery.length <= 1);
-          const base = isDefaultCover && prev.gallery[0] === EMPTY_PRODUCT_FORM.image
-            ? []
-            : prev.gallery;
+          const base =
+            isDefaultCover && prev.gallery[0] === EMPTY_PRODUCT_FORM.image
+              ? []
+              : prev.gallery;
           const merged = [...base, ...uploadedUrls].slice(0, 10);
           const nextCover =
             merged.find((m) => !isVideoUrl(m)) || prev.image || merged[0];
+          const coverIndexInUploaded = uploadedUrls.indexOf(nextCover);
+          const resolvedThumb =
+            coverIndexInUploaded >= 0
+              ? uploadedItems[coverIndexInUploaded]?.shareThumb
+              : firstThumb || prev.shareThumb;
+
           return {
             ...prev,
             image: nextCover,
+            shareThumb: resolvedThumb,
             gallery: merged,
           };
         });
@@ -834,6 +880,65 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
+
+        {/* Code & Cloud Sync Status Bar */}
+        {syncCapabilities && (
+          <div
+            className={`rounded-2xl border p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${
+              syncCapabilities.canWriteLocalCode || syncCapabilities.hasGitHub || syncCapabilities.hasRedis
+                ? 'bg-emerald-50/80 border-emerald-300'
+                : 'bg-amber-50/80 border-amber-300'
+            }`}
+          >
+            <div className="flex items-start gap-2.5">
+              {syncCapabilities.canWriteLocalCode || syncCapabilities.hasGitHub || syncCapabilities.hasRedis ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              ) : (
+                <Database className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              )}
+              <div className="text-xs space-y-0.5">
+                <div className="font-black text-slate-900">
+                  {syncCapabilities.canWriteLocalCode
+                    ? 'Auto-Sync to Codebase Active (data/catalog-seed.json & data/settings-seed.json)'
+                    : syncCapabilities.hasGitHub
+                    ? 'GitHub Auto-Commit Sync Active (Admin changes auto-commit to repo)'
+                    : syncCapabilities.hasRedis
+                    ? 'Live Cloud Database Sync Active'
+                    : 'Browser Persistence Mode (Add GITHUB_TOKEN + GITHUB_REPO or UPSTASH/BLOB in Vercel for cross-device live sync)'}
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  {syncCapabilities.canWriteLocalCode
+                    ? 'Every product, uploaded image/video, category, and MOQ saved here automatically updates your local code files in data/ & public/uploads/. Just commit & push when ready!'
+                    : 'Shared links carry a real compact image thumbnail automatically. You can also download the live seed JSONs below to update data/catalog-seed.json & data/settings-seed.json in your repo anytime.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => exportCodeSyncJson('catalog-seed.json', products)}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download catalog-seed.json</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  exportCodeSyncJson('settings-seed.json', {
+                    minOrderQuantity: minOrderQty,
+                    categories: availableCategories,
+                  })
+                }
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download settings-seed.json</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Per-Box MOQ Quick Control Banner */}
         <div className="bg-white rounded-2xl border border-amber-300 p-4 sm:p-5 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">

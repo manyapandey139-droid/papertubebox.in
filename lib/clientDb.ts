@@ -168,14 +168,31 @@ export async function compressImageFile(file: File, maxDimension = 1280, quality
   });
 }
 
-export async function uploadOrStoreMedia(file: File): Promise<string> {
+export async function createTinyShareThumb(file: File, maxDimension = 220, quality = 0.5): Promise<string> {
+  if (!file.type.startsWith('image/')) return '';
+  try {
+    const thumbBlob = await compressImageFile(file, maxDimension, quality);
+    if (thumbBlob.size <= 3800) {
+      return await blobToDataUrl(thumbBlob);
+    }
+    const smaller = await compressImageFile(file, 160, 0.42);
+    return smaller.size <= 4200 ? await blobToDataUrl(smaller) : '';
+  } catch {
+    return '';
+  }
+}
+
+export async function uploadOrStoreMediaWithThumb(file: File): Promise<{
+  url: string;
+  shareThumb?: string;
+}> {
   const isVideo = file.type.startsWith('video/');
   const processedBlob = isVideo ? file : await compressImageFile(file);
   const uploadName = isVideo
     ? file.name
     : `${file.name.replace(/\.[^.]+$/, '') || 'product'}.jpg`;
 
-  // 1. Try server-side disk upload (/api/upload) for clean lightweight /uploads/... URLs
+  // 1. Try server-side / CDN upload (/api/upload: Vercel Blob, GitHub Repo, or local public/uploads)
   try {
     const form = new FormData();
     form.append('file', processedBlob, uploadName);
@@ -183,17 +200,26 @@ export async function uploadOrStoreMedia(file: File): Promise<string> {
     if (res.ok) {
       const data = await res.json();
       if (data?.ok && data?.url) {
-        return isVideo && !isVideoUrl(data.url) ? `${data.url}#video` : String(data.url);
+        const finalUrl = isVideo && !isVideoUrl(data.url) ? `${data.url}#video` : String(data.url);
+        return { url: finalUrl };
       }
     }
   } catch {
     // Fallback below
   }
 
-  // 2. Fallback (e.g. read-only Vercel serverless FS):
-  // Small compressed images (< 180 KB) stored as portable DataURL; larger images/videos stored in IndexedDB Blob store
-  if (!isVideo && processedBlob.size <= 180 * 1024) {
-    return await blobToDataUrl(processedBlob);
-  }
-  return await idbSaveMediaBlob(processedBlob, isVideo);
+  // 2. Fallback (read-only Vercel without Blob/GitHub):
+  // Generate tiny portable share thumbnail (~2-3KB) so shared WhatsApp links ALWAYS show the real uploaded image!
+  const shareThumb = isVideo ? undefined : await createTinyShareThumb(file);
+  const url =
+    !isVideo && processedBlob.size <= 180 * 1024
+      ? await blobToDataUrl(processedBlob)
+      : await idbSaveMediaBlob(processedBlob, isVideo);
+
+  return { url, shareThumb: shareThumb || undefined };
+}
+
+export async function uploadOrStoreMedia(file: File): Promise<string> {
+  const res = await uploadOrStoreMediaWithThumb(file);
+  return res.url;
 }

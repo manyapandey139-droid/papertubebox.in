@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { getGitHubConfig, syncFileToGitHub } from '@/lib/serverStore';
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
       .toString(36)
       .slice(2, 6)}${ext}`;
 
-    // 1. Try Vercel Blob REST API if BLOB_READ_WRITE_TOKEN is configured (works cross-device on Vercel)
+    // 1. Vercel Blob CDN if BLOB_READ_WRITE_TOKEN is configured
     const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
     if (blobToken) {
       try {
@@ -48,28 +49,56 @@ export async function POST(req: NextRequest) {
               ok: true,
               url: String(blobData.url),
               isVideo: file.type.startsWith('video/'),
+              storage: 'vercel-blob',
             });
           }
         }
       } catch {
-        // fallback to disk / client
+        // fallback below
       }
     }
 
-    // 2. Try writable local filesystem (Node/VPS/localhost)
+    // 2. Local filesystem (writes directly into repo public/uploads/ for git + immediate local serving)
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    let savedToDisk = false;
     try {
       await fs.mkdir(uploadDir, { recursive: true });
       await fs.writeFile(path.join(uploadDir, fileName), buffer);
+      savedToDisk = true;
+    } catch {
+      savedToDisk = false;
+    }
+
+    // 3. GitHub Repo Sync if GITHUB_TOKEN + GITHUB_REPO are set (auto-adds media into code repo!)
+    const gh = getGitHubConfig();
+    if (gh) {
+      const committed = await syncFileToGitHub(
+        `public/uploads/${fileName}`,
+        buffer.toString('base64'),
+        `chore(media): upload product media ${fileName}`
+      );
+      if (committed) {
+        const cdnUrl = `https://cdn.jsdelivr.net/gh/${gh.repo}@${gh.branch}/public/uploads/${fileName}`;
+        return NextResponse.json({
+          ok: true,
+          url: savedToDisk ? `/uploads/${fileName}` : cdnUrl,
+          isVideo: file.type.startsWith('video/'),
+          storage: 'github',
+        });
+      }
+    }
+
+    if (savedToDisk) {
       return NextResponse.json({
         ok: true,
         url: `/uploads/${fileName}`,
         isVideo: file.type.startsWith('video/'),
+        storage: 'local-code',
       });
-    } catch {
-      // Read-only filesystem (e.g. Vercel serverless without Blob token) — client falls back cleanly
-      return NextResponse.json({ ok: false, readOnly: true });
     }
+
+    // Read-only serverless without Blob/GitHub token — client falls back cleanly with portable thumbnail
+    return NextResponse.json({ ok: false, readOnly: true });
   } catch (err: any) {
     return NextResponse.json(
       { ok: false, error: err?.message || 'Upload failed' },

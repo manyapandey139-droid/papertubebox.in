@@ -24,6 +24,7 @@ export interface ShopProduct {
   tagline: string;
   description: string;
   image: string;
+  shareThumb?: string;
   gallery: string[];
   domesticPrice: number; // +91 India price per piece (INR)
   exportPrice: number; // International outside-India price per piece (INR)

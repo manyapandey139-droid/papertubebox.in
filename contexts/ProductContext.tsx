@@ -3,12 +3,14 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { ShopProduct } from '@/types';
 import { INITIAL_SHOP_PRODUCTS } from '@/data/products';
+import settingsSeed from '@/data/settings-seed.json';
 import { idbGet, idbSet } from '@/lib/clientDb';
 
 interface ProductContextType {
   products: ShopProduct[];
   categories: string[];
   isHydrated: boolean;
+  hasPersistedCatalog: boolean;
   addCategory: (name: string) => void;
   addProduct: (product: Omit<ShopProduct, 'id' | 'slug'>) => ShopProduct;
   updateProduct: (id: string, updates: Partial<ShopProduct>) => void;
@@ -39,6 +41,7 @@ function normalizeProduct(p: Partial<ShopProduct> & Record<string, unknown>, idx
     tagline: String(p.tagline || ''),
     description: String(p.description || ''),
     image: String(p.image || galleryArr[0] || '/images/spec-100g-powder-box.jpg'),
+    shareThumb: typeof p.shareThumb === 'string' && p.shareThumb ? p.shareThumb : undefined,
     gallery: galleryArr,
     domesticPrice: domestic,
     exportPrice: exportVal,
@@ -67,13 +70,20 @@ function mergeCategoryLists(productsList: ShopProduct[], extraCats: string[]): s
   ).sort((a, b) => a.localeCompare(b));
 }
 
+const SEED_CATEGORIES: string[] = Array.isArray((settingsSeed as any)?.categories)
+  ? ((settingsSeed as any).categories as unknown[]).filter(
+      (c): c is string => typeof c === 'string' && c.trim().length > 0
+    )
+  : [];
+
 export function ProductProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<ShopProduct[]>(INITIAL_SHOP_PRODUCTS);
-  const [customCategories, setCustomCategories] = useState<string[]>([]);
+  const [customCategories, setCustomCategories] = useState<string[]>(SEED_CATEGORIES);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [hasPersistedCatalog, setHasPersistedCatalog] = useState(false);
 
   const productsRef = useRef<ShopProduct[]>(INITIAL_SHOP_PRODUCTS);
-  const customCategoriesRef = useRef<string[]>([]);
+  const customCategoriesRef = useRef<string[]>(SEED_CATEGORIES);
   const productsUpdatedAtRef = useRef<number>(0);
   const categoriesUpdatedAtRef = useRef<number>(0);
 
@@ -130,6 +140,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         productsUpdatedAtRef.current = bestProdTs;
         productsRef.current = bestProducts;
         setProducts(bestProducts);
+        setHasPersistedCatalog(true);
       }
 
       // 2. Hydrate Categories from IndexedDB + localStorage
@@ -192,6 +203,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
               productsUpdatedAtRef.current = serverTs;
               productsRef.current = norm;
               setProducts(norm);
+              setHasPersistedCatalog(true);
               idbSet(STORAGE_KEY, { products: norm, updatedAt: serverTs });
               try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ products: norm, updatedAt: serverTs }));
@@ -271,6 +283,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
     productsUpdatedAtRef.current = nowTs;
     productsRef.current = next;
     setProducts(next);
+    setHasPersistedCatalog(true);
 
     const payload = { products: next, updatedAt: nowTs };
     // Always store full catalog (including up to 10 media per product) in IndexedDB
@@ -383,6 +396,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         products,
         categories,
         isHydrated,
+        hasPersistedCatalog,
         addCategory,
         addProduct,
         updateProduct,

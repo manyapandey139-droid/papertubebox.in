@@ -36,18 +36,20 @@ import {
 
 export default function ProductDetailView({ slug }: { slug: string }) {
   const searchParams = useSearchParams();
-  const { products, getBoxMoq, isHydrated } = useProducts();
+  const { products, getBoxMoq, isHydrated, hasPersistedCatalog } = useProducts();
   const { isExport, customer, setIsLoginModalOpen, getPrice } = useRegion();
   const { addToCart, buyNow } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { openVideoCallModal } = useVideoCalls();
 
   const sharedProduct = decodeProductShareParam(searchParams.get('p'));
+  const localMatch = products.find((p) => p.slug === slug || p.id === slug);
+  // If client device only has unedited defaults while Admin shared a live snapshot (?p=), prefer the shared snapshot;
+  // if this device/server has persisted richer catalog media, prefer localMatch.
   const product =
-    products.find((p) => p.slug === slug || p.id === slug) ||
-    (sharedProduct && (sharedProduct.slug === slug || sharedProduct.id === slug)
-      ? sharedProduct
-      : sharedProduct);
+    localMatch && (hasPersistedCatalog || !sharedProduct)
+      ? localMatch
+      : sharedProduct || localMatch;
   const category = PRODUCT_CATEGORIES.find((c) => c.slug === slug || c.id === slug);
 
   const [activeImgIdx, setActiveImgIdx] = useState(0);

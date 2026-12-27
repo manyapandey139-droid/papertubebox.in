@@ -6,7 +6,7 @@ function isPortableImageUrl(src?: string): boolean {
   if (!src) return false;
   if (src.startsWith('/images/') || src.startsWith('/uploads/')) return true;
   if (/^https?:\/\//i.test(src)) return true;
-  return src.startsWith('data:image/') && src.length <= 1200;
+  return src.startsWith('data:image/') && src.length <= 4800;
 }
 
 function toBase64Url(input: string): string {
@@ -30,7 +30,12 @@ function fromBase64Url(encoded: string): string {
 }
 
 export function encodeProductShareParam(product: ShopProduct): string {
-  const portableImage = isPortableImageUrl(product.image) ? product.image : FALLBACK_IMAGE;
+  const portableImage = isPortableImageUrl(product.image)
+    ? product.image
+    : isPortableImageUrl(product.shareThumb)
+    ? String(product.shareThumb)
+    : FALLBACK_IMAGE;
+
   const portableGallery = (product.gallery || [])
     .filter((g) => isPortableImageUrl(g))
     .slice(0, 5);
@@ -41,7 +46,7 @@ export function encodeProductShareParam(product: ShopProduct): string {
     n: product.name,
     c: product.category,
     t: product.tagline,
-    d: (product.description || '').slice(0, 260),
+    d: (product.description || '').slice(0, 240),
     img: portableImage,
     g: portableGallery.length > 0 ? portableGallery : [portableImage],
     dp: product.domesticPrice,

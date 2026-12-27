@@ -1,9 +1,13 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import settingsSeed from '@/data/settings-seed.json';
 import { idbGet, idbSet } from '@/lib/clientDb';
 
-export const MIN_ORDER_QUANTITY = 500;
+export const MIN_ORDER_QUANTITY = Math.max(
+  1,
+  Number((settingsSeed as any)?.minOrderQuantity ?? 500) || 500
+);
 export const GST_RATE_PERCENT = 18;
 
 export interface CartItem {
