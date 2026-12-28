@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
+import SampleKitShowcase from '@/components/SampleKitShowcase';
 import Hero from '@/components/Hero';
 import QuickStorefront from '@/components/QuickStorefront';
 import PricingTable from '@/components/PricingTable';
@@ -25,6 +26,9 @@ export default function HomePage() {
     <main className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-amber-600 selection:text-white">
       {/* Top Navbar with Regional Login, Wishlist & Cart */}
       <Navbar onOpenQuoteModal={() => setQuoteModalOpen(true)} />
+
+      {/* Top Sample Kit Spotlight (Always Visible Right at Top Even After Popup) */}
+      <SampleKitShowcase />
 
       {/* Clean Storefront Hero */}
       <Hero onOpenQuoteModal={() => setQuoteModalOpen(true)} />

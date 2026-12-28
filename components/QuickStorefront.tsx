@@ -41,19 +41,32 @@ export default function QuickStorefront() {
   const [slideByProduct, setSlideByProduct] = useState<Record<string, number>>({});
   const [brandingByProduct, setBrandingByProduct] = useState<Record<string, boolean>>({});
 
-  const categories = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
+  const categories = [
+    'All',
+    ...Array.from(new Set(products.map((p) => p.category))).sort((a, b) => {
+      if (a === 'Sample Kits') return -1;
+      if (b === 'Sample Kits') return 1;
+      return 0;
+    }),
+  ];
 
-  const filtered = products.filter((p) => {
-    const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
-    const q = searchQuery.toLowerCase();
-    const matchesSearch =
-      !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.tagline.toLowerCase().includes(q) ||
-      p.diameter.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q);
-    return matchesCat && matchesSearch;
-  });
+  const filtered = products
+    .filter((p) => {
+      const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.tagline.toLowerCase().includes(q) ||
+        p.diameter.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q);
+      return matchesCat && matchesSearch;
+    })
+    .sort((a, b) => {
+      const aSample = a.category === 'Sample Kits' || a.id.startsWith('prod-sample-kit-') ? 0 : 1;
+      const bSample = b.category === 'Sample Kits' || b.id.startsWith('prod-sample-kit-') ? 0 : 1;
+      return aSample - bSample;
+    });
 
   const getProductQty = (id: string, defaultMoq: number) =>
     qtyByProduct[id] ?? Math.max(1, defaultMoq || minOrderQty);
