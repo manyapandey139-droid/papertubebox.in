@@ -7,7 +7,6 @@ import Hero from '@/components/Hero';
 import QuickStorefront from '@/components/QuickStorefront';
 import PricingTable from '@/components/PricingTable';
 import CategoryGrid from '@/components/CategoryGrid';
-import NewProductBanner from '@/components/NewProductBanner';
 import TubeCustomizer from '@/components/TubeCustomizer';
 import ColorSpecShowcase from '@/components/ColorSpecShowcase';
 import LidOptionsSection from '@/components/LidOptionsSection';
@@ -38,9 +37,6 @@ export default function HomePage() {
 
       {/* Transparent Rate Matrix (India +91 Domestic & Complete International Export Rate Chart) */}
       <PricingTable />
-
-      {/* Flagship Product Showcase: Easy-Open (EoE) Canister + Reclosable PP Cap */}
-      <NewProductBanner />
 
       {/* Master 12 Product Categories Hub */}
       <CategoryGrid onOpenQuoteModal={() => setQuoteModalOpen(true)} />

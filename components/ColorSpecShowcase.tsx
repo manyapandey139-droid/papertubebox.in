@@ -149,38 +149,55 @@ export default function ColorSpecShowcase() {
                 </div>
               </div>
 
-              {/* Actions: Add Sample to Cart or WhatsApp Kabir */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-slate-100">
-                <button
-                  onClick={() =>
-                    addToCart({
-                      id: `sample-${selectedTube.id}`,
-                      name: `${selectedTube.name} Spec Tube`,
-                      size: '60mm Dia x 6" Height',
-                      quantity: 500,
-                      unitPrice: 10,
-                      image: selectedTube.image,
-                      finish: selectedTube.finish,
-                      lid: 'Rolled Paper Lid',
-                    })
-                  }
-                  className="flex-1 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Add 500 Pcs to Cart (₹5,000)</span>
-                </button>
+              {/* Actions: Add 5,000 Pcs MOQ to Cart or WhatsApp Kabir */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-100">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={() =>
+                      addToCart({
+                        id: `sample-${selectedTube.id}`,
+                        name: `${selectedTube.name} Spec Tube`,
+                        size: '60mm Dia x 6" Height',
+                        quantity: 5000,
+                        minMoq: 5000,
+                        unitPrice: 10,
+                        image: selectedTube.image,
+                        finish: selectedTube.finish,
+                        lid: 'Rolled Paper Lid',
+                      })
+                    }
+                    className="flex-1 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-amber-600 hover:bg-amber-700 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Add 5,000 Pcs MOQ to Cart (₹50,000)</span>
+                  </button>
 
-                <a
-                  href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-                    `Hello Kabir, I want to order physical sample of the ${selectedTube.name} (60mm x 150mm) spec tube.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-3.5 px-6 rounded-xl font-bold text-xs text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 flex items-center justify-center gap-2 transition-colors"
-                >
-                  <MessageSquare className="w-4 h-4 text-emerald-700" />
-                  <span>WhatsApp Kabir (7007832410)</span>
-                </a>
+                  <a
+                    href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                      `Hello Kabir, I want to inquire about the ${selectedTube.name} (60mm x 150mm) colored matte tube (MOQ 5,000 pcs or smaller trial lot).`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-3.5 px-6 rounded-xl font-bold text-xs text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4 text-emerald-700" />
+                    <span>WhatsApp Kabir (7007832410)</span>
+                  </a>
+                </div>
+                <p className="text-[11px] text-slate-600 font-medium">
+                  Standard MOQ for colored matte/velvet tubes is <strong>5,000 pcs</strong>. Need fewer than 5,000 pcs?{' '}
+                  <a
+                    href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                      `Hello Kabir, I need fewer than 5,000 pcs of ${selectedTube.name}. Please assist.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-emerald-700 font-bold hover:underline"
+                  >
+                    Please WhatsApp us on +91 7007832410
+                  </a>
+                  .
+                </p>
               </div>
             </div>
           </div>

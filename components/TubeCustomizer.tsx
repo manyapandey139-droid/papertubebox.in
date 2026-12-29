@@ -52,12 +52,12 @@ export default function TubeCustomizer() {
   const [selectedFinish, setSelectedFinish] = useState(FINISH_OPTIONS[1]); // Default to Custom Printed
   const [selectedLid, setSelectedLid] = useState(LID_OPTIONS[0]); // Default to Easy-Open EoE + PP
   const [selectedLining, setSelectedLining] = useState(LINING_OPTIONS[0]);
-  const [selectedQtyIdx, setSelectedQtyIdx] = useState(4); // Default to 500 Pcs
+  const [selectedQtyIdx, setSelectedQtyIdx] = useState(0); // Default to 5,000 Pcs
   const [customBrandName, setCustomBrandName] = useState('');
 
   const { addToCart, buyNow, triggerMinOrderAlert, minOrderQty } = useCart();
   const { isExport } = useRegion();
-  const quantity = QUANTITY_OPTIONS[selectedQtyIdx].value;
+  const quantity = (QUANTITY_OPTIONS[selectedQtyIdx] ?? QUANTITY_OPTIONS[0]).value;
 
   const calculation = useMemo(() => {
     const base = isExport ? selectedDia.exportBasePrice : selectedDia.basePrice;
@@ -336,7 +336,7 @@ Please confirm proforma invoice & dispatch schedule.`;
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-2">
                 {QUANTITY_OPTIONS.map((opt, idx) => (
                   <button
                     key={opt.value}
@@ -349,11 +349,25 @@ Please confirm proforma invoice & dispatch schedule.`;
                   >
                     <div className="text-xs">{opt.label.split(' ')[0]} Pcs</div>
                     <div className={`text-[9px] ${selectedQtyIdx === idx ? 'text-amber-100' : 'text-slate-400'}`}>
-                      {opt.label.includes('MOQ') ? 'Standard MOQ' : opt.label.includes('Sample') ? 'Sample Lot' : 'Bulk'}
+                      {opt.label.includes('MOQ') ? 'Standard MOQ' : 'Bulk'}
                     </div>
                   </button>
                 ))}
               </div>
+              <p className="text-[11px] text-slate-600 mt-2 font-medium">
+                Minimum online quantity starts from <strong>5,000 pcs</strong>. If you need fewer than 5,000 pcs, please{' '}
+                <a
+                  href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                    'Hello Kabir, I need fewer than 5,000 pcs custom paper tube boxes. Please share options.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-emerald-700 font-bold hover:underline"
+                >
+                  WhatsApp us on +91 7007832410
+                </a>
+                .
+              </p>
             </div>
           </div>
 

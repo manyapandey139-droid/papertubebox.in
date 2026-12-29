@@ -111,8 +111,9 @@ export default function ProductDetailView({ slug }: { slug: string }) {
         ? product.withBrandingExportPrice ?? product.exportPrice
         : product.exportPrice;
     const activePrice = Number(getPrice(unitDom, unitExp) || 0);
-    const liveMoq = Math.max(1, Number(product.moq) || 500);
-    const qty = selectedQty ?? liveMoq;
+    const liveMoq = Math.max(1, Number(product.moq) || 5000);
+    const effectiveMinBulk = liveMoq <= 10 ? liveMoq : Math.max(5000, liveMoq);
+    const qty = selectedQty ?? effectiveMinBulk;
     const selectedFinishLabel = hasBrandingOption
       ? isBrandedSelected
         ? 'With Branding (Custom Print)'
@@ -131,9 +132,12 @@ export default function ProductDetailView({ slug }: { slug: string }) {
     const qtyValues =
       liveMoq <= 10
         ? Array.from(new Set([liveMoq, 1, 2, 3, 5, 10])).sort((a, b) => a - b)
-        : Array.from(new Set([liveMoq, ...QUANTITY_OPTIONS.map((o) => o.value)])).sort(
-            (a, b) => a - b
-          );
+        : Array.from(
+            new Set([
+              effectiveMinBulk,
+              ...QUANTITY_OPTIONS.map((o) => o.value).filter((v) => v >= effectiveMinBulk),
+            ])
+          ).sort((a, b) => a - b);
     const otherProducts = products.filter((p) => p.id !== product.id).slice(0, 3);
     const productPath = `/products/${product.slug}`;
 
@@ -389,6 +393,21 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                         </option>
                       ))}
                     </select>
+                    {liveMoq > 10 && (
+                      <p className="text-[11px] text-slate-600 mt-1.5 font-medium">
+                        Need fewer than {effectiveMinBulk.toLocaleString('en-IN')} pcs?{' '}
+                        <a
+                          href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                            `Hello Kabir, I need fewer than ${effectiveMinBulk.toLocaleString('en-IN')} pcs of "${product.name}".`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-700 font-bold hover:underline"
+                        >
+                          Please WhatsApp us on +91 7007832410
+                        </a>
+                      </p>
+                    )}
                   </div>
                   <div className="sm:text-right">
                     <div className="text-[10px] uppercase font-bold text-slate-500">

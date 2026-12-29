@@ -25,7 +25,7 @@ import { useRegion } from '@/contexts/RegionContext';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useVideoCalls } from '@/contexts/VideoCallContext';
-import { QUANTITY_OPTIONS } from '@/data/products';
+import { COMPANY_INFO, QUANTITY_OPTIONS } from '@/data/products';
 import { openSampleKitPopup } from '@/components/SampleKitPopup';
 
 export default function QuickStorefront() {
@@ -68,8 +68,10 @@ export default function QuickStorefront() {
       return aSample - bSample;
     });
 
-  const getProductQty = (id: string, defaultMoq: number) =>
-    qtyByProduct[id] ?? Math.max(1, defaultMoq || minOrderQty);
+  const getProductQty = (id: string, defaultMoq: number) => {
+    const minFallback = defaultMoq <= 10 ? Math.max(1, defaultMoq) : Math.max(5000, defaultMoq || minOrderQty);
+    return qtyByProduct[id] ?? minFallback;
+  };
 
   return (
     <section id="shop" className="py-10 lg:py-14 bg-slate-50 border-b border-slate-200">
@@ -101,7 +103,7 @@ export default function QuickStorefront() {
               Shop Paper Tube Boxes
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
-              Select box size &amp; quantity, add to cart or buy immediately. Minimum order: <strong>{minOrderQty} pcs</strong> &bull; <strong>18% GST</strong> applied at checkout.
+              Select box size &amp; quantity (bulk orders start from <strong>5,000 pcs</strong>; Sample Kits start from <strong>1 kit</strong>) &bull; <strong>18% GST</strong> applied at checkout.
             </p>
           </div>
 
@@ -199,11 +201,15 @@ export default function QuickStorefront() {
               ? `${product.id}::${isBranded ? 'branded' : 'nonprint'}`
               : product.id;
 
+            const minAllowedBulk = Math.max(5000, product.moq);
             const qtyValues =
               product.moq <= 10
                 ? Array.from(new Set([product.moq, 1, 2, 3, 5, 10])).sort((a, b) => a - b)
                 : Array.from(
-                    new Set([product.moq, ...QUANTITY_OPTIONS.map((o) => o.value)])
+                    new Set([
+                      minAllowedBulk,
+                      ...QUANTITY_OPTIONS.map((o) => o.value).filter((v) => v >= minAllowedBulk),
+                    ])
                   ).sort((a, b) => a - b);
 
             const mediaList =
@@ -464,6 +470,22 @@ export default function QuickStorefront() {
                         ₹{lineEstimate.toLocaleString('en-IN')}
                       </span>
                     </div>
+
+                    {product.moq > 10 && (
+                      <p className="text-[10px] text-slate-500 leading-snug">
+                        Need fewer than {minAllowedBulk.toLocaleString('en-IN')} pcs?{' '}
+                        <a
+                          href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                            `Hello Kabir, I need fewer than ${minAllowedBulk.toLocaleString('en-IN')} pcs of "${product.name}". Please assist.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-700 font-bold hover:underline"
+                        >
+                          WhatsApp us on +91 7007832410
+                        </a>
+                      </p>
+                    )}
 
                     {isOutOfStock ? (
                       <div className="w-full py-2.5 px-3 rounded-xl font-bold text-xs text-red-700 bg-red-50 border border-red-200 flex items-center justify-center gap-1.5">

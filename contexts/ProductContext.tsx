@@ -141,27 +141,52 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (bestProducts && bestProdTs > productsUpdatedAtRef.current && active) {
-        // Auto-inject any brand-new products added in catalog-seed.json that weren't in user's old cache yet
+        // Auto-inject any brand-new products added in catalog-seed.json that weren't in user's old cache yet,
+        // and apply one-time seed MOQ / gallery migration when SEED_SYNC_REV changes.
+        const SEED_SYNC_REV = '2026-12-29-moq5k-6k';
+        let currentSeedRev = '';
         let knownSeedIds: string[] = [];
         try {
+          currentSeedRev = localStorage.getItem('ptb_seed_sync_rev') || '';
           const rawKnown = localStorage.getItem('ptb_known_seed_ids_v1');
           if (rawKnown) knownSeedIds = JSON.parse(rawKnown);
         } catch {
           // ignore
         }
+
+        let workingList = bestProducts;
+        if (currentSeedRev !== SEED_SYNC_REV) {
+          const seedMap = new Map(INITIAL_SHOP_PRODUCTS.map((s) => [s.id, s]));
+          workingList = bestProducts.map((existing) => {
+            const seed = seedMap.get(existing.id);
+            if (!seed) return existing;
+            return {
+              ...existing,
+              moq: seed.moq,
+              gallery: seed.gallery,
+              image: seed.image,
+              badge: seed.badge,
+            };
+          });
+        }
+
         const newSeedEntries = INITIAL_SHOP_PRODUCTS.filter(
           (seedItem) =>
-            !bestProducts!.some((existing) => existing.id === seedItem.id) &&
+            !workingList.some((existing) => existing.id === seedItem.id) &&
             !knownSeedIds.includes(seedItem.id)
         );
         const mergedWithNewSeeds =
-          newSeedEntries.length > 0 ? [...newSeedEntries, ...bestProducts] : bestProducts;
+          newSeedEntries.length > 0 ? [...newSeedEntries, ...workingList] : workingList;
 
         try {
+          localStorage.setItem('ptb_seed_sync_rev', SEED_SYNC_REV);
           localStorage.setItem(
             'ptb_known_seed_ids_v1',
             JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))
           );
+          if (currentSeedRev !== SEED_SYNC_REV) {
+            idbSet(STORAGE_KEY, { products: mergedWithNewSeeds, updatedAt: Date.now() });
+          }
         } catch {
           // ignore
         }
@@ -172,6 +197,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         setHasPersistedCatalog(true);
       } else {
         try {
+          localStorage.setItem('ptb_seed_sync_rev', '2026-12-29-moq5k-6k');
           localStorage.setItem(
             'ptb_known_seed_ids_v1',
             JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))

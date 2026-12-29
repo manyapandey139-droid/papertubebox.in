@@ -1,5 +1,5 @@
 {
-  "minOrderQuantity": 500,
+  "minOrderQuantity": 5000,
   "categories": [
     "Sample Kits"
   ]

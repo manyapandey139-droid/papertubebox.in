@@ -61,17 +61,13 @@ export const TEAM_CONTACTS: TeamContact[] = [
 ];
 
 export const QUANTITY_OPTIONS = [
-  { value: 100, label: '100 Pcs (Sample Batch)' },
-  { value: 200, label: '200 Pcs' },
-  { value: 300, label: '300 Pcs' },
-  { value: 400, label: '400 Pcs' },
-  { value: 500, label: '500 Pcs (Standard Batch)' },
-  { value: 1000, label: '1,000 Pcs (100g/250g MOQ)' },
-  { value: 2000, label: '2,000 Pcs (500g MOQ)' },
-  { value: 2500, label: '2,500 Pcs (1kg & Dhoop MOQ)' },
-  { value: 3000, label: '3,000 Pcs (87mm Dhoop MOQ)' },
-  { value: 5000, label: '5,000 Pcs (Bulk Saver)' },
-  { value: 10000, label: '10,000+ Pcs (Factory Direct)' },
+  { value: 5000, label: '5,000 Pcs (Standard MOQ)' },
+  { value: 6000, label: '6,000 Pcs (Foil Canister MOQ)' },
+  { value: 7500, label: '7,500 Pcs' },
+  { value: 10000, label: '10,000 Pcs (Bulk Saver)' },
+  { value: 15000, label: '15,000 Pcs' },
+  { value: 25000, label: '25,000 Pcs (Wholesale)' },
+  { value: 50000, label: '50,000+ Pcs (Factory Direct)' },
 ];
 
 export const NEW_FLAGSHIP_PRODUCT = {
