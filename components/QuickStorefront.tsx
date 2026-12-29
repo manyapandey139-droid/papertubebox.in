@@ -69,7 +69,7 @@ export default function QuickStorefront() {
     });
 
   const getProductQty = (id: string, defaultMoq: number) => {
-    const minFallback = defaultMoq <= 10 ? Math.max(1, defaultMoq) : Math.max(5000, defaultMoq || minOrderQty);
+    const minFallback = Math.max(1, defaultMoq || minOrderQty);
     return qtyByProduct[id] ?? minFallback;
   };
 
@@ -201,13 +201,14 @@ export default function QuickStorefront() {
               ? `${product.id}::${isBranded ? 'branded' : 'nonprint'}`
               : product.id;
 
-            const minAllowedBulk = Math.max(5000, product.moq);
+            const minAllowedBulk = Math.max(1, product.moq);
             const qtyValues =
               product.moq <= 10
                 ? Array.from(new Set([product.moq, 1, 2, 3, 5, 10])).sort((a, b) => a - b)
                 : Array.from(
                     new Set([
                       minAllowedBulk,
+                      ...(minAllowedBulk <= 2000 ? [3000, 4000] : []),
                       ...QUANTITY_OPTIONS.map((o) => o.value).filter((v) => v >= minAllowedBulk),
                     ])
                   ).sort((a, b) => a - b);
@@ -414,6 +415,22 @@ export default function QuickStorefront() {
                           /pc
                         </button>
                       </div>
+                    )}
+
+                    {hasBrandingOption && isBranded && (
+                      <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 leading-snug font-medium">
+                        For custom printing, please send your design on{' '}
+                        <a
+                          href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                            `Hello Kabir, I want custom printing on "${product.name}". Sharing my artwork/logo here.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-700 font-bold underline"
+                        >
+                          WhatsApp: +91 7007832410
+                        </a>
+                      </p>
                     )}
 
                     {isExport && product.exportBreakdown && (

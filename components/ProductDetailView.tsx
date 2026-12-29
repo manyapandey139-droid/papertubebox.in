@@ -112,7 +112,7 @@ export default function ProductDetailView({ slug }: { slug: string }) {
         : product.exportPrice;
     const activePrice = Number(getPrice(unitDom, unitExp) || 0);
     const liveMoq = Math.max(1, Number(product.moq) || 5000);
-    const effectiveMinBulk = liveMoq <= 10 ? liveMoq : Math.max(5000, liveMoq);
+    const effectiveMinBulk = liveMoq;
     const qty = selectedQty ?? effectiveMinBulk;
     const selectedFinishLabel = hasBrandingOption
       ? isBrandedSelected
@@ -135,6 +135,7 @@ export default function ProductDetailView({ slug }: { slug: string }) {
         : Array.from(
             new Set([
               effectiveMinBulk,
+              ...(effectiveMinBulk <= 2000 ? [3000, 4000] : []),
               ...QUANTITY_OPTIONS.map((o) => o.value).filter((v) => v >= effectiveMinBulk),
             ])
           ).sort((a, b) => a - b);
@@ -371,6 +372,22 @@ export default function ProductDetailView({ slug }: { slug: string }) {
                       </span>
                     </button>
                   </div>
+                  {isBrandedSelected && (
+                    <p className="text-xs text-amber-950 bg-white border border-amber-300 rounded-xl px-3 py-2 font-medium">
+                      Selected custom printing! Please send your print artwork/logo on{' '}
+                      <a
+                        href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+                          `Hello Kabir, I want custom printing for "${product.name}". Sharing my design/artwork here.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-700 font-bold underline"
+                      >
+                        WhatsApp: +91 7007832410
+                      </a>
+                      .
+                    </p>
+                  )}
                 </div>
               )}
 

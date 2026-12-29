@@ -143,7 +143,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
       if (bestProducts && bestProdTs > productsUpdatedAtRef.current && active) {
         // Auto-inject any brand-new products added in catalog-seed.json that weren't in user's old cache yet,
         // and apply one-time seed MOQ / gallery migration when SEED_SYNC_REV changes.
-        const SEED_SYNC_REV = '2026-12-29-moq5k-6k';
+        const SEED_SYNC_REV = '2026-12-29-agarbatti-7-12';
         let currentSeedRev = '';
         let knownSeedIds: string[] = [];
         try {
@@ -197,7 +197,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         setHasPersistedCatalog(true);
       } else {
         try {
-          localStorage.setItem('ptb_seed_sync_rev', '2026-12-29-moq5k-6k');
+          localStorage.setItem('ptb_seed_sync_rev', '2026-12-29-agarbatti-7-12');
           localStorage.setItem(
             'ptb_known_seed_ids_v1',
             JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))
