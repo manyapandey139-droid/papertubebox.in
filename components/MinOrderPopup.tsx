@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangle, X, Package, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, X, Package, ShoppingBag, MessageSquare } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { COMPANY_INFO } from '@/data/products';
 
 export default function MinOrderPopup() {
   const { minOrderAlert, closeMinOrderAlert, setIsCartOpen, minOrderQty } = useCart();
@@ -65,6 +66,20 @@ export default function MinOrderPopup() {
             OK, Got It
           </button>
         </div>
+
+        <p className="text-[11px] text-slate-600 font-semibold pt-1">
+          Need fewer than {minOrderQty.toLocaleString('en-IN')} pcs? Please{' '}
+          <a
+            href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+              `Hello Kabir, I need an order smaller than ${minOrderQty} pcs. Please assist.`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-700 font-bold underline inline-flex items-center gap-1"
+          >
+            <MessageSquare className="w-3 h-3" /> WhatsApp +91 7007832410
+          </a>
+        </p>
       </div>
     </div>
   );

@@ -142,8 +142,8 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
 
       if (bestProducts && bestProdTs > productsUpdatedAtRef.current && active) {
         // Auto-inject any brand-new products added in catalog-seed.json that weren't in user's old cache yet,
-        // and apply one-time seed MOQ / gallery migration when SEED_SYNC_REV changes.
-        const SEED_SYNC_REV = '2026-12-29-agarbatti-7-12';
+        // and apply one-time seed MOQ / price / gallery migration when SEED_SYNC_REV changes.
+        const SEED_SYNC_REV = '2026-12-31-all-25-rupee';
         let currentSeedRev = '';
         let knownSeedIds: string[] = [];
         try {
@@ -163,6 +163,10 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
             return {
               ...existing,
               moq: seed.moq,
+              domesticPrice: seed.domesticPrice,
+              withBrandingDomesticPrice: seed.withBrandingDomesticPrice,
+              withBrandingExportPrice: seed.withBrandingExportPrice,
+              comparePrice: seed.comparePrice,
               gallery: seed.gallery,
               image: seed.image,
               badge: seed.badge,
@@ -178,26 +182,38 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
         const mergedWithNewSeeds =
           newSeedEntries.length > 0 ? [...newSeedEntries, ...workingList] : workingList;
 
+        const effectiveTs =
+          currentSeedRev !== SEED_SYNC_REV ? Math.max(bestProdTs, Date.now()) : bestProdTs;
+
         try {
           localStorage.setItem('ptb_seed_sync_rev', SEED_SYNC_REV);
           localStorage.setItem(
             'ptb_known_seed_ids_v1',
             JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))
           );
-          if (currentSeedRev !== SEED_SYNC_REV) {
-            idbSet(STORAGE_KEY, { products: mergedWithNewSeeds, updatedAt: Date.now() });
+          if (currentSeedRev !== SEED_SYNC_REV || newSeedEntries.length > 0) {
+            idbSet(STORAGE_KEY, { products: mergedWithNewSeeds, updatedAt: effectiveTs });
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ products: mergedWithNewSeeds, updatedAt: effectiveTs })
+            );
+            fetch('/api/products', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ products: mergedWithNewSeeds, updatedAt: effectiveTs }),
+            }).catch(() => {});
           }
         } catch {
           // ignore
         }
 
-        productsUpdatedAtRef.current = bestProdTs;
+        productsUpdatedAtRef.current = effectiveTs;
         productsRef.current = mergedWithNewSeeds;
         setProducts(mergedWithNewSeeds);
         setHasPersistedCatalog(true);
       } else {
         try {
-          localStorage.setItem('ptb_seed_sync_rev', '2026-12-29-agarbatti-7-12');
+          localStorage.setItem('ptb_seed_sync_rev', '2026-12-31-all-25-rupee');
           localStorage.setItem(
             'ptb_known_seed_ids_v1',
             JSON.stringify(INITIAL_SHOP_PRODUCTS.map((s) => s.id))
